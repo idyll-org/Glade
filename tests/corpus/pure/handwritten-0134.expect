@@ -1,4 +1,4 @@
--- | -- hashes as Meadow's `hash` gives them, and bits at each width
+-- | -- hashes as `hash` gives them, and bits at each width
 -- | use Std.Hash (Hash, hash)
 -- | use Std.Num.Bits (Bits, bitAnd, bitOr, bitXor, bitNot, shl, shr, ushr, popCount)
 -- | 
