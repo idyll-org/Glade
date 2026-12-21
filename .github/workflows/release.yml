@@ -170,12 +170,13 @@ jobs:
           TAG: ${{ env.GLADE_CHANNEL }}
           NAME: nightly ${{ needs.which.outputs.date }} ${{ needs.which.outputs.commit }}
           COMMIT: ${{ needs.which.outputs.commit }}
+        # The release makes the tag: a git push of a tag to a commit whose
+        # workflows changed is refused a workflow's token.
         run: |
-          git tag -f "$TAG"
-          git push -f origin "refs/tags/$TAG"
-          gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes || true
+          gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
           gh release create "$TAG" artifacts/* \
             --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
             --prerelease \
             --title "$NAME" \
             --notes "\`main\` as of $COMMIT, the $TAG build."
