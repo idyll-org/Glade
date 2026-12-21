@@ -1,0 +1,12 @@
+-- | roll : (n : [] Int) -> () ! {Random, Console, Div}
+-- | roll n = if n == 0 then () else let u = printInt (intBetween 1 7) in roll (n - 1)
+-- | 
+-- | main : () -> () ! Eff
+-- | main () = let u = roll 3 in case readLine () of
+-- |   Just s -> putStrLn s
+-- |   Nothing -> exit 4
+prints: 1
+prints: 5
+prints: 4
+exit: 4
+nondeterministic

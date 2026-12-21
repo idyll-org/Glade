@@ -1,0 +1,22 @@
+[package]
+name = "cut"
+description = "Cut: the upper IR every front end hands the back end -- its text, read and written, and the reference interpreter that says what a program means. Nothing of any front end is in it."
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "cut"
+path = "src/lib.rs"
+
+[dependencies]
+# What Cut is lowered to, and the primitives and descriptors the two share.
+axcut.workspace = true
+cut-rt.workspace = true
+cut-span.workspace = true
+cut-intern.workspace = true
+
+[dev-dependencies]
+# The bytecode a program is compiled to, to check that positions change none of it.
+glade-codegen.workspace = true
+glade-bytecode.workspace = true
+scratch.workspace = true

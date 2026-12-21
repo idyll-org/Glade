@@ -1,0 +1,181 @@
+# Build `glade` for every platform Idyll runs on, with the runtime library
+# built into it (see crates/glade-cli/build.rs), as the archives Idyll's
+# releases and its install script take:
+#
+#   glade-<target>.tar.gz   (.zip on Windows), holding `glade`
+#
+# Asset names carry no version, so an installer finds them by the release's
+# tag alone.
+#
+# **edge** is `main` each time it moves: built and published under the tag
+# `edge`, which moves with it. **Stable** is a version's tag, `v0.1.0`,
+# pushed once. A manual run builds everything and publishes nothing.
+
+name: release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+# Only the newest push to `main` is worth building.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+permissions:
+  contents: write
+
+env:
+  GLADE_CHANNEL: ${{ (github.ref_type == 'tag' && 'stable') || (github.event_name == 'push' && 'edge') || 'dev' }}
+
+jobs:
+  which:
+    name: which build it is
+    runs-on: ubuntu-latest
+    outputs:
+      date: ${{ steps.look.outputs.date }}
+      commit: ${{ steps.look.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: look
+        run: |
+          echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: ${{ matrix.target }}
+    needs: which
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    continue-on-error: ${{ matrix.experimental == true }}
+    env:
+      GLADE_BUILD_DATE: ${{ needs.which.outputs.date }}
+      GLADE_COMMIT: ${{ needs.which.outputs.commit }}
+      # The runtime library is built into the binary on every target.
+      GLADE_EMBED_RUNTIME: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+          - target: aarch64-apple-darwin
+            os: macos-latest
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+          # Android, which is what Termux on a phone is: built with the
+          # runner's NDK, and so not run here.
+          - target: aarch64-linux-android
+            os: ubuntu-latest
+            ndk: true
+            experimental: true
+    steps:
+      - uses: actions/checkout@v4
+
+      # The macos-26 image's Command Line Tools link against an SDK they
+      # cannot read; Xcode's is one they can.
+      - name: Use Xcode's SDK
+        if: runner.os == 'macOS'
+        run: |
+          xcode=$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)
+          sdk="$xcode/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          echo "SDKROOT=$sdk" >> "$GITHUB_ENV"
+          sudo ln -sfn "$sdk" /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk
+
+      - name: Install Rust
+        run: rustup update stable && rustup target add ${{ matrix.target }}
+
+      # The NDK's clang for API 24 -- Android 7, the oldest Termux runs on --
+      # as the linker, and its C compiler and archiver for the C that TLS's
+      # cryptography builds.
+      - name: Use the Android NDK
+        if: matrix.ndk
+        run: |
+          bin="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          {
+            echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$bin/aarch64-linux-android24-clang"
+            echo "CC_aarch64_linux_android=$bin/aarch64-linux-android24-clang"
+            echo "AR_aarch64_linux_android=$bin/llvm-ar"
+          } >> "$GITHUB_ENV"
+
+      - name: Build
+        run: cargo build --release -p glade-cli --target ${{ matrix.target }}
+
+      - name: Smoke test
+        if: matrix.ndk != true
+        shell: bash
+        run: |
+          bin="target/${{ matrix.target }}/release/glade"
+          [ -f "$bin.exe" ] && bin="$bin.exe"
+          "$bin" --version
+          dir="$RUNNER_TEMP/smoke"
+          mkdir -p "$dir"
+          cp tests/corpus/world/$(ls tests/corpus/world | grep '\.cut$' | head -1) "$dir/p.cut"
+          "$bin" run "$dir/p.cut"
+          # Ahead of time, with the runtime built into the binary: from an
+          # empty home, so it is that one and not a checkout's.
+          IDYLL_HOME="$RUNNER_TEMP/home" "$bin" run --backend aot "$dir/p.cut"
+
+      - name: Package (unix)
+        if: runner.os != 'Windows'
+        run: tar -czf "glade-${{ matrix.target }}.tar.gz" -C "target/${{ matrix.target }}/release" glade
+
+      - name: Package (windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path target/${{ matrix.target }}/release/glade.exe -DestinationPath glade-${{ matrix.target }}.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: glade-${{ matrix.target }}
+          path: |
+            glade-${{ matrix.target }}.tar.gz
+            glade-${{ matrix.target }}.zip
+          if-no-files-found: error
+
+  publish:
+    needs: [which, build]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: glade-*
+          path: artifacts
+          merge-multiple: true
+      - name: Publish edge
+        if: github.ref_type != 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: edge ${{ needs.which.outputs.date }} ${{ needs.which.outputs.commit }}
+          COMMIT: ${{ needs.which.outputs.commit }}
+        run: |
+          git tag -f edge
+          git push -f origin refs/tags/edge
+          gh release delete edge --repo "$GITHUB_REPOSITORY" --yes || true
+          gh release create edge artifacts/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --prerelease \
+            --title "$NAME" \
+            --notes "\`main\` as of $COMMIT, built when it moved."
+      - name: Publish a version
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ github.ref_name }}" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "${{ github.ref_name }} is already released: a version's tag does not move" >&2
+            exit 1
+          fi
+          gh release create "${{ github.ref_name }}" artifacts/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "glade ${{ github.ref_name }}" \
+            --generate-notes

@@ -1,0 +1,15 @@
+[package]
+name = "glade-codegen"
+description = "AxCut to bytecode: register assignment, block layout, and the parallel moves a jump needs."
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "glade_codegen"
+path = "src/lib.rs"
+
+[dependencies]
+axcut.workspace = true
+glade-bytecode.workspace = true
+cut-intern.workspace = true
+cut-rt.workspace = true

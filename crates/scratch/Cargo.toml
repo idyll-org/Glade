@@ -1,0 +1,9 @@
+[package]
+name = "scratch"
+description = "Scratch directories for the tests that are removed when the test ends, passed or failed."
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "scratch"
+path = "src/lib.rs"

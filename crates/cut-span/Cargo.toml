@@ -1,0 +1,12 @@
+[package]
+name = "cut-span"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "cut_span"
+path = "src/lib.rs"
+
+[dependencies]
+chumsky.workspace = true
+serde.workspace = true

@@ -1,0 +1,27 @@
+[package]
+name = "glade"
+description = "Idyll's default runtime: a register bytecode VM, a JIT and a low-pause generational collector. It executes straight-line bytecode and knows nothing about the IR that produced it."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "glade"
+path = "src/lib.rs"
+# A static library too, for a program compiled ahead of time to link against:
+# see `src/aot.rs`.
+crate-type = ["rlib", "staticlib"]
+
+[dependencies]
+glade-bytecode.workspace = true
+cut-rt.workspace = true
+cut-intern.workspace = true
+num-bigint.workspace = true
+num-traits.workspace = true
+
+[features]
+# Account for every allocation by the instruction that made it, so a profile
+# can say where a program's garbage comes from as well as where its time goes.
+# Off by default and compiled out entirely when it is: the accounting sits on
+# the bump allocator, which is the hottest path in the runtime.
+profile-alloc = []

@@ -1,0 +1,523 @@
+cut 0
+entry idyll:Main/"#entry"
+answer str
+
+data idyll:Prelude/List <'a0> { Nil; "::"('a0, ptr) }
+
+data idyll:Prelude/Pair <'a0, 'a1> { Pair('a0, 'a1) }
+
+data idyll:Prelude/PartialEq { PartialEq(ptr, ptr) }
+
+data idyll:Prelude/Integer { Integer(ptr, ptr, ptr) }
+
+data idyll:Prelude/DigitFuel { Spent; More(ptr) }
+
+data idyll:Std/Hash.Hash { Hash(ptr, ptr) }
+
+roles {
+  nil = idyll:Prelude/List.Nil
+  cons = idyll:Prelude/List."::"
+}
+
+val idyll:Prelude/digitFuel : ptr =
+  <idyll:Prelude/DigitFuel.Spent | μ̃ v_54: ptr.
+    <idyll:Prelude/DigitFuel.More(v_54) | μ̃ v_53: ptr.
+      <idyll:Prelude/DigitFuel.More(v_53) | μ̃ v_52: ptr.
+        <idyll:Prelude/DigitFuel.More(v_52) | μ̃ v_51: ptr.
+          <idyll:Prelude/DigitFuel.More(v_51) | μ̃ v_50: ptr.
+            <idyll:Prelude/DigitFuel.More(v_50) | μ̃ v_49: ptr.
+              <idyll:Prelude/DigitFuel.More(v_49) | μ̃ v_48: ptr.
+                <idyll:Prelude/DigitFuel.More(v_48) | μ̃ v_47: ptr.
+                  <idyll:Prelude/DigitFuel.More(v_47) | μ̃ v_46: ptr.
+                    <idyll:Prelude/DigitFuel.More(v_46) | μ̃ v_45: ptr.
+                      <idyll:Prelude/DigitFuel.More(v_45) | μ̃ v_44: ptr.
+                        <idyll:Prelude/DigitFuel.More(v_44) | μ̃ v_43: ptr.
+                          <idyll:Prelude/DigitFuel.More(v_43) | μ̃ v_42: ptr.
+                            <idyll:Prelude/DigitFuel.More(v_42) | μ̃ v_41: ptr.
+                              <idyll:Prelude/DigitFuel.More(v_41) | μ̃ v_40: ptr.
+                                <idyll:Prelude/DigitFuel.More(v_40) | μ̃ v_39: ptr.
+                                  <idyll:Prelude/DigitFuel.More(v_39) | μ̃ v_38: ptr.
+                                    <idyll:Prelude/DigitFuel.More(v_38) | μ̃ v_37: ptr.
+                                      <idyll:Prelude/DigitFuel.More(v_37) | μ̃ v_36: ptr.
+                                        <idyll:Prelude/DigitFuel.More(v_36) | μ̃ v_35: ptr.
+                                          <idyll:Prelude/DigitFuel.More(v_35) | halt>>>>>>>>>>>>>>>>>>>>>
+
+def idyll:Prelude/"==" <'a_5 = d_a_4> (d_a_4: desc, self_6: ptr; k_7: ptr) ! {} =
+  idyll:Prelude/PartialEq."=="(d_a_4, self_6; k_7)
+
+def idyll:Prelude/PartialEq."#!=" <'a_17 = d_a_16> (d_a_16: desc, self_18: ptr, x_19: 'a_17, y_20: 'a_17; k_21: ptr) ! {} =
+  idyll:Prelude/"=="(d_a_16, self_18; μ̃ r_25: ptr.
+    <r_25 | apply(x_19; μ̃ g_26: ptr.
+      <g_26 | apply(y_20; μ̃ v__22: bool.
+        prim if(v__22; μ̃ u_23: unit.
+          <true | k_21>, μ̃ u_24: unit.
+          <false | k_21>))>)>)
+
+def idyll:Prelude/intNe (x_29: i64, y_30: i64; k_31: ptr) ! {} =
+  prim eq(x_29, y_30; μ̃ v__32: bool.
+    prim if(v__32; μ̃ u_33: unit.
+      <true | k_31>, μ̃ u_34: unit.
+      <false | k_31>))
+
+def idyll:Prelude/digitString (d_56: i64; k_57: ptr) ! {} =
+  prim eq(d_56, 0; μ̃ v__58: bool.
+    prim if(v__58; μ̃ u_83: unit.
+      prim eq(d_56, 1; μ̃ v__59: bool.
+        prim if(v__59; μ̃ u_81: unit.
+          prim eq(d_56, 2; μ̃ v__60: bool.
+            prim if(v__60; μ̃ u_79: unit.
+              prim eq(d_56, 3; μ̃ v__61: bool.
+                prim if(v__61; μ̃ u_77: unit.
+                  prim eq(d_56, 4; μ̃ v__62: bool.
+                    prim if(v__62; μ̃ u_75: unit.
+                      prim eq(d_56, 5; μ̃ v__63: bool.
+                        prim if(v__63; μ̃ u_73: unit.
+                          prim eq(d_56, 6; μ̃ v__64: bool.
+                            prim if(v__64; μ̃ u_71: unit.
+                              prim eq(d_56, 7; μ̃ v__65: bool.
+                                prim if(v__65; μ̃ u_69: unit.
+                                  prim eq(d_56, 8; μ̃ v__66: bool.
+                                    prim if(v__66; μ̃ u_67: unit.
+                                      <"9" | k_57>, μ̃ u_68: unit.
+                                      <"8" | k_57>)), μ̃ u_70: unit.
+                                  <"7" | k_57>)), μ̃ u_72: unit.
+                              <"6" | k_57>)), μ̃ u_74: unit.
+                          <"5" | k_57>)), μ̃ u_76: unit.
+                      <"4" | k_57>)), μ̃ u_78: unit.
+                  <"3" | k_57>)), μ̃ u_80: unit.
+              <"2" | k_57>)), μ̃ u_82: unit.
+          <"1" | k_57>)), μ̃ u_84: unit.
+      <"0" | k_57>))
+
+def idyll:Prelude/showInt (n_86: i64; k_87: ptr) ! {} =
+  prim lt(n_86, 0; μ̃ v__88: bool.
+    prim if(v__88; μ̃ u_93: unit.
+      prim sub(0, n_86; μ̃ v_91: i64.
+        idyll:Prelude/negativeDigits(idyll:Prelude/digitFuel, v_91; k_87)), μ̃ u_94: unit.
+      idyll:Prelude/negativeDigits(idyll:Prelude/digitFuel, n_86; μ̃ v_92: str.
+        prim concatStrings(["-", v_92]; k_87))))
+
+def idyll:Prelude/toInt <'a_99 = d_a_98> (d_a_98: desc, self_100: ptr; k_101: ptr) ! {} =
+  idyll:Prelude/Integer.toInt(d_a_98, self_100; k_101)
+
+def idyll:Prelude/toInt8 <'a_110 = d_a_109> (d_a_109: desc, v__111: ptr, x_112: 'a_110; k_113: ptr) ! {} =
+  idyll:Prelude/toInt(d_a_109, v__111; μ̃ r_115: ptr.
+    <r_115 | apply(x_112; μ̃ v_114: i64.
+      prim toInt8(v_114; k_113))>)
+
+def idyll:Prelude/toUInt8 <'a_121 = d_a_120> (d_a_120: desc, v__122: ptr, x_123: 'a_121; k_124: ptr) ! {} =
+  idyll:Prelude/toInt(d_a_120, v__122; μ̃ r_126: ptr.
+    <r_126 | apply(x_123; μ̃ v_125: i64.
+      prim toUInt8(v_125; k_124))>)
+
+def idyll:Prelude/toUInt16 <'a_132 = d_a_131> (d_a_131: desc, v__133: ptr, x_134: 'a_132; k_135: ptr) ! {} =
+  idyll:Prelude/toInt(d_a_131, v__133; μ̃ r_137: ptr.
+    <r_137 | apply(x_134; μ̃ v_136: i64.
+      prim toUInt16(v_136; k_135))>)
+
+def idyll:Prelude/toUInt64 <'a_143 = d_a_142> (d_a_142: desc, v__144: ptr, x_145: 'a_143; k_146: ptr) ! {} =
+  idyll:Prelude/toInt(d_a_142, v__144; μ̃ r_148: ptr.
+    <r_148 | apply(x_145; μ̃ v_147: i64.
+      prim toUInt64(v_147; k_146))>)
+
+def idyll:Std/Hash.hash <'a_153 = d_a_152> (d_a_152: desc, self_154: ptr; k_155: ptr) ! {} =
+  idyll:Std/Hash.Hash.hash(d_a_152, self_154; k_155)
+
+def idyll:Std/Hash.combine (h_161: i64, x_162: i64; k_163: ptr) ! {} =
+  prim shl(h_161, 5; μ̃ v_166: i64.
+    prim ushr(h_161, 59; μ̃ v_167: i64.
+      prim bitOr(v_166, v_167; μ̃ v_165: i64.
+        prim bitXor(v_165, x_162; μ̃ v_164: i64.
+          prim mul(v_164, 5871781006564002453; k_163)))))
+
+def idyll:Prelude/PartialEq."==" <'a_169 = d_a_168> (d_a_168: desc, self_170: ptr; k_171: ptr) ! {} =
+  <self_170 | case {
+    idyll:Prelude/PartialEq.PartialEq(v___172: ptr, v___173: ptr) =>
+      <v___172 | k_171>
+  }>
+
+def idyll:Prelude/"#instance@1281" (; k_174: ptr) ! {} =
+  <cocase {
+    apply(a_181: i64; k_184: ptr) ! {} =>
+      <cocase {
+        apply(a_182: i64; k_183: ptr) =>
+          prim eq(a_181, a_182; k_183)
+      } | k_184>
+  } | μ̃ v_175: ptr.
+    <cocase {
+      apply(a_177: i64; k_180: ptr) ! {} =>
+        <cocase {
+          apply(a_178: i64; k_179: ptr) =>
+            idyll:Prelude/intNe(a_177, a_178; k_179)
+        } | k_180>
+    } | μ̃ v_176: ptr.
+      <idyll:Prelude/PartialEq.PartialEq(v_175, v_176) | k_174>>>
+
+def idyll:Prelude/"#instance@2042" <'a_186 = d_a_185> (d_a_185: desc, v__187: ptr; k_188: ptr) ! {} =
+  <idyll:Prelude/PartialEq.PartialEq(cocase {
+    apply(xs_189: ptr; k_190: ptr) ! {} =>
+      <cocase {
+        apply(ys_191: ptr; k_192: ptr) ! {} =>
+          <xs_189 | case {
+            idyll:Prelude/List.Nil =>
+              <ys_191 | case {
+                idyll:Prelude/List.Nil =>
+                  <true | k_192>;
+                idyll:Prelude/List."::"(y_193: 'a_186, ys_194: ptr) =>
+                  <false | k_192>
+              }>;
+            idyll:Prelude/List."::"(x_195: 'a_186, xs_196: ptr) =>
+              <ys_191 | case {
+                idyll:Prelude/List.Nil =>
+                  <false | k_192>;
+                idyll:Prelude/List."::"(y_197: 'a_186, ys_198: ptr) =>
+                  idyll:Prelude/"=="(d_a_185, v__187; μ̃ r_208: ptr.
+                    <r_208 | apply(x_195; μ̃ g_209: ptr.
+                      <g_209 | apply(y_197; μ̃ v__199: bool.
+                        prim if(v__199; μ̃ u_206: unit.
+                          <false | k_192>, μ̃ u_207: unit.
+                          idyll:Prelude/"#instance@2042"(d_a_185, v__187; μ̃ v_200: ptr.
+                            idyll:Prelude/"=="(desc(ptr), v_200; μ̃ r_201: ptr.
+                              <r_201 | apply(xs_196; μ̃ g_202: ptr.
+                                <g_202 | apply(ys_198; k_192)>)>))))>)>)
+              }>
+          }>
+      } | k_190>
+  }, cocase {
+    apply(v_d_210: ptr; k_211: ptr) ! {} =>
+      idyll:Prelude/"#instance@2042"(d_a_185, v__187; μ̃ v_212: ptr.
+        <cocase {
+          apply(a_213: ptr; k_214: ptr) =>
+            idyll:Prelude/PartialEq."#!="(desc(ptr), v_212, v_d_210, a_213; k_214)
+        } | k_211>)
+  }) | k_188>
+
+def idyll:Prelude/Integer.toInt <'a_216 = d_a_215> (d_a_215: desc, self_217: ptr; k_218: ptr) ! {} =
+  <self_217 | case {
+    idyll:Prelude/Integer.Integer(toInt_219: ptr, toFloat_220: ptr, fromInt_221: ptr) =>
+      <toInt_219 | k_218>
+  }>
+
+def idyll:Prelude/"#instance@7052" (; k_222: ptr) ! {} =
+  <cocase {
+    apply(a_228: i64; k_229: ptr) =>
+      prim toFloat(a_228; k_229)
+  } | μ̃ v_225: ptr.
+    <idyll:Prelude/Integer.Integer(cocase {
+      apply(n_223: i64; k_224: ptr) ! {} =>
+        <n_223 | k_224>
+    }, v_225, cocase {
+      apply(n_226: i64; k_227: ptr) ! {} =>
+        <n_226 | k_227>
+    }) | k_222>>
+
+def idyll:Prelude/negativeDigits (fuel_230: ptr, n_231: i64; k_232: ptr) ! {} =
+  <fuel_230 | case {
+    idyll:Prelude/DigitFuel.Spent =>
+      <"" | k_232>;
+    idyll:Prelude/DigitFuel.More(fuel_233: ptr) =>
+      prim sub(0, 10; μ̃ v_243: i64.
+        prim lt(v_243, n_231; μ̃ v__234: bool.
+          prim if(v__234; μ̃ u_241: unit.
+            prim div(n_231, 10; μ̃ v_239: i64.
+              idyll:Prelude/negativeDigits(fuel_233, v_239; μ̃ v_235: str.
+                prim mod(n_231, 10; μ̃ v_238: i64.
+                  prim sub(0, v_238; μ̃ v_237: i64.
+                    idyll:Prelude/digitString(v_237; μ̃ v_236: str.
+                      prim concatStrings([v_235, v_236]; k_232)))))), μ̃ u_242: unit.
+            prim sub(0, n_231; μ̃ v_240: i64.
+              idyll:Prelude/digitString(v_240; k_232)))))
+  }>
+
+def idyll:Std/Hash.Hash."#super0" <'a_245 = d_a_244> (d_a_244: desc, self_246: ptr; k_247: ptr) ! {} =
+  <self_246 | case {
+    idyll:Std/Hash.Hash.Hash(v_super0_248: ptr, hash_249: ptr) =>
+      <v_super0_248 | k_247>
+  }>
+
+def idyll:Std/Hash.Hash.hash <'a_251 = d_a_250> (d_a_250: desc, self_252: ptr; k_253: ptr) ! {} =
+  <self_252 | case {
+    idyll:Std/Hash.Hash.Hash(v_super0_254: ptr, hash_255: ptr) =>
+      <hash_255 | k_253>
+  }>
+
+def idyll:Std/Hash."#instance@710" (; k_256: ptr) ! {} =
+  idyll:Prelude/"#instance@1281"(; μ̃ v_257: ptr.
+    <cocase {
+      apply(a_259: i64; k_260: ptr) =>
+        prim hash(a_259; k_260)
+    } | μ̃ v_258: ptr.
+      <idyll:Std/Hash.Hash.Hash(v_257, v_258) | k_256>>)
+
+def idyll:Std/Hash."#instance@1989" <'a_262 = d_a_261> (d_a_261: desc, v__263: ptr; k_264: ptr) ! {} =
+  idyll:Std/Hash.Hash."#super0"(d_a_261, v__263; μ̃ v_273: ptr.
+    idyll:Prelude/"#instance@2042"(d_a_261, v_273; μ̃ v_265: ptr.
+      <idyll:Std/Hash.Hash.Hash(v_265, cocase {
+        apply(xs_266: ptr; k_267: ptr) ! {} =>
+          idyll:Std/Hash.hashList(d_a_261, v__263, 9, xs_266; k_267)
+      }) | k_264>))
+
+def idyll:Std/Hash.hashList <'a_278 = d_a_277> (d_a_277: desc, v__279: ptr, h_280: i64, xs_281: ptr; k_282: ptr) ! {} =
+  <xs_281 | case {
+    idyll:Prelude/List.Nil =>
+      <h_280 | k_282>;
+    idyll:Prelude/List."::"(x_283: 'a_278, rest_284: ptr) =>
+      idyll:Std/Hash.hash(d_a_277, v__279; μ̃ r_287: ptr.
+        <r_287 | apply(x_283; μ̃ v_286: i64.
+          idyll:Std/Hash.combine(h_280, v_286; μ̃ v_285: i64.
+            idyll:Std/Hash.hashList(d_a_277, v__279, v_285, rest_284; k_282)))>)
+  }>
+
+def idyll:Main/"#items (UInt8, Int)" (x_350: ptr; k_351: ptr) ! {} =
+  <x_350 | case {
+    idyll:Prelude/Pair.Pair(f_352: u8, f_353: i64) =>
+      prim display(f_352; μ̃ s_354: str.
+        idyll:Prelude/showInt(f_353; μ̃ s_355: str.
+          prim concatStrings([s_354, ", ", s_355]; k_351)))
+  }>
+
+def idyll:Main/"#show (UInt8, Int)" (x_356: ptr; k_357: ptr) ! {} =
+  idyll:Main/"#items (UInt8, Int)"(x_356; μ̃ s_358: str.
+    prim concatStrings(["(", s_358, ")"]; k_357))
+
+def idyll:Main/"#items (UInt16, UInt8, Int)" (x_346: ptr; k_347: ptr) ! {} =
+  <x_346 | case {
+    idyll:Prelude/Pair.Pair(f_348: u16, f_349: ptr) =>
+      prim display(f_348; μ̃ s_359: str.
+        idyll:Main/"#items (UInt8, Int)"(f_349; μ̃ s_360: str.
+          prim concatStrings([s_359, ", ", s_360]; k_347)))
+  }>
+
+def idyll:Main/"#show (UInt16, UInt8, Int)" (x_361: ptr; k_362: ptr) ! {} =
+  idyll:Main/"#items (UInt16, UInt8, Int)"(x_361; μ̃ s_363: str.
+    prim concatStrings(["(", s_363, ")"]; k_362))
+
+def idyll:Main/"#items (Int8, UInt16, UInt8, Int)" (x_342: ptr; k_343: ptr) ! {} =
+  <x_342 | case {
+    idyll:Prelude/Pair.Pair(f_344: i8, f_345: ptr) =>
+      prim display(f_344; μ̃ s_364: str.
+        idyll:Main/"#items (UInt16, UInt8, Int)"(f_345; μ̃ s_365: str.
+          prim concatStrings([s_364, ", ", s_365]; k_343)))
+  }>
+
+def idyll:Main/"#show (Int8, UInt16, UInt8, Int)" (x_366: ptr; k_367: ptr) ! {} =
+  idyll:Main/"#items (Int8, UInt16, UInt8, Int)"(x_366; μ̃ s_368: str.
+    prim concatStrings(["(", s_368, ")"]; k_367))
+
+def idyll:Main/"#items (Int8, Int8, UInt16, UInt8, Int)" (x_338: ptr; k_339: ptr) ! {} =
+  <x_338 | case {
+    idyll:Prelude/Pair.Pair(f_340: i8, f_341: ptr) =>
+      prim display(f_340; μ̃ s_369: str.
+        idyll:Main/"#items (Int8, UInt16, UInt8, Int)"(f_341; μ̃ s_370: str.
+          prim concatStrings([s_369, ", ", s_370]; k_339)))
+  }>
+
+def idyll:Main/"#show (Int8, Int8, UInt16, UInt8, Int)" (x_371: ptr; k_372: ptr) ! {} =
+  idyll:Main/"#items (Int8, Int8, UInt16, UInt8, Int)"(x_371; μ̃ s_373: str.
+    prim concatStrings(["(", s_373, ")"]; k_372))
+
+def idyll:Main/"#items (UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_334: ptr; k_335: ptr) ! {} =
+  <x_334 | case {
+    idyll:Prelude/Pair.Pair(f_336: u8, f_337: ptr) =>
+      prim display(f_336; μ̃ s_374: str.
+        idyll:Main/"#items (Int8, Int8, UInt16, UInt8, Int)"(f_337; μ̃ s_375: str.
+          prim concatStrings([s_374, ", ", s_375]; k_335)))
+  }>
+
+def idyll:Main/"#show (UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_376: ptr; k_377: ptr) ! {} =
+  idyll:Main/"#items (UInt8, Int8, Int8, UInt16, UInt8, Int)"(x_376; μ̃ s_378: str.
+    prim concatStrings(["(", s_378, ")"]; k_377))
+
+def idyll:Main/"#items (Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_330: ptr; k_331: ptr) ! {} =
+  <x_330 | case {
+    idyll:Prelude/Pair.Pair(f_332: i64, f_333: ptr) =>
+      idyll:Prelude/showInt(f_332; μ̃ s_379: str.
+        idyll:Main/"#items (UInt8, Int8, Int8, UInt16, UInt8, Int)"(f_333; μ̃ s_380: str.
+          prim concatStrings([s_379, ", ", s_380]; k_331)))
+  }>
+
+def idyll:Main/"#show (Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_381: ptr; k_382: ptr) ! {} =
+  idyll:Main/"#items (Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(x_381; μ̃ s_383: str.
+    prim concatStrings(["(", s_383, ")"]; k_382))
+
+def idyll:Main/"#items (Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_326: ptr; k_327: ptr) ! {} =
+  <x_326 | case {
+    idyll:Prelude/Pair.Pair(f_328: i64, f_329: ptr) =>
+      idyll:Prelude/showInt(f_328; μ̃ s_384: str.
+        idyll:Main/"#items (Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(f_329; μ̃ s_385: str.
+          prim concatStrings([s_384, ", ", s_385]; k_327)))
+  }>
+
+def idyll:Main/"#show (Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_386: ptr; k_387: ptr) ! {} =
+  idyll:Main/"#items (Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(x_386; μ̃ s_388: str.
+    prim concatStrings(["(", s_388, ")"]; k_387))
+
+def idyll:Main/"#items (Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_322: ptr; k_323: ptr) ! {} =
+  <x_322 | case {
+    idyll:Prelude/Pair.Pair(f_324: i64, f_325: ptr) =>
+      idyll:Prelude/showInt(f_324; μ̃ s_389: str.
+        idyll:Main/"#items (Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(f_325; μ̃ s_390: str.
+          prim concatStrings([s_389, ", ", s_390]; k_323)))
+  }>
+
+def idyll:Main/"#show (Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_391: ptr; k_392: ptr) ! {} =
+  idyll:Main/"#items (Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(x_391; μ̃ s_393: str.
+    prim concatStrings(["(", s_393, ")"]; k_392))
+
+def idyll:Main/"#items (Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_318: ptr; k_319: ptr) ! {} =
+  <x_318 | case {
+    idyll:Prelude/Pair.Pair(f_320: i64, f_321: ptr) =>
+      idyll:Prelude/showInt(f_320; μ̃ s_394: str.
+        idyll:Main/"#items (Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(f_321; μ̃ s_395: str.
+          prim concatStrings([s_394, ", ", s_395]; k_319)))
+  }>
+
+def idyll:Main/"#show (Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_396: ptr; k_397: ptr) ! {} =
+  idyll:Main/"#items (Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(x_396; μ̃ s_398: str.
+    prim concatStrings(["(", s_398, ")"]; k_397))
+
+def idyll:Main/"#items (Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_314: ptr; k_315: ptr) ! {} =
+  <x_314 | case {
+    idyll:Prelude/Pair.Pair(f_316: i64, f_317: ptr) =>
+      idyll:Prelude/showInt(f_316; μ̃ s_399: str.
+        idyll:Main/"#items (Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(f_317; μ̃ s_400: str.
+          prim concatStrings([s_399, ", ", s_400]; k_315)))
+  }>
+
+def idyll:Main/"#show (Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_401: ptr; k_402: ptr) ! {} =
+  idyll:Main/"#items (Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(x_401; μ̃ s_403: str.
+    prim concatStrings(["(", s_403, ")"]; k_402))
+
+def idyll:Main/"#items (Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_310: ptr; k_311: ptr) ! {} =
+  <x_310 | case {
+    idyll:Prelude/Pair.Pair(f_312: i64, f_313: ptr) =>
+      idyll:Prelude/showInt(f_312; μ̃ s_404: str.
+        idyll:Main/"#items (Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(f_313; μ̃ s_405: str.
+          prim concatStrings([s_404, ", ", s_405]; k_311)))
+  }>
+
+def idyll:Main/"#show (Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_406: ptr; k_407: ptr) ! {} =
+  idyll:Main/"#items (Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(x_406; μ̃ s_408: str.
+    prim concatStrings(["(", s_408, ")"]; k_407))
+
+def idyll:Main/"#items (Int, Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_306: ptr; k_307: ptr) ! {} =
+  <x_306 | case {
+    idyll:Prelude/Pair.Pair(f_308: i64, f_309: ptr) =>
+      idyll:Prelude/showInt(f_308; μ̃ s_409: str.
+        idyll:Main/"#items (Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(f_309; μ̃ s_410: str.
+          prim concatStrings([s_409, ", ", s_410]; k_307)))
+  }>
+
+def idyll:Main/"#show (Int, Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_411: ptr; k_412: ptr) ! {} =
+  idyll:Main/"#items (Int, Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(x_411; μ̃ s_413: str.
+    prim concatStrings(["(", s_413, ")"]; k_412))
+
+def idyll:Main/"#items (Int, Int, Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_302: ptr; k_303: ptr) ! {} =
+  <x_302 | case {
+    idyll:Prelude/Pair.Pair(f_304: i64, f_305: ptr) =>
+      idyll:Prelude/showInt(f_304; μ̃ s_414: str.
+        idyll:Main/"#items (Int, Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(f_305; μ̃ s_415: str.
+          prim concatStrings([s_414, ", ", s_415]; k_303)))
+  }>
+
+def idyll:Main/"#show (Int, Int, Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_416: ptr; k_417: ptr) ! {} =
+  idyll:Main/"#items (Int, Int, Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(x_416; μ̃ s_418: str.
+    prim concatStrings(["(", s_418, ")"]; k_417))
+
+def idyll:Main/"#items (Int, Int, Int, Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_298: ptr; k_299: ptr) ! {} =
+  <x_298 | case {
+    idyll:Prelude/Pair.Pair(f_300: i64, f_301: ptr) =>
+      idyll:Prelude/showInt(f_300; μ̃ s_419: str.
+        idyll:Main/"#items (Int, Int, Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(f_301; μ̃ s_420: str.
+          prim concatStrings([s_419, ", ", s_420]; k_299)))
+  }>
+
+def idyll:Main/"#show (Int, Int, Int, Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_421: ptr; k_422: ptr) ! {} =
+  idyll:Main/"#items (Int, Int, Int, Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(x_421; μ̃ s_423: str.
+    prim concatStrings(["(", s_423, ")"]; k_422))
+
+def idyll:Main/"#items (Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_294: ptr; k_295: ptr) ! {} =
+  <x_294 | case {
+    idyll:Prelude/Pair.Pair(f_296: i64, f_297: ptr) =>
+      idyll:Prelude/showInt(f_296; μ̃ s_424: str.
+        idyll:Main/"#items (Int, Int, Int, Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(f_297; μ̃ s_425: str.
+          prim concatStrings([s_424, ", ", s_425]; k_295)))
+  }>
+
+def idyll:Main/"#show (Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_426: ptr; k_427: ptr) ! {} =
+  idyll:Main/"#items (Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(x_426; μ̃ s_428: str.
+    prim concatStrings(["(", s_428, ")"]; k_427))
+
+def idyll:Main/"#items (Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_290: ptr; k_291: ptr) ! {} =
+  <x_290 | case {
+    idyll:Prelude/Pair.Pair(f_292: i64, f_293: ptr) =>
+      idyll:Prelude/showInt(f_292; μ̃ s_429: str.
+        idyll:Main/"#items (Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(f_293; μ̃ s_430: str.
+          prim concatStrings([s_429, ", ", s_430]; k_291)))
+  }>
+
+def idyll:Main/"#show (Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)" (x_431: ptr; k_432: ptr) ! {} =
+  idyll:Main/"#items (Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(x_431; μ̃ s_433: str.
+    prim concatStrings(["(", s_433, ")"]; k_432))
+
+def idyll:Main/"#entry" (; k_288: ptr) =
+  prim hash(5; μ̃ v_434: i64.
+    prim hash("ab"; μ̃ v_436: i64.
+      prim hash('\u{78}'; μ̃ v_438: i64.
+        prim hash(true; μ̃ v_440: i64.
+          prim hash(2.5; μ̃ v_442: i64.
+            idyll:Prelude/"#instance@7052"(; μ̃ v_494: ptr.
+              idyll:Prelude/toUInt8(desc(i64), v_494, 5; μ̃ v_493: u8.
+                prim hash(v_493; μ̃ v_444: i64.
+                  idyll:Prelude/"#instance@7052"(; μ̃ v_491: ptr.
+                    prim sub(0, 1; μ̃ v_492: i64.
+                      idyll:Prelude/toUInt64(desc(i64), v_491, v_492; μ̃ v_490: u64.
+                        prim hash(v_490; μ̃ v_446: i64.
+                          idyll:Std/Hash."#instance@710"(; μ̃ v_489: ptr.
+                            idyll:Std/Hash."#instance@1989"(desc(i64), v_489; μ̃ v_481: ptr.
+                              idyll:Std/Hash.hash(desc(ptr), v_481; μ̃ r_482: ptr.
+                                <idyll:Prelude/List.Nil | μ̃ v_485: ptr.
+                                  <idyll:Prelude/List."::"(2, v_485) | μ̃ v_484: ptr.
+                                    <idyll:Prelude/List."::"(1, v_484) | μ̃ v_483: ptr.
+                                      <r_482 | apply(v_483; μ̃ v_448: i64.
+                                        prim shl(1, 3; μ̃ v_450: i64.
+                                          prim popCount(255; μ̃ v_452: i64.
+                                            prim sub(0, 1; μ̃ v_480: i64.
+                                              prim ushr(v_480, 60; μ̃ v_454: i64.
+                                                idyll:Prelude/"#instance@7052"(; μ̃ v_479: ptr.
+                                                  idyll:Prelude/toUInt8(desc(i64), v_479, 300; μ̃ v_476: u8.
+                                                    idyll:Prelude/"#instance@7052"(; μ̃ v_478: ptr.
+                                                      idyll:Prelude/toUInt8(desc(i64), v_478, 15; μ̃ v_477: u8.
+                                                        prim bitAnd(v_476, v_477; μ̃ v_456: u8.
+                                                          idyll:Prelude/"#instance@7052"(; μ̃ v_474: ptr.
+                                                            prim sub(0, 128; μ̃ v_475: i64.
+                                                              idyll:Prelude/toInt8(desc(i64), v_474, v_475; μ̃ v_473: i8.
+                                                                prim shr(v_473, 7; μ̃ v_458: i8.
+                                                                  idyll:Prelude/"#instance@7052"(; μ̃ v_471: ptr.
+                                                                    prim sub(0, 128; μ̃ v_472: i64.
+                                                                      idyll:Prelude/toInt8(desc(i64), v_471, v_472; μ̃ v_470: i8.
+                                                                        prim ushr(v_470, 7; μ̃ v_460: i8.
+                                                                          idyll:Prelude/"#instance@7052"(; μ̃ v_469: ptr.
+                                                                            idyll:Prelude/toUInt16(desc(i64), v_469, 0; μ̃ v_468: u16.
+                                                                              prim bitNot(v_468; μ̃ v_462: u16.
+                                                                                idyll:Prelude/"#instance@7052"(; μ̃ v_467: ptr.
+                                                                                  idyll:Prelude/toUInt8(desc(i64), v_467, 129; μ̃ v_466: u8.
+                                                                                    prim shl(v_466, 1; μ̃ v_464: u8.
+                                                                                      prim shl(1, 65; μ̃ v_465: i64.
+                                                                                        <idyll:Prelude/Pair.Pair(v_464, v_465) | μ̃ v_463: ptr.
+                                                                                          <idyll:Prelude/Pair.Pair(v_462, v_463) | μ̃ v_461: ptr.
+                                                                                            <idyll:Prelude/Pair.Pair(v_460, v_461) | μ̃ v_459: ptr.
+                                                                                              <idyll:Prelude/Pair.Pair(v_458, v_459) | μ̃ v_457: ptr.
+                                                                                                <idyll:Prelude/Pair.Pair(v_456, v_457) | μ̃ v_455: ptr.
+                                                                                                  <idyll:Prelude/Pair.Pair(v_454, v_455) | μ̃ v_453: ptr.
+                                                                                                    <idyll:Prelude/Pair.Pair(v_452, v_453) | μ̃ v_451: ptr.
+                                                                                                      <idyll:Prelude/Pair.Pair(v_450, v_451) | μ̃ v_449: ptr.
+                                                                                                        <idyll:Prelude/Pair.Pair(v_448, v_449) | μ̃ v_447: ptr.
+                                                                                                          <idyll:Prelude/Pair.Pair(v_446, v_447) | μ̃ v_445: ptr.
+                                                                                                            <idyll:Prelude/Pair.Pair(v_444, v_445) | μ̃ v_443: ptr.
+                                                                                                              <idyll:Prelude/Pair.Pair(v_442, v_443) | μ̃ v_441: ptr.
+                                                                                                                <idyll:Prelude/Pair.Pair(v_440, v_441) | μ̃ v_439: ptr.
+                                                                                                                  <idyll:Prelude/Pair.Pair(v_438, v_439) | μ̃ v_437: ptr.
+                                                                                                                    <idyll:Prelude/Pair.Pair(v_436, v_437) | μ̃ v_435: ptr.
+                                                                                                                      <idyll:Prelude/Pair.Pair(v_434, v_435) | μ̃ answer_289: ptr.
+                                                                                                                        idyll:Main/"#show (Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, UInt8, Int8, Int8, UInt16, UInt8, Int)"(answer_289; k_288)>>>>>>>>>>>>>>>>)))))))))))))))))))))))))>>>>)))))))))))))))

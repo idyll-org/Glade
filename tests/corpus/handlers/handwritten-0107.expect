@@ -1,0 +1,14 @@
+-- | effect Search where
+-- |   @many choose : Int -> Int -> Int
+-- | 
+-- | each : (lo : [] Int) -> (hi : [] Int) -> (k : [] (Int -> List a ! {Div | e})) -> List a ! {Div | e}
+-- | each lo hi k = if hi < lo then Nil else Std.Collections.List.append (k lo) (each (lo + 1) hi k)
+-- | 
+-- | all : (body : () -> a ! {Search, Div | e}) -> List a ! {Div | e}
+-- | all body = handle body () with
+-- |   return x -> x :: Nil
+-- |   choose lo hi k -> each lo hi k
+-- | 
+-- | all (\(u : ()) -> let a = choose 1 3 in let b = choose a 3 in (a, b))
+answer: (1, 1) :: (1, 2) :: (1, 3) :: (2, 2) :: (2, 3) :: (3, 3) :: Nil
+exit: 0

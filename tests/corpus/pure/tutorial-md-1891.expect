@@ -1,0 +1,6 @@
+-- | record Point = { x : Int, y : Int }
+-- | flipped : Point -> Point
+-- | flipped (Point { x, y }) = Point { x = y, y = x }
+-- | (flipped (Point { x = 1, y = 2 })).x
+answer: 2
+exit: 0

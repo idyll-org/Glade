@@ -1,0 +1,13 @@
+[package]
+name = "glade-bytecode"
+description = "Glade's bytecode: a fixed-width register instruction set, and the program image the runtime loads. The contract between the compiler's back end and `glade`."
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "glade_bytecode"
+path = "src/lib.rs"
+
+[dependencies]
+cut-rt.workspace = true
+cut-intern.workspace = true

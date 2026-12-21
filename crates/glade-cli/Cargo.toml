@@ -1,0 +1,35 @@
+[package]
+name = "glade-cli"
+description = "`glade`: runs a program of Cut -- the IR Idyll lowers a program to -- on Glade, interpreted and compiled as it goes, or builds it ahead of time."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "glade"
+path = "src/main.rs"
+
+[dependencies]
+cut.workspace = true
+axcut.workspace = true
+cut-rt.workspace = true
+glade.workspace = true
+glade-bytecode.workspace = true
+glade-codegen.workspace = true
+clap = { version = "4.6.1", features = ["derive"] }
+# Machine code back to text, for `emit asm`.
+iced-x86 = { version = "1.21.0", default-features = false, features = ["std", "decoder", "intel"] }
+yaxpeax-arch = { version = "0.3.2", default-features = false }
+yaxpeax-arm = { version = "0.5.0", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+# Finds Visual Studio's `cl.exe` to link a native executable with, as `cc` does.
+find-msvc-tools = "0.1"
+
+[dev-dependencies]
+scratch.workspace = true
+
+[features]
+# Pass through to the runtime: charge allocation to the instruction that asked
+# for it.
+profile-alloc = ["glade/profile-alloc"]

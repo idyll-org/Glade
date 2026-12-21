@@ -1,0 +1,13 @@
+[package]
+name = "cut-intern"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "cut_intern"
+path = "src/lib.rs"
+
+[dependencies]
+lasso.workspace = true
+once_cell.workspace = true
+serde.workspace = true

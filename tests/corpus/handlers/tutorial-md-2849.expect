@@ -1,0 +1,9 @@
+-- | dice : () -> Int ! Random
+-- | dice () = intBetween 1 7
+-- | handle dice () + dice () with
+-- |   nextInt _ k -> k 4
+-- |   intBetween lo hi k -> k ((lo + hi) / 2)
+-- |   nextSeed _ k -> k 0
+answer: 8
+exit: 0
+nondeterministic
