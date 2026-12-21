@@ -111,6 +111,24 @@ pub struct Error {
     pub msg: String,
 }
 
+impl Error {
+    /// What a machine stops with when `Process.exit` was called and
+    /// [`Io::exit`] took the status rather than the process exiting.
+    pub const EXITED: &'static str = "the program exited";
+
+    /// Did the machine stop because the program called `Process.exit`, with
+    /// [`Io::exit`] set?
+    pub fn exited(&self) -> bool {
+        self.msg == Error::EXITED
+    }
+
+    /// Is this a thread or transaction operation refused because no scheduler
+    /// runs the machine -- which one run alone, as a debugger runs it, has?
+    pub fn needs_scheduler(&self) -> bool {
+        self.msg == crate::prims::NO_SCHEDULER || self.msg == crate::prims::NO_WORLD
+    }
+}
+
 /// The condition a typed compare or branch names.
 #[inline(always)]
 fn cond(b: u32) -> Result<Cond, Error> {
@@ -387,8 +405,16 @@ pub struct Io {
     /// which is where `print` and `println` end up.
     pub output: Option<Box<dyn FnMut(&str) + Send>>,
     /// Answers `Console.readLine`: a line without its terminator, or `None` at
-    /// the end of input.
+    /// the end of input. Set, it is the program's only input: `readExact`
+    /// sees the end of input rather than reading the process's stdin.
     pub input: Option<Box<dyn FnMut() -> Option<String> + Send>>,
+    /// Receives what `Console.writeError` writes, which otherwise goes to the
+    /// process's stderr.
+    pub error: Option<Box<dyn FnMut(&str) + Send>>,
+    /// Told the status `Process.exit` was called with, in place of the
+    /// process exiting: the machine then stops with [`Error::exited`]. For a
+    /// debugger, which outlives the program it runs.
+    pub exit: Option<Box<dyn FnMut(i32) + Send>>,
 }
 
 /// Run `program` from its entry point and render the result the way the CEK

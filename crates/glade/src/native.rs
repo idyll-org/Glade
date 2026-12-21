@@ -608,6 +608,12 @@ impl Vm<'_> {
             },
             "exit" => match arg {
                 Value::Int(code) => {
+                    // Under a debugger, the machine stops and the process
+                    // goes on.
+                    if let Some(exit) = &mut self.io.exit {
+                        exit(code as i32);
+                        return err(Error::EXITED);
+                    }
                     // What was written before it is the program's too.
                     use std::io::Write;
                     let _ = std::io::stdout().flush();
@@ -872,6 +878,10 @@ impl Vm<'_> {
             "writeError" => {
                 use std::io::Write;
                 let s = self.text(arg, "Console.writeError")?;
+                if let Some(error) = &mut self.io.error {
+                    error(&s);
+                    return Ok(Some(Build::unit()));
+                }
                 let _ = std::io::stdout().flush();
                 let _ = std::io::stderr().lock().write_all(s.as_bytes());
                 Build::unit()
@@ -911,6 +921,10 @@ impl Vm<'_> {
                         return err(format!("Console.readExact: expected an Int, got {other:?}"));
                     }
                 };
+                // Input given in place of stdin has no bytes to read.
+                if self.io.input.is_some() {
+                    return Ok(Some(Build::Data(Role::None, vec![])));
+                }
                 let read = {
                     use std::io::Write;
                     let _ = std::io::stdout().flush();
