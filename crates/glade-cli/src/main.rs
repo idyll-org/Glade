@@ -299,3 +299,12 @@ fn or_exit<T>(r: Result<T, String>) -> T {
         std::process::exit(1)
     })
 }
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_command_line_is_well_formed() {
+        use clap::CommandFactory;
+        super::Cli::command().debug_assert();
+    }
+}
