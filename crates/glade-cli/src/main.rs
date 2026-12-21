@@ -144,9 +144,27 @@ impl Opt {
     }
 }
 
+/// The stack the whole command runs on. Reading, inlining and lowering walk a
+/// program's structure recursively, and a main thread's stack is 1 MB on
+/// Windows: a deep enough program runs out of it and kills the process. This
+/// is address space reserved, and committed only as deep as a program needs.
+const STACK: usize = 256 << 20;
+
 fn main() {
+    let cli = Cli::parse();
+    let run = std::thread::Builder::new()
+        .name("main".into())
+        .stack_size(STACK)
+        .spawn(move || command(cli))
+        .expect("the main thread starts");
+    // A panic has said what it was already; the exit status is Rust's own.
+    std::process::exit(run.join().unwrap_or(101));
+}
+
+/// `cli` run, and the status to leave with.
+fn command(cli: Cli) -> i32 {
     status::enable();
-    let code = match Cli::parse().cmd {
+    let code = match cli.cmd {
         Cmd::Run {
             file,
             backend,
@@ -267,10 +285,10 @@ fn main() {
         }
     };
     match code {
-        Ok(code) => std::process::exit(code),
+        Ok(code) => code,
         Err(e) => {
             status::error(e);
-            std::process::exit(1);
+            1
         }
     }
 }

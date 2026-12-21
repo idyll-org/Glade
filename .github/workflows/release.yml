@@ -7,9 +7,12 @@
 # Asset names carry no version, so an installer finds them by the release's
 # tag alone.
 #
-# **edge** is `main` each time it moves: built and published under the tag
-# `edge`, which moves with it. **Stable** is a version's tag, `v0.1.0`,
-# pushed once. A manual run builds everything and publishes nothing.
+# **edge** is `main` each time it moves, published under the tag `edge`;
+# **nightly** is `main` once a day, under the tag `nightly`. Both tags move,
+# and each release is named `nightly <day> <commit>`, as idyllup tells one
+# build of a moving tag from the next. **Stable** is a version's tag,
+# `v0.1.0`, pushed once. A manual run publishes under the channel it is
+# given, or builds everything and publishes nothing.
 
 name: release
 
@@ -17,18 +20,26 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+  schedule:
+    - cron: "30 4 * * *"
   workflow_dispatch:
+    inputs:
+      channel:
+        description: "`edge`, `nightly`, or `none` to publish nothing"
+        type: string
+        default: none
 
 # Only the newest push to `main` is worth building.
 concurrency:
-  group: release-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+  group: release-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref_type != 'tag' }}
 
 permissions:
   contents: write
 
 env:
-  GLADE_CHANNEL: ${{ (github.ref_type == 'tag' && 'stable') || (github.event_name == 'push' && 'edge') || 'dev' }}
+  # What the build says it is, and where it is published.
+  GLADE_CHANNEL: ${{ (github.ref_type == 'tag' && 'stable') || (github.event_name == 'push' && 'edge') || (github.event_name == 'schedule' && 'nightly') || (inputs.channel != 'none' && inputs.channel) || 'dev' }}
 
 jobs:
   which:
@@ -142,7 +153,7 @@ jobs:
 
   publish:
     needs: [which, build]
-    if: github.event_name == 'push'
+    if: github.event_name != 'workflow_dispatch' || inputs.channel != 'none'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -151,21 +162,23 @@ jobs:
           pattern: glade-*
           path: artifacts
           merge-multiple: true
-      - name: Publish edge
-        if: github.ref_type != 'tag'
+      # The tag has the channel's name, and moves to this commit.
+      - name: Publish ${{ env.GLADE_CHANNEL }}
+        if: env.GLADE_CHANNEL == 'edge' || env.GLADE_CHANNEL == 'nightly'
         env:
           GH_TOKEN: ${{ github.token }}
-          NAME: edge ${{ needs.which.outputs.date }} ${{ needs.which.outputs.commit }}
+          TAG: ${{ env.GLADE_CHANNEL }}
+          NAME: nightly ${{ needs.which.outputs.date }} ${{ needs.which.outputs.commit }}
           COMMIT: ${{ needs.which.outputs.commit }}
         run: |
-          git tag -f edge
-          git push -f origin refs/tags/edge
-          gh release delete edge --repo "$GITHUB_REPOSITORY" --yes || true
-          gh release create edge artifacts/* \
+          git tag -f "$TAG"
+          git push -f origin "refs/tags/$TAG"
+          gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes || true
+          gh release create "$TAG" artifacts/* \
             --repo "$GITHUB_REPOSITORY" \
             --prerelease \
             --title "$NAME" \
-            --notes "\`main\` as of $COMMIT, built when it moved."
+            --notes "\`main\` as of $COMMIT, the $TAG build."
       - name: Publish a version
         if: github.ref_type == 'tag'
         env:
