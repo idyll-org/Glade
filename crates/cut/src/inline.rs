@@ -14,7 +14,8 @@
 //!   generic in a representation, that does not call itself -- is its body,
 //!   its parameters bound to the arguments and its continuations to what the
 //!   call was given. What it calls is inlined in turn, to [`DEPTH`], but never
-//!   a definition already being inlined there;
+//!   a definition already being inlined there; and a call is inlined where
+//!   it is written or copied, not again where what holds it is put;
 //! - **a known case**: a constructor or tuple given to a `case` is the arm
 //!   it takes, its fields bound to what the constructor was given;
 //! - **a known call**: an object given one of its own methods is that
@@ -82,6 +83,7 @@ pub fn program(p: &Program) -> Program {
         conts: HashMap::new(),
         fresh,
         stack: Vec::new(),
+        again: 0,
     };
     for d in &mut out.defs {
         s.stack = vec![d.symbol.clone()];
@@ -533,11 +535,34 @@ struct Simplify {
     /// The definitions being inlined, outermost first: the one whose body
     /// this is, then each inlined into it.
     stack: Vec<Symbol>,
+    /// Above 0 while what is worked on was worked on already: see
+    /// [`Simplify::again`].
+    again: u32,
 }
 
 impl Simplify {
     fn uses(&self, x: &str) -> Uses {
         self.uses.get(x).copied().unwrap_or(MANY)
+    }
+
+    /// `f`, working on what was worked on already if `again`: a
+    /// continuation put for its name, or the method of an object called
+    /// where the object is known. It is worked on again for what being put
+    /// there makes known -- a case, a method call, a name bound to an atom
+    /// -- but what it calls is left called. Its calls were inlined where it
+    /// was written, as far as [`DEPTH`] and the definitions being inlined
+    /// there let them be; what is put is often put somewhere else in what
+    /// is inlined -- an object made in one definition inlined and called in
+    /// another, or a continuation given out of one -- where those limits do
+    /// not stop the calls left. Inlined there, each would be another
+    /// [`DEPTH`] of copies, with objects and continuations of their own put
+    /// in turn: a definition calling two others that call it back is a copy
+    /// twice over at each step, without end but memory's.
+    fn again<T>(&mut self, again: bool, f: impl FnOnce(&mut Self) -> T) -> T {
+        self.again += u32::from(again);
+        let out = f(self);
+        self.again -= u32::from(again);
+        out
     }
 
     /// Whether `x`, bound to `v`, is put for where it is used rather than
@@ -681,14 +706,14 @@ impl Simplify {
             },
             Consumer::MuTilde(b, s) => {
                 if self.binds(&b.name, &p) {
-                    self.stmt(s)
+                    self.again(done, |t| t.stmt(s))
                 } else if done {
                     Statement::Cut(p, c.clone())
                 } else {
                     Statement::Cut(p, Consumer::MuTilde(b.clone(), Box::new(self.stmt(s))))
                 }
             }
-            Consumer::Case(arms) => match self.known_case(&p, arms) {
+            Consumer::Case(arms) => match self.again(done, |t| t.known_case(&p, arms)) {
                 Some(s) => s,
                 None if done => Statement::Cut(p, c.clone()),
                 None => Statement::Cut(p, self.cons(c)),
@@ -708,7 +733,9 @@ impl Simplify {
                             conts.iter().map(|c| self.cons(c)).collect(),
                         )
                     };
-                    return self.bound(&m.params, args, &m.conts, conts, &m.body);
+                    // An object's methods were worked on with it.
+                    return self
+                        .again(true, |t| t.bound(&m.params, args, &m.conts, conts, &m.body));
                 }
                 if done {
                     Statement::Cut(p, c.clone())
@@ -750,7 +777,7 @@ impl Simplify {
     /// A call of `f`, its arguments worked on: `f`'s body, if it is small and
     /// not being inlined here already.
     fn call(&mut self, f: &Symbol, args: Vec<Producer>, conts: Vec<Consumer>) -> Statement {
-        let inlines = self.stack.len() <= DEPTH && !self.stack.contains(f);
+        let inlines = self.again == 0 && self.stack.len() <= DEPTH && !self.stack.contains(f);
         let Some(d) = self.table.get(f).filter(|_| inlines) else {
             return Statement::Call(f.clone(), args, conts);
         };

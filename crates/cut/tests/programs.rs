@@ -268,6 +268,43 @@ fn a_small_definition_is_inlined_and_what_it_leaves_known_is_taken() {
     }
 }
 
+/// What an object's method calls is inlined where the object is written,
+/// and not again where the method is called. `q` and `r` call each other,
+/// `r` twice, so inlining `q` stops where it is called again; each object
+/// here calls `q`, and is called -- its method's body put there -- in `ap`,
+/// inlined where nothing stops `q` being inlined once more. Inlined again at
+/// each, every object's `q` was two copies of `q` with the objects within it
+/// put in turn: twice as large for each object around it, which, ten deep,
+/// was a thousand times the program.
+#[test]
+fn a_call_is_inlined_once_where_it_is_written_not_again_where_it_is_put() {
+    let mut body = "t:Main/q(y; j)".to_string();
+    for _ in 0..10 {
+        body = format!("t:Main/ap(cocase {{ apply(y: i64; j: ptr) => {body} }}, y; j)");
+    }
+    let text = format!(
+        "cut 0\nentry t:Main/main\nanswer str\n\n\
+         def t:Main/ap (f: ptr, x: i64; k: ptr) =\n  <f | apply(x; k)>\n\n\
+         def t:Main/q (n: i64; k: ptr) =\n  \
+         prim lt(n, 1; μ̃ u: unit. prim sub(n, 1; μ̃ m: i64. t:Main/r(m; k)), μ̃ u: unit. <1 | k>)\n\n\
+         def t:Main/r (m: i64; k: ptr) =\n  \
+         t:Main/q(m; μ̃ a: i64. t:Main/q(m; μ̃ b: i64. prim add(a, b; k)))\n\n\
+         def t:Main/main (; k: ptr) =\n  \
+         <10 | μ̃ y: i64. <μ j. {body} | μ̃ r: i64.\n    \
+         prim eq(r, 1024; μ̃ w: unit. <\"wrong\" | k>, μ̃ w: unit. <\"1024\" | k>)>>\n"
+    );
+    let p = parse(&text).unwrap();
+    let inlined = print::program(&cut::inline::program(&p));
+    assert!(
+        inlined.len() < 4 * text.len(),
+        "{} bytes inlined, of {}:\n{}",
+        inlined.len(),
+        text.len(),
+        &inlined[..inlined.len().min(4000)]
+    );
+    assert_eq!(runs(&text).output, "1024");
+}
+
 /// Where `p` is one the lowering to AxCut takes and its answer is a string,
 /// the AxCut machine answers what the interpreter printed.
 #[track_caller]
