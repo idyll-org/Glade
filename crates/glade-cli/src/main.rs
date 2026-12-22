@@ -7,6 +7,8 @@
 //!                                    program that exports functions to C, a
 //!                                    native executable or library
 //! glade emit axcut program.cut       what it is made into, as text
+//! glade dap                          debug one, over the Debug Adapter
+//!                                    Protocol on stdin and stdout
 //! ```
 //!
 //! What a front end needs of a runtime, and what `idyll` runs: a program's
@@ -120,6 +122,10 @@ enum Cmd {
         #[arg(short = 'o', long = "output", value_name = "FILE")]
         output: Option<PathBuf>,
     },
+    /// Serve one debugging session over the Debug Adapter Protocol on stdin
+    /// and stdout: the program a `launch` names, a file of Cut built with
+    /// positions and names, run a step at a time.
+    Dap,
 }
 
 #[derive(clap::Args)]
@@ -283,6 +289,7 @@ fn command(cli: Cli) -> i32 {
                 })
             }
         }
+        Cmd::Dap => glade_dap::run().map(|()| 0).map_err(|e| e.to_string()),
     };
     match code {
         Ok(code) => code,

@@ -7,8 +7,8 @@
 # and descriptors the runtimes agree on (`cut-rt`), and what those stand on
 # (`cut-intern`, `cut-span`) -- which Silo uses from here too. And Glade's
 # own: the bytecode (`glade-bytecode`), AxCut compiled to it
-# (`glade-codegen`), the machine (`glade`), and the executable
-# (`glade-cli`).
+# (`glade-codegen`), the machine (`glade`), its debug adapter
+# (`glade-dap`), and the executable (`glade-cli`).
 
 [workspace]
 resolver = "2"
@@ -30,6 +30,7 @@ cut = { path = "crates/cut" }
 glade-bytecode = { path = "crates/glade-bytecode" }
 glade-codegen = { path = "crates/glade-codegen" }
 glade = { path = "crates/glade" }
+glade-dap = { path = "crates/glade-dap" }
 scratch = { path = "crates/scratch" }
 num-bigint = "0.4"
 num-traits = "0.2"

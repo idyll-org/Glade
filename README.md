@@ -16,6 +16,7 @@ glade run --backend vm program.cut           # on the interpreter alone
 glade run --backend aot program.cut          # compiled ahead of time
 glade build program.cut                      # keep its image, run nothing
 glade emit axcut program.cut                 # what it is lowered to
+glade dap                                    # debug one, over DAP on stdin/stdout
 ```
 
 A program's output and exit status are its own. A failure of the program's
@@ -57,7 +58,40 @@ Glade's own:
 | `glade-bytecode` | the bytecode: a fixed-width register instruction set, and the image the runtime loads |
 | `glade-codegen`  | AxCut compiled to bytecode                                |
 | `glade`          | the machine: interpreter, JIT, scheduler, collector       |
+| `glade-dap`      | the debug adapter: a program of Cut with positions, run a step at a time |
 | `glade-cli`      | the `glade` executable                                    |
+
+## Debugging
+
+`glade dap` is a debug adapter: it serves one session of the Debug Adapter
+Protocol on standard input and output. A front end's own `dap` (Idyll's
+`idyll dap`) builds the program to debug as Cut with positions and names
+([`docs/CUT.md`](docs/CUT.md#positions-and-names-a-program-to-debug)) and
+hands the session to it; it knows nothing of the language the Cut came from.
+Its `launch` takes:
+
+```json
+{
+  "program": "/abs/path/to/program.cut",
+  "args": ["what", "the", "program", "is", "given"],
+  "stopOnEntry": false,
+  "entry": { "function": "double", "args": ["21"], "result": "i64" }
+}
+```
+
+`entry` is optional: it debugs one definition -- named as the program shows
+it (`def S @"double"`) or by its symbol -- called with arguments written as
+Cut, and stops as it is entered. `result` says how what it answers is
+represented, where no call of it in the program says.
+
+It stops at line and function breakpoints; continues, steps in, over and out,
+and pauses; shows the stack by the names the program gives its definitions
+and local functions, and each frame's locals with their types, the effect
+handlers in force, and the machine's registers and heap. What the program
+prints arrives as `output` events, it reads the end of input, and a failure
+stops it as an exception, to be looked at but not run on. It runs the program
+on the interpreter alone, with no scheduler: a thread or transaction stops it,
+saying that threads can't be debugged yet.
 
 ## Testing
 

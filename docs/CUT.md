@@ -982,7 +982,14 @@ same program once they are taken off, and compiles to the same bytecode.
 **Debugging one.** A program of Cut built for debugging is lowered by
 `lower::debuggable`: copied for its representations and given its twins, as
 a debug build of Idyll's is, but with nothing inlined, since a call inlined
-is not one to step into.
+is not one to step into. `glade dap` debugs one so: a debug adapter, on
+standard input and output, that lowers the file its `launch` names this way,
+compiles it with debug information, and runs it on Glade's interpreter a step
+at a time -- stopping before the first instruction of a position, showing the
+stack by `def S @"name"` and `apply @"name"`, the locals by `@"name"
+"type"`, and the handlers in force by their effects' symbols. A launch may
+also name one definition and give its arguments as Cut, to debug it alone
+(see the README).
 
 ## AxCut: the lower IR
 

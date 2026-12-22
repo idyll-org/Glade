@@ -59,7 +59,12 @@ fn bits(p: Prim) -> num::Bits {
 }
 
 /// What a transaction says on a machine that has no scheduler behind it.
-const NO_WORLD: &str = "transactions need the scheduler; this machine is running on its own";
+pub(crate) const NO_WORLD: &str =
+    "transactions need the scheduler; this machine is running on its own";
+
+/// What a thread operation says on a machine that has no scheduler behind it.
+pub(crate) const NO_SCHEDULER: &str =
+    "green threads need the scheduler; this machine is running on its own";
 
 impl Vm<'_> {
     /// An array -- or a mutable one -- of `words`, each a value of descriptor
@@ -1179,7 +1184,7 @@ impl Vm<'_> {
             | ThreadCancel | ThreadCancelled
                 if !self.scheduled =>
             {
-                return err("green threads need the scheduler; this machine is running on its own");
+                return err(NO_SCHEDULER);
             }
             ThreadSpawn => {
                 let body = self.sendable(arg(self, 0))?;
