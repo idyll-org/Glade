@@ -42,8 +42,46 @@ env:
   GLADE_CHANNEL: ${{ (github.ref_type == 'tag' && 'stable') || (github.event_name == 'push' && 'edge') || (github.event_name == 'schedule' && 'nightly') || (inputs.channel != 'none' && inputs.channel) || 'dev' }}
 
 jobs:
+  # Nothing is built until `ci` has passed on this very commit: `ci` runs on
+  # every push to `main`, and this waits for it (up to two and a half hours),
+  # so a release is never made from a commit whose tests failed. A failed `ci`
+  # stops the release; re-run `ci`, then this. A run that publishes nothing
+  # does not wait.
+  ci:
+    name: ci passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 160
+    permissions:
+      actions: read
+    steps:
+      - name: ci passed on this commit
+        if: github.event_name != 'workflow_dispatch' || inputs.channel != 'none'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          none=0
+          for i in $(seq 1 150); do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&per_page=100" \
+              --jq '[.workflow_runs[] | .status + ":" + (.conclusion // "")] | if any(. == "completed:success") then "passed" elif any(startswith("completed:") | not) then "running" elif length == 0 then "none" else "failed" end')
+            echo "ci on $GITHUB_SHA: $state"
+            case "$state" in
+              passed) exit 0 ;;
+              failed) echo "ci failed on $GITHUB_SHA: fix it, or re-run ci, then run this again" >&2; exit 1 ;;
+              none)
+                none=$((none + 1))
+                if [ "$none" -ge 15 ]; then
+                  echo "ci has not run on $GITHUB_SHA: a release is made from a commit on main, which ci tests" >&2
+                  exit 1
+                fi ;;
+            esac
+            sleep 60
+          done
+          echo "ci on $GITHUB_SHA did not finish in time: run this again once it has" >&2
+          exit 1
+
   which:
     name: which build it is
+    needs: ci
     runs-on: ubuntu-latest
     outputs:
       date: ${{ steps.look.outputs.date }}
