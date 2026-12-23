@@ -1,0 +1,40 @@
+# The tests of ci.yml on Apple silicon (macos-latest). Apart from ci, so that
+# a day with no Apple-silicon runner free (GitHub cancels a job it cannot
+# place after 15 minutes) leaves ci green; nothing waits on this.
+
+name: apple silicon
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: apple-silicon-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (macos-latest)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        run: rustup update stable
+      # The ahead-of-time tests link against the runtime library, which a
+      # debug `glade` finds where this leaves it.
+      - name: Build the runtime library
+        run: cargo build --release -p glade --lib
+      - name: Test
+        run: cargo test --workspace
+      - name: Ahead of time
+        shell: bash
+        run: |
+          dir="$RUNNER_TEMP/aot"
+          mkdir -p "$dir"
+          cp tests/corpus/world/$(ls tests/corpus/world | grep '\.cut$' | head -1) "$dir/p.cut"
+          cargo run -q -p glade-cli -- run --backend aot "$dir/p.cut"
