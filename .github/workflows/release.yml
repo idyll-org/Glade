@@ -3,9 +3,13 @@
 # releases and its install script take:
 #
 #   glade-<target>.tar.gz   (.zip on Windows), holding `glade`
+#   SHA256SUMS              the SHA-256 of each, as `sha256sum` writes it
 #
 # Asset names carry no version, so an installer finds them by the release's
-# tag alone.
+# tag alone. Idyll's install script and idyllup check what they download
+# against `SHA256SUMS` (`sha256sum -c --ignore-missing SHA256SUMS` checks
+# files downloaded by hand), and every archive has a build provenance
+# attestation (`gh attestation verify FILE --repo idyll-org/Glade`).
 #
 # **edge** is `main` each time it moves, published under the tag `edge`;
 # **nightly** is `main` once a day, under the tag `nightly`. Both tags move,
@@ -34,8 +38,11 @@ concurrency:
   group: release-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: ${{ github.event_name == 'push' && github.ref_type != 'tag' }}
 
+# Every job reads the repository and no more, but `publish`, which says what
+# it may do besides: nothing that builds, and so runs crates' build scripts,
+# holds a token that can write.
 permissions:
-  contents: write
+  contents: read
 
 env:
   # What the build says it is, and where it is published.
@@ -108,7 +115,9 @@ jobs:
       date: ${{ steps.look.outputs.date }}
       commit: ${{ steps.look.outputs.commit }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - id: look
         run: |
           echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
@@ -150,7 +159,9 @@ jobs:
             ndk: true
             experimental: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       # The macos-26 image's Command Line Tools link against an SDK they
       # cannot read; Xcode's is one they can.
@@ -206,7 +217,7 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path target/${{ matrix.target }}/release/glade.exe -DestinationPath glade-${{ matrix.target }}.zip
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: glade-${{ matrix.target }}
           path: |
@@ -218,13 +229,39 @@ jobs:
     needs: [which, build]
     if: github.event_name != 'workflow_dispatch' || inputs.channel != 'none'
     runs-on: ubuntu-latest
+    # The one job that writes: the release, and the attestation of what it
+    # holds.
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: glade-*
           path: artifacts
           merge-multiple: true
+      # `SHA256SUMS`, one line per archive, `<sha256>  <file>`, from the very
+      # files published: what Idyll's install script and idyllup check a
+      # download against. Only the archives the builds made are published.
+      - name: Checksums
+        run: |
+          set -euo pipefail
+          cd artifacts
+          for f in *; do
+            case "$f" in
+              glade-*.tar.gz|glade-*.zip) ;;
+              *) echo "the artifacts hold $f, which is no archive of glade's" >&2; exit 1 ;;
+            esac
+          done
+          sha256sum -- glade-* > SHA256SUMS
+          cat SHA256SUMS
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: artifacts/glade-*
       # The tag has the channel's name, and moves to this commit.
       - name: Publish ${{ env.GLADE_CHANNEL }}
         if: env.GLADE_CHANNEL == 'edge' || env.GLADE_CHANNEL == 'nightly'
@@ -242,7 +279,9 @@ jobs:
             --target "$GITHUB_SHA" \
             --prerelease \
             --title "$NAME" \
-            --notes "\`main\` as of $COMMIT, the $TAG build."
+            --notes "\`main\` as of $COMMIT, the $TAG build.
+
+          \`SHA256SUMS\` lists the SHA-256 of every archive here, and \`gh attestation verify FILE --repo $GITHUB_REPOSITORY\` checks that one was built by this repository's release workflow."
       - name: Publish a version
         if: github.ref_type == 'tag'
         env:
@@ -255,4 +294,5 @@ jobs:
           gh release create "${{ github.ref_name }}" artifacts/* \
             --repo "$GITHUB_REPOSITORY" \
             --title "glade ${{ github.ref_name }}" \
+            --notes "\`SHA256SUMS\` lists the SHA-256 of every archive here, and \`gh attestation verify FILE --repo $GITHUB_REPOSITORY\` checks that one was built by this repository's release workflow." \
             --generate-notes

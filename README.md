@@ -27,7 +27,14 @@ own -- an abort, a division by zero -- is said on standard error with status
 
 Idyll's install script installs `glade` beside `idyll`, from this
 repository's releases: `edge` is `main` as of its last push, and a version's
-tag is a stable release. To build it yourself:
+tag is a stable release.
+
+Every release lists the SHA-256 of its archives in `SHA256SUMS`, which the
+install script and idyllup check a download against, and each archive has a
+build provenance attestation (`gh attestation verify FILE --repo
+idyll-org/Glade`).
+
+To build it yourself:
 
 ```sh
 cargo build --release -p glade-cli     # target/release/glade
