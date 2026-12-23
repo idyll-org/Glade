@@ -76,8 +76,12 @@ jobs:
             os: ubuntu-24.04-arm
           - target: x86_64-apple-darwin
             os: macos-15-intel
+          # Built on the Intel Mac, for Apple silicon: GitHub has had no free
+          # Apple-silicon runner since 21 December, and a build waiting for
+          # one held back every release. Not run here, so no smoke test.
           - target: aarch64-apple-darwin
-            os: macos-latest
+            os: macos-15-intel
+            cross: true
           - target: x86_64-pc-windows-msvc
             os: windows-latest
           # Android, which is what Termux on a phone is: built with the
@@ -120,7 +124,7 @@ jobs:
         run: cargo build --release -p glade-cli --target ${{ matrix.target }}
 
       - name: Smoke test
-        if: matrix.ndk != true
+        if: matrix.ndk != true && matrix.cross != true
         shell: bash
         run: |
           bin="target/${{ matrix.target }}/release/glade"
