@@ -228,6 +228,7 @@ dependencies = [
  "cut-span",
  "glade-bytecode",
  "glade-codegen",
+ "num-bigint",
  "scratch",
 ]
 
