@@ -20,7 +20,7 @@ native {
 
 effect idyll:Prelude/Console { putStr(str) -> unit; putErr(str) -> unit; readLine(unit) -> ptr }
 
-effect idyll:Prelude/Process { exit(i64) -> unit; currentPid(unit) -> i64; argv(unit) -> ptr; getEnv(str) -> ptr; setEnv(str, str) -> unit; removeEnv(str) -> unit; isTerminal(i64) -> bool }
+effect idyll:Prelude/Process { exit(i64) -> unit; currentPid(unit) -> i64; currentExe(unit) -> str; currentDir(unit) -> str; argv(unit) -> ptr; getEnv(str) -> ptr; setEnv(str, str) -> unit; removeEnv(str) -> unit; isTerminal(i64) -> bool; ffiOpen(str) -> ptr; ffiSymbol(i64, str) -> ptr; ffiAlloc(i64) -> i64; ffiFree(i64) -> unit; ffiWriteInts(i64, i64, ptr) -> ptr; ffiReadInts(i64, i64, bool, i64) -> ptr; ffiWriteFloats(i64, i64, ptr) -> ptr; ffiReadFloats(i64, i64, i64) -> ptr; ffiReadText(i64, i64) -> str; ffiFailure(unit) -> str; ffiCall(i64, i64, ptr) -> ptr; spawnCaptured(str, ptr, ptr, ptr) -> ptr; spawnInherited(str, ptr, ptr, ptr) -> ptr }
 
 effect idyll:Prelude/Random { nextInt(unit) -> i64; intBetween(i64, i64) -> i64; nextSeed(unit) -> i64 }
 
@@ -97,38 +97,37 @@ def idyll:Prelude/negativeDigits (fuel_69: ptr, n_70: i64; k_71: ptr) ! {} =
   <fuel_69 | case {
     idyll:Prelude/DigitFuel.Spent =>
       <"" | k_71>;
-    idyll:Prelude/DigitFuel.More(fuel_72: ptr) =>
-      prim sub(0, 10; μ̃ v_82: i64.
-        prim lt(v_82, n_70; μ̃ v__73: bool.
-          prim if(v__73; μ̃ u_80: unit.
-            prim div(n_70, 10; μ̃ v_78: i64.
-              idyll:Prelude/negativeDigits(fuel_72, v_78; μ̃ v_74: str.
-                prim mod(n_70, 10; μ̃ v_77: i64.
-                  prim sub(0, v_77; μ̃ v_76: i64.
-                    idyll:Prelude/digitString(v_76; μ̃ v_75: str.
-                      prim concatStrings([v_74, v_75]; k_71)))))), μ̃ u_81: unit.
-            prim sub(0, n_70; μ̃ v_79: i64.
-              idyll:Prelude/digitString(v_79; k_71)))))
+    idyll:Prelude/DigitFuel.More(fuel_73: ptr) =>
+      prim sub(0, 10; μ̃ v_83: i64.
+        prim lt(v_83, n_70; μ̃ v__74: bool.
+          prim if(v__74; μ̃ u_81: unit.
+            prim div(n_70, 10; μ̃ v_79: i64.
+              idyll:Prelude/negativeDigits(fuel_73, v_79; μ̃ v_75: str.
+                prim mod(n_70, 10; μ̃ v_78: i64.
+                  prim sub(0, v_78; μ̃ v_77: i64.
+                    idyll:Prelude/digitString(v_77; μ̃ v_76: str.
+                      prim concatStrings([v_75, v_76]; k_71)))))), μ̃ u_82: unit.
+            prim sub(0, n_70; μ̃ v_80: i64.
+              idyll:Prelude/digitString(v_80; k_71)))))
   }>
 
-def idyll:Main/roll (n_83: i64; k_84: ptr) ! {idyll:Prelude/Console, idyll:Prelude/Random} =
-  prim eq(n_83, 0; μ̃ v__85: bool.
-    prim if(v__85; μ̃ u_90: unit.
-      perform idyll:Prelude/Random.intBetween(1, 7; μ̃ v_89: i64.
-        idyll:Prelude/printInt(v_89; μ̃ u_86: unit.
-          prim sub(n_83, 1; μ̃ v_88: i64.
-            idyll:Main/roll(v_88; k_84)))), μ̃ u_91: unit.
-      <unit | k_84>))
+def idyll:Main/roll (n_84: i64; k_85: ptr) ! {idyll:Prelude/Console, idyll:Prelude/Random} =
+  prim eq(n_84, 0; μ̃ v__86: bool.
+    prim if(v__86; μ̃ u_91: unit.
+      perform idyll:Prelude/Random.intBetween(1, 7; μ̃ v_90: i64.
+        idyll:Prelude/printInt(v_90; μ̃ u_87: unit.
+          prim sub(n_84, 1; μ̃ v_89: i64.
+            idyll:Main/roll(v_89; k_85)))), μ̃ u_92: unit.
+      <unit | k_85>))
 
-def idyll:Main/main (x_92: unit; k_93: ptr) ! {idyll:Prelude/Console, idyll:Prelude/Process, idyll:Prelude/Random} =
-  idyll:Main/roll(3; μ̃ u_94: unit.
-    perform idyll:Prelude/Console.readLine(unit; μ̃ v__95: ptr.
-      <v__95 | case {
-        idyll:Prelude/Maybe.Nothing =>
-          perform idyll:Prelude/Process.exit(4; k_93);
-        idyll:Prelude/Maybe.Just(s_96: str) =>
-          idyll:Prelude/putStrLn(s_96; k_93)
-      }>))
+def idyll:Main/main (x_93: unit; k_94: ptr) ! {idyll:Prelude/Console, idyll:Prelude/Process, idyll:Prelude/Random} =
+  idyll:Main/roll(3; μ̃ u_95: unit.
+    perform idyll:Prelude/Console.readLine(unit; case {
+      idyll:Prelude/Maybe.Nothing =>
+        perform idyll:Prelude/Process.exit(4; k_94);
+      idyll:Prelude/Maybe.Just(s_98: str) =>
+        idyll:Prelude/putStrLn(s_98; k_94)
+    }))
 
-def idyll:Main/"#entry" (; k_97: ptr) =
-  idyll:Main/main(unit; k_97)
+def idyll:Main/"#entry" (; k_99: ptr) =
+  idyll:Main/main(unit; k_99)

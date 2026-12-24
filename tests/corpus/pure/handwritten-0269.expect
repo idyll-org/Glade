@@ -1,0 +1,18 @@
+-- | -- a number in a local signature, a constructor's or an operation's is read there, and the rest of it is as it would be without
+-- | data Nat = Z | S Nat
+-- | data P : {a : Type} -> a -> Type where
+-- |   MkP : {a : Type} -> {x : a} -> P x
+-- | data C : {a : Type} -> a -> Type where
+-- |   MkC : P x -> P 3 -> C x
+-- | effect E where
+-- |   op : P x -> P 3 -> Int
+-- | 
+-- | u : Int
+-- | u = f (P.MkP {Nat} {Nat.Z}) P.MkP + f (P.MkP {Int} {2}) P.MkP
+-- |   where
+-- |     f : P x -> P 3 -> Int
+-- |     f p q = 1
+-- | 
+-- | u
+answer: 2
+exit: 0

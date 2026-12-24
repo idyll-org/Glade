@@ -1,0 +1,22 @@
+-- | -- which is fine where each round makes something smaller
+-- | data Nat = Z | S Nat
+-- | data Rose (a : Type) = Node a (List (Rose a))
+-- | 
+-- | size : {a : Type} -> Rose a -> Int
+-- | size (Rose.Node x kids) = 1 + go kids
+-- |   where
+-- |     go : List (Rose a) -> Int
+-- |     go Nil = 0
+-- |     go (k :: ks) = size k + go ks
+-- | 
+-- | ack : Nat -> Nat -> Nat
+-- | ack Nat.Z n = Nat.S n
+-- | ack (Nat.S m) n = go n
+-- |   where
+-- |     go : Nat -> Nat
+-- |     go Nat.Z = ack m (Nat.S Nat.Z)
+-- |     go (Nat.S k) = ack m (go k)
+-- | 
+-- | (size (Rose.Node 1 (Rose.Node 2 Nil :: Rose.Node 3 Nil :: Nil)), ack (Nat.S Nat.Z) (Nat.S Nat.Z))
+answer: (3, S (S (S Z)))
+exit: 0

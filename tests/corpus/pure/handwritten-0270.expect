@@ -1,0 +1,19 @@
+-- | -- a signature that names no variable is generalised over what it leaves open as one that does is
+-- | data Perm : {a : Type} -> List a -> List a -> Type where
+-- |   PNil : Perm Nil Nil
+-- |   PSkip : Perm xs ys -> Perm (x :: xs) (x :: ys)
+-- |   PSwap : Perm (x :: y :: xs) (y :: x :: xs)
+-- |   PTrans : Perm xs ys -> Perm ys zs -> Perm xs zs
+-- | 
+-- | none : Perm Nil Nil
+-- | none = Perm.PNil
+-- | 
+-- | a : Perm {Int} Nil Nil
+-- | a = none
+-- | 
+-- | swapped : Perm (1 :: 2 :: Nil) (2 :: 1 :: Nil)
+-- | swapped = Perm.PTrans Perm.PSwap (Perm.PSkip (Perm.PSkip none))
+-- | 
+-- | 1
+answer: 1
+exit: 0

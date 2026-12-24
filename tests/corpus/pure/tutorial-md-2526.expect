@@ -1,0 +1,5 @@
+-- | use Std.Collections.Vector (Vector)
+-- | use Std.Collections.Vector as V
+-- | V.len (V.append #[1] #[2, 3])
+answer: 3
+exit: 0

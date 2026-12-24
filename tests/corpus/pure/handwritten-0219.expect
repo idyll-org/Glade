@@ -1,0 +1,22 @@
+-- | data Nat = Z | S Nat
+-- | use Nat.*
+-- | 
+-- | data LTE : Nat -> Nat -> Type where
+-- |   LTEZero : LTE Z n
+-- |   LTESucc : LTE n m -> LTE (S n) (S m)
+-- | use LTE.*
+-- | 
+-- | -- an equation after others that matches nothing is not covered by them
+-- | f : (n : Nat) -> LTE n Z -> Int
+-- | f Z _ = 1
+-- | f (S n) (LTESucc q) = 2
+-- | 
+-- | -- and one that they do cover is
+-- | g : (n : Nat) -> LTE Z n -> Int
+-- | g Z LTEZero = 1
+-- | g (S n) _ = 2
+-- | g (S (S n)) LTEZero = 3
+-- | 
+-- | (f Z LTEZero, g (S Z) LTEZero)
+answer: (1, 2)
+exit: 0

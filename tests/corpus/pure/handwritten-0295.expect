@@ -1,0 +1,22 @@
+-- | -- two local definitions that call each other and back, over four numbers
+-- | data Nat = Z | S Nat
+-- | f : Int -> Int -> Int -> Int -> List Int -> Int
+-- | f a b c d Nil = 0
+-- | f a b c d (x :: xs) = h0 xs x
+-- |   where
+-- |     h0 : List Int -> Int -> Int
+-- |     h0 Nil n = f a b c d xs
+-- |     h0 (y :: ys) n = if n < a then h0 ys (n + 1) else f b c d a xs + h1 ys n
+-- |     h1 : List Int -> Int -> Int
+-- |     h1 Nil n = f a b c d xs
+-- |     h1 (y :: ys) n = if n < a then h1 ys (n + 1) else f b c d a xs + h0 ys n
+-- | 
+-- | walk : Int -> Int -> Int -> Int ! Div
+-- | walk w d z = if z < d then plane 0 else 0
+-- |   where
+-- |     plane : Int -> Int ! Div
+-- |     plane y = if y < w then plane (y + 1) else walk w d (z + 1)
+-- | 
+-- | f 1 2 3 4 (1 :: 2 :: Nil)
+answer: 0
+exit: 0

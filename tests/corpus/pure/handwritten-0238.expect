@@ -1,0 +1,23 @@
+-- | -- a constructor and a function that erase a parameter of a type they are generic in, given where the type is known: what is passed on is by what they take themselves
+-- | data G (k : Type 1) : Type 1 where
+-- |   G : (x : [0] k) -> (xs : List Int) -> (s : String) -> G k
+-- | 
+-- | fnk : {k : Type 1} -> (x : [0] k) -> (n : Int) -> Int
+-- | fnk x n = n
+-- | 
+-- | ap : (h : (x : [0] Type) -> (n : Int) -> Int) -> Int
+-- | ap h = h Int 12
+-- | 
+-- | sum : List Int -> Int
+-- | sum Nil = 0
+-- | sum (x :: r) = x + sum r
+-- | 
+-- | q : {k : Type 1} -> G k -> (Int, String)
+-- | q (G.G x n s) = (sum n, s)
+-- | 
+-- | mkg : (h : (x : [0] Type) -> (xs : List Int) -> (s : String) -> G Type) -> (Int, String)
+-- | mkg h = q (h Int (1 :: 2 :: Nil) "hello")
+-- | 
+-- | (ap fnk, mkg G.G)
+answer: (12, 3, "hello")
+exit: 0

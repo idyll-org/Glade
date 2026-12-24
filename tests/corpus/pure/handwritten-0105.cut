@@ -78,70 +78,70 @@ def idyll:Prelude/negativeDigits (fuel_65: ptr, n_66: i64; k_67: ptr) ! {} =
   <fuel_65 | case {
     idyll:Prelude/DigitFuel.Spent =>
       <"" | k_67>;
-    idyll:Prelude/DigitFuel.More(fuel_68: ptr) =>
-      prim sub(0, 10; μ̃ v_78: i64.
-        prim lt(v_78, n_66; μ̃ v__69: bool.
-          prim if(v__69; μ̃ u_76: unit.
-            prim div(n_66, 10; μ̃ v_74: i64.
-              idyll:Prelude/negativeDigits(fuel_68, v_74; μ̃ v_70: str.
-                prim mod(n_66, 10; μ̃ v_73: i64.
-                  prim sub(0, v_73; μ̃ v_72: i64.
-                    idyll:Prelude/digitString(v_72; μ̃ v_71: str.
-                      prim concatStrings([v_70, v_71]; k_67)))))), μ̃ u_77: unit.
-            prim sub(0, n_66; μ̃ v_75: i64.
-              idyll:Prelude/digitString(v_75; k_67)))))
+    idyll:Prelude/DigitFuel.More(fuel_69: ptr) =>
+      prim sub(0, 10; μ̃ v_79: i64.
+        prim lt(v_79, n_66; μ̃ v__70: bool.
+          prim if(v__70; μ̃ u_77: unit.
+            prim div(n_66, 10; μ̃ v_75: i64.
+              idyll:Prelude/negativeDigits(fuel_69, v_75; μ̃ v_71: str.
+                prim mod(n_66, 10; μ̃ v_74: i64.
+                  prim sub(0, v_74; μ̃ v_73: i64.
+                    idyll:Prelude/digitString(v_73; μ̃ v_72: str.
+                      prim concatStrings([v_71, v_72]; k_67)))))), μ̃ u_78: unit.
+            prim sub(0, n_66; μ̃ v_76: i64.
+              idyll:Prelude/digitString(v_76; k_67)))))
   }>
 
-def idyll:Main/"#show Vec Z (Vec (S (S Z)) Int)" (x_87: ptr; k_88: ptr) ! {} =
-  <x_87 | case {
+def idyll:Main/"#show Vec Z (Vec (S (S Z)) Int)" (x_88: ptr; k_89: ptr) ! {} =
+  <x_88 | case {
     idyll:Std/Collections.Vec.Vec.Nil =>
-      <"Nil" | k_88>
+      <"Nil" | k_89>
   }>
 
-def idyll:Main/"#show Vec Z Int" (x_101: ptr; k_102: ptr) ! {} =
-  <x_101 | case {
+def idyll:Main/"#show Vec Z Int" (x_102: ptr; k_103: ptr) ! {} =
+  <x_102 | case {
     idyll:Std/Collections.Vec.Vec.Nil =>
-      <"Nil" | k_102>
+      <"Nil" | k_103>
   }>
 
-def idyll:Main/"#show Vec (S Z) Int" (x_95: ptr; k_96: ptr) ! {} =
-  <x_95 | case {
-    idyll:Std/Collections.Vec.Vec.Cons(f_97: i64, f_98: ptr) =>
-      idyll:Prelude/showInt(f_97; μ̃ s_99: str.
-        idyll:Main/"#show Vec Z Int"(f_98; μ̃ s_100: str.
-          prim concatStrings(["Cons", " ", s_99, " ", s_100]; k_96)))
+def idyll:Main/"#show Vec (S Z) Int" (x_96: ptr; k_97: ptr) ! {} =
+  <x_96 | case {
+    idyll:Std/Collections.Vec.Vec.Cons(f_98: i64, f_99: ptr) =>
+      idyll:Prelude/showInt(f_98; μ̃ s_100: str.
+        idyll:Main/"#show Vec Z Int"(f_99; μ̃ s_101: str.
+          prim concatStrings(["Cons", " ", s_100, " ", s_101]; k_97)))
   }>
 
-def idyll:Main/"#atom Vec (S Z) Int" (x_103: ptr; k_104: ptr) ! {} =
-  <x_103 | case {
-    idyll:Std/Collections.Vec.Vec.Cons(f_105: i64, f_106: ptr) =>
-      idyll:Main/"#show Vec (S Z) Int"(x_103; μ̃ s_107: str.
-        prim concatStrings(["(", s_107, ")"]; k_104))
+def idyll:Main/"#atom Vec (S Z) Int" (x_104: ptr; k_105: ptr) ! {} =
+  <x_104 | case {
+    idyll:Std/Collections.Vec.Vec.Cons(f_106: i64, f_107: ptr) =>
+      idyll:Main/"#show Vec (S Z) Int"(x_104; μ̃ s_108: str.
+        prim concatStrings(["(", s_108, ")"]; k_105))
   }>
 
-def idyll:Main/"#show Vec (S (S Z)) Int" (x_89: ptr; k_90: ptr) ! {} =
-  <x_89 | case {
-    idyll:Std/Collections.Vec.Vec.Cons(f_91: i64, f_92: ptr) =>
-      idyll:Prelude/showInt(f_91; μ̃ s_93: str.
-        idyll:Main/"#atom Vec (S Z) Int"(f_92; μ̃ s_94: str.
-          prim concatStrings(["Cons", " ", s_93, " ", s_94]; k_90)))
+def idyll:Main/"#show Vec (S (S Z)) Int" (x_90: ptr; k_91: ptr) ! {} =
+  <x_90 | case {
+    idyll:Std/Collections.Vec.Vec.Cons(f_92: i64, f_93: ptr) =>
+      idyll:Prelude/showInt(f_92; μ̃ s_94: str.
+        idyll:Main/"#atom Vec (S Z) Int"(f_93; μ̃ s_95: str.
+          prim concatStrings(["Cons", " ", s_94, " ", s_95]; k_91)))
   }>
 
-def idyll:Main/"#atom Vec (S (S Z)) Int" (x_108: ptr; k_109: ptr) ! {} =
-  <x_108 | case {
-    idyll:Std/Collections.Vec.Vec.Cons(f_110: i64, f_111: ptr) =>
-      idyll:Main/"#show Vec (S (S Z)) Int"(x_108; μ̃ s_112: str.
-        prim concatStrings(["(", s_112, ")"]; k_109))
+def idyll:Main/"#atom Vec (S (S Z)) Int" (x_109: ptr; k_110: ptr) ! {} =
+  <x_109 | case {
+    idyll:Std/Collections.Vec.Vec.Cons(f_111: i64, f_112: ptr) =>
+      idyll:Main/"#show Vec (S (S Z)) Int"(x_109; μ̃ s_113: str.
+        prim concatStrings(["(", s_113, ")"]; k_110))
   }>
 
-def idyll:Main/"#show Vec (S Z) (Vec (S (S Z)) Int)" (x_81: ptr; k_82: ptr) ! {} =
-  <x_81 | case {
-    idyll:Std/Collections.Vec.Vec.Cons(f_83: ptr, f_84: ptr) =>
-      idyll:Main/"#atom Vec (S (S Z)) Int"(f_83; μ̃ s_85: str.
-        idyll:Main/"#show Vec Z (Vec (S (S Z)) Int)"(f_84; μ̃ s_86: str.
-          prim concatStrings(["Cons", " ", s_85, " ", s_86]; k_82)))
+def idyll:Main/"#show Vec (S Z) (Vec (S (S Z)) Int)" (x_82: ptr; k_83: ptr) ! {} =
+  <x_82 | case {
+    idyll:Std/Collections.Vec.Vec.Cons(f_84: ptr, f_85: ptr) =>
+      idyll:Main/"#atom Vec (S (S Z)) Int"(f_84; μ̃ s_86: str.
+        idyll:Main/"#show Vec Z (Vec (S (S Z)) Int)"(f_85; μ̃ s_87: str.
+          prim concatStrings(["Cons", " ", s_86, " ", s_87]; k_83)))
   }>
 
-def idyll:Main/"#entry" (; k_79: ptr) =
-  <idyll:Main/m | μ̃ answer_80: ptr.
-    idyll:Main/"#show Vec (S Z) (Vec (S (S Z)) Int)"(answer_80; k_79)>
+def idyll:Main/"#entry" (; k_80: ptr) =
+  <idyll:Main/m | μ̃ answer_81: ptr.
+    idyll:Main/"#show Vec (S Z) (Vec (S (S Z)) Int)"(answer_81; k_80)>

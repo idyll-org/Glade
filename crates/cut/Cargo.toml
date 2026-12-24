@@ -14,6 +14,8 @@ axcut.workspace = true
 cut-rt.workspace = true
 cut-span.workspace = true
 cut-intern.workspace = true
+# The big integers the reference interpreter holds, as `cut_rt::num` does.
+num-bigint.workspace = true
 
 [dev-dependencies]
 # The bytecode a program is compiled to, to check that positions change none of it.

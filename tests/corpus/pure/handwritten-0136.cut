@@ -90,69 +90,72 @@ def idyll:Prelude/negativeDigits (fuel_109: ptr, n_110: i64; k_111: ptr) ! {} =
   <fuel_109 | case {
     idyll:Prelude/DigitFuel.Spent =>
       <"" | k_111>;
-    idyll:Prelude/DigitFuel.More(fuel_112: ptr) =>
-      prim sub(0, 10; μ̃ v_122: i64.
-        prim lt(v_122, n_110; μ̃ v__113: bool.
-          prim if(v__113; μ̃ u_120: unit.
-            prim div(n_110, 10; μ̃ v_118: i64.
-              idyll:Prelude/negativeDigits(fuel_112, v_118; μ̃ v_114: str.
-                prim mod(n_110, 10; μ̃ v_117: i64.
-                  prim sub(0, v_117; μ̃ v_116: i64.
-                    idyll:Prelude/digitString(v_116; μ̃ v_115: str.
-                      prim concatStrings([v_114, v_115]; k_111)))))), μ̃ u_121: unit.
-            prim sub(0, n_110; μ̃ v_119: i64.
-              idyll:Prelude/digitString(v_119; k_111)))))
+    idyll:Prelude/DigitFuel.More(fuel_113: ptr) =>
+      prim sub(0, 10; μ̃ v_123: i64.
+        prim lt(v_123, n_110; μ̃ v__114: bool.
+          prim if(v__114; μ̃ u_121: unit.
+            prim div(n_110, 10; μ̃ v_119: i64.
+              idyll:Prelude/negativeDigits(fuel_113, v_119; μ̃ v_115: str.
+                prim mod(n_110, 10; μ̃ v_118: i64.
+                  prim sub(0, v_118; μ̃ v_117: i64.
+                    idyll:Prelude/digitString(v_117; μ̃ v_116: str.
+                      prim concatStrings([v_115, v_116]; k_111)))))), μ̃ u_122: unit.
+            prim sub(0, n_110; μ̃ v_120: i64.
+              idyll:Prelude/digitString(v_120; k_111)))))
   }>
 
-def idyll:Main/Container.empty <'c_124 = d_c_123, 'self_Elem_127 = d_self_Elem_126> (d_c_123: desc, self_125: ptr, d_self_Elem_126: desc; k_128: ptr) ! {} =
-  <self_125 | case {
-    idyll:Main/Container.Container(Elem_129: desc, empty_130: 'c_124, insert_131: ptr, toList_132: ptr) =>
-      <empty_130 | k_128>
+def idyll:Main/Container.empty <'c_125 = d_c_124, 'self_Elem_128 = d_self_Elem_127> (d_c_124: desc, self_126: ptr, d_self_Elem_127: desc; k_129: ptr) ! {} =
+  <self_126 | case {
+    idyll:Main/Container.Container(Elem_130: desc, empty_132: 'c_125, insert_134: ptr, toList_136: ptr) =>
+      <empty_132 | k_129>
   }>
 
-def idyll:Main/Container.insert <'c_134 = d_c_133, 'self_Elem_137 = d_self_Elem_136> (d_c_133: desc, self_135: ptr, d_self_Elem_136: desc; k_138: ptr) ! {} =
-  <self_135 | case {
-    idyll:Main/Container.Container(Elem_139: desc, empty_140: 'c_134, insert_141: ptr, toList_142: ptr) =>
-      <insert_141 | k_138>
+def idyll:Main/Container.insert <'c_138 = d_c_137, 'self_Elem_141 = d_self_Elem_140> (d_c_137: desc, self_139: ptr, d_self_Elem_140: desc; k_142: ptr) ! {} =
+  <self_139 | case {
+    idyll:Main/Container.Container(Elem_143: desc, empty_145: 'c_138, insert_147: ptr, toList_149: ptr) =>
+      <insert_147 | k_142>
   }>
 
-def idyll:Main/Container.toList <'c_144 = d_c_143, 'self_Elem_147 = d_self_Elem_146> (d_c_143: desc, self_145: ptr, d_self_Elem_146: desc; k_148: ptr) ! {} =
-  <self_145 | case {
-    idyll:Main/Container.Container(Elem_149: desc, empty_150: 'c_144, insert_151: ptr, toList_152: ptr) =>
-      <toList_152 | k_148>
+def idyll:Main/Container.toList <'c_151 = d_c_150, 'self_Elem_154 = d_self_Elem_153> (d_c_150: desc, self_152: ptr, d_self_Elem_153: desc; k_155: ptr) ! {} =
+  <self_152 | case {
+    idyll:Main/Container.Container(Elem_156: desc, empty_158: 'c_151, insert_160: ptr, toList_162: ptr) =>
+      <toList_162 | k_155>
   }>
 
-def idyll:Main/"#instance@222" (; k_153: ptr) ! {} =
-  <idyll:Prelude/List.Nil | μ̃ v_154: ptr.
-    <idyll:Main/Container.Container(desc(i64), v_154, cocase {
-      apply(x_155: i64; k_156: ptr) ! {} =>
+def idyll:Main/"#instance@222"."#generic1" (x_169: i64, xs_170: ptr; k_171: ptr) ! {} =
+  <idyll:Prelude/List."::"(x_169, xs_170) | k_171>
+
+def idyll:Main/"#instance@222" (; k_163: ptr) ! {} =
+  <idyll:Prelude/List.Nil | μ̃ v_164: ptr.
+    <idyll:Main/Container.Container(desc(i64), v_164, cocase {
+      apply(x_165: i64; k_166: ptr) ! {} =>
         <cocase {
-          apply(xs_157: ptr; k_158: ptr) ! {} =>
-            <idyll:Prelude/List."::"(x_155, xs_157) | k_158>
-        } | k_156>
+          apply(xs_167: ptr; k_168: ptr) ! {} =>
+            idyll:Main/"#instance@222"."#generic1"(x_165, xs_167; k_168)
+        } | k_166>
     }, cocase {
-      apply(xs_159: ptr; k_160: ptr) ! {} =>
-        <xs_159 | k_160>
-    }) | k_153>>
+      apply(xs_172: ptr; k_173: ptr) ! {} =>
+        <xs_172 | k_173>
+    }) | k_163>>
 
-def idyll:Main/"#show List Int" (x_163: ptr; k_164: ptr) ! {} =
-  <x_163 | case {
+def idyll:Main/"#show List Int" (x_176: ptr; k_177: ptr) ! {} =
+  <x_176 | case {
     idyll:Prelude/List.Nil =>
-      <"Nil" | k_164>;
-    idyll:Prelude/List."::"(f_165: i64, f_166: ptr) =>
-      idyll:Prelude/showInt(f_165; μ̃ s_167: str.
-        idyll:Main/"#show List Int"(f_166; μ̃ s_168: str.
-          prim concatStrings([s_167, " :: ", s_168]; k_164)))
+      <"Nil" | k_177>;
+    idyll:Prelude/List."::"(f_178: i64, f_179: ptr) =>
+      idyll:Prelude/showInt(f_178; μ̃ s_180: str.
+        idyll:Main/"#show List Int"(f_179; μ̃ s_181: str.
+          prim concatStrings([s_180, " :: ", s_181]; k_177)))
   }>
 
-def idyll:Main/"#entry" (; k_161: ptr) =
-  idyll:Main/"#instance@222"(; μ̃ v_169: ptr.
-    idyll:Main/toList(desc(ptr), v_169, desc(i64); μ̃ r_170: ptr.
-      idyll:Main/"#instance@222"(; μ̃ v_172: ptr.
-        idyll:Main/insert(desc(ptr), v_172, desc(i64); μ̃ r_173: ptr.
-          <r_173 | apply(idyll:Main/e; μ̃ g_174: ptr.
-            idyll:Main/"#instance@222"(; μ̃ v_176: ptr.
-              idyll:Main/empty(desc(ptr), v_176, desc(i64); μ̃ v_175: ptr.
-                <g_174 | apply(v_175; μ̃ v_171: ptr.
-                  <r_170 | apply(v_171; μ̃ answer_162: ptr.
-                    idyll:Main/"#show List Int"(answer_162; k_161))>)>)))>))))
+def idyll:Main/"#entry" (; k_174: ptr) =
+  idyll:Main/"#instance@222"(; μ̃ v_182: ptr.
+    idyll:Main/toList(desc(ptr), v_182, desc(i64); μ̃ r_183: ptr.
+      idyll:Main/"#instance@222"(; μ̃ v_185: ptr.
+        idyll:Main/insert(desc(ptr), v_185, desc(i64); μ̃ r_186: ptr.
+          <r_186 | apply(idyll:Main/e; μ̃ g_187: ptr.
+            idyll:Main/"#instance@222"(; μ̃ v_189: ptr.
+              idyll:Main/empty(desc(ptr), v_189, desc(i64); μ̃ v_188: ptr.
+                <g_187 | apply(v_188; μ̃ v_184: ptr.
+                  <r_183 | apply(v_184; μ̃ answer_175: ptr.
+                    idyll:Main/"#show List Int"(answer_175; k_174))>)>)))>))))

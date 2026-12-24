@@ -1,4 +1,4 @@
--- | id : {a : Type} -> a -> a
--- | id x = x
--- | (\f -> f) id
+-- | use Std.Collections.MArray (MArray, new, write, freeze)
+-- | freeze (write (new 2 0) 0 1)
+answer: #[1; 0]
 exit: 0

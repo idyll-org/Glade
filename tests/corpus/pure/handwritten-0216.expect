@@ -1,0 +1,23 @@
+-- | data Ok : Bool -> Type where
+-- |   Yes : Ok True
+-- | use Ok.*
+-- | 
+-- | -- a local signature still waiting for what its number is, and one that is not
+-- | g : Int -> Int
+-- | g k =
+-- |   let h : (p : [] Ok (n < 3)) -> Int
+-- |       h p = k
+-- |    in h {2} Yes
+-- | 
+-- | data Eq : {a : Type} -> a -> a -> Type where
+-- |   Refl : Eq x x
+-- | 
+-- | turned : Int -> Eq True True
+-- | turned k =
+-- |   let sym : Eq x y -> Eq y x
+-- |       sym Eq.Refl = Eq.Refl
+-- |    in sym Eq.Refl
+-- | 
+-- | (g 4, turned 1)
+answer: (4, Refl)
+exit: 0

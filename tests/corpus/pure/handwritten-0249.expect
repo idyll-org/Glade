@@ -1,0 +1,20 @@
+-- | -- what is to be written: bound, and given by hand
+-- | data Nat = Z | S Nat
+-- | use Nat.*
+-- | 
+-- | data G : Type -> Type where
+-- |   GI : G Int
+-- | data P : {a : Type} -> a -> Type where
+-- |   MkP : {a : Type} -> {x : a} -> P x
+-- | data W : {a : Type} -> {y : G a} -> a -> Type where
+-- |   MkW : {a : Type} -> {y : G a} -> {x : a} -> W {(a)} {(y)} x
+-- | 
+-- | mk : {y : G a} -> P x -> W {(a)} {(y)} x
+-- | mk p = W.MkW
+-- | 
+-- | useInt : {x : Int} -> P x -> W {Int} {G.GI} x
+-- | useInt p = mk p
+-- | 
+-- | useInt (P.MkP {Int} {3})
+answer: MkW
+exit: 0

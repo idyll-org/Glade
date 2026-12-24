@@ -1,0 +1,24 @@
+-- | -- and one that is under another, in a catch-all of its own
+-- | data T = A | B | C Int Bool | D (List Int)
+-- | use T.*
+-- | data Nat = Z | S Nat
+-- | use Nat.*
+-- | data Same : {a : Type} -> a -> a -> Type where
+-- |   Refl : {a : Type} -> {x : a} -> Same x x
+-- | use Same.*
+-- | num : T -> Int
+-- | num A = 1
+-- | num B = 2
+-- | num (C n b) = n
+-- | num (D xs) = 4
+-- | f : T -> (u : [] T) -> (x : [] Int) -> Int
+-- | f A u x = x
+-- | f t u x = go u 2
+-- |   where go : T -> Int -> Int
+-- |         go B i = i + num t
+-- |         go v i = hh i
+-- |           where hh : Int -> Int
+-- |                 hh j = if j <= 0 then num v * 100 + num t * 10 + x else 1000 + hh (j - 1)
+-- | (f A B 1, f B B 1, f B A 1, f (C 7 True) (C 8 False) 2, f (D Nil) (D Nil) 3, f (C 3 False) A 4)
+answer: (1, 4, 2121, 2872, 2443, 2134)
+exit: 0

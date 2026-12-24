@@ -80,110 +80,110 @@ def idyll:Prelude/negativeDigits (fuel_72: ptr, n_73: i64; k_74: ptr) ! {} =
   <fuel_72 | case {
     idyll:Prelude/DigitFuel.Spent =>
       <"" | k_74>;
-    idyll:Prelude/DigitFuel.More(fuel_75: ptr) =>
-      prim sub(0, 10; μ̃ v_85: i64.
-        prim lt(v_85, n_73; μ̃ v__76: bool.
-          prim if(v__76; μ̃ u_83: unit.
-            prim div(n_73, 10; μ̃ v_81: i64.
-              idyll:Prelude/negativeDigits(fuel_75, v_81; μ̃ v_77: str.
-                prim mod(n_73, 10; μ̃ v_80: i64.
-                  prim sub(0, v_80; μ̃ v_79: i64.
-                    idyll:Prelude/digitString(v_79; μ̃ v_78: str.
-                      prim concatStrings([v_77, v_78]; k_74)))))), μ̃ u_84: unit.
-            prim sub(0, n_73; μ̃ v_82: i64.
-              idyll:Prelude/digitString(v_82; k_74)))))
+    idyll:Prelude/DigitFuel.More(fuel_76: ptr) =>
+      prim sub(0, 10; μ̃ v_86: i64.
+        prim lt(v_86, n_73; μ̃ v__77: bool.
+          prim if(v__77; μ̃ u_84: unit.
+            prim div(n_73, 10; μ̃ v_82: i64.
+              idyll:Prelude/negativeDigits(fuel_76, v_82; μ̃ v_78: str.
+                prim mod(n_73, 10; μ̃ v_81: i64.
+                  prim sub(0, v_81; μ̃ v_80: i64.
+                    idyll:Prelude/digitString(v_80; μ̃ v_79: str.
+                      prim concatStrings([v_78, v_79]; k_74)))))), μ̃ u_85: unit.
+            prim sub(0, n_73; μ̃ v_83: i64.
+              idyll:Prelude/digitString(v_83; k_74)))))
   }>
 
-def idyll:Main/op (x_86: str; k_87: ptr) ! {} =
-  prim stringCompare(x_86, "+"; μ̃ v_99: i64.
-    prim eq(v_99, 0; μ̃ v_98: bool.
-      prim if(v_98; μ̃ u_96: unit.
-        prim stringCompare(x_86, "-"; μ̃ v_95: i64.
-          prim eq(v_95, 0; μ̃ v_94: bool.
-            prim if(v_94; μ̃ u_92: unit.
-              prim stringCompare(x_86, ""; μ̃ v_91: i64.
-                prim eq(v_91, 0; μ̃ v_90: bool.
-                  prim if(v_90; μ̃ u_88: unit.
-                    <0 | k_87>, μ̃ u_89: unit.
-                    <3 | k_87>))), μ̃ u_93: unit.
-              <2 | k_87>))), μ̃ u_97: unit.
-        <1 | k_87>)))
+def idyll:Main/op (x_87: str; k_88: ptr) ! {} =
+  prim stringCompare(x_87, "+"; μ̃ v_100: i64.
+    prim eq(v_100, 0; μ̃ v_99: bool.
+      prim if(v_99; μ̃ u_97: unit.
+        prim stringCompare(x_87, "-"; μ̃ v_96: i64.
+          prim eq(v_96, 0; μ̃ v_95: bool.
+            prim if(v_95; μ̃ u_93: unit.
+              prim stringCompare(x_87, ""; μ̃ v_92: i64.
+                prim eq(v_92, 0; μ̃ v_91: bool.
+                  prim if(v_91; μ̃ u_89: unit.
+                    <0 | k_88>, μ̃ u_90: unit.
+                    <3 | k_88>))), μ̃ u_94: unit.
+              <2 | k_88>))), μ̃ u_98: unit.
+        <1 | k_88>)))
 
-def idyll:Main/letter (x_100: char; k_101: ptr) ! {} =
-  prim charCode(x_100; μ̃ v_109: i64.
-    prim eq(v_109, 97; μ̃ v_108: bool.
-      prim if(v_108; μ̃ u_106: unit.
-        prim charCode(x_100; μ̃ v_105: i64.
-          prim eq(v_105, 233; μ̃ v_104: bool.
-            prim if(v_104; μ̃ u_102: unit.
-              <0 | k_101>, μ̃ u_103: unit.
-              <2 | k_101>))), μ̃ u_107: unit.
-        <1 | k_101>)))
+def idyll:Main/letter (x_101: char; k_102: ptr) ! {} =
+  prim charCode(x_101; μ̃ v_110: i64.
+    prim eq(v_110, 97; μ̃ v_109: bool.
+      prim if(v_109; μ̃ u_107: unit.
+        prim charCode(x_101; μ̃ v_106: i64.
+          prim eq(v_106, 233; μ̃ v_105: bool.
+            prim if(v_105; μ̃ u_103: unit.
+              <0 | k_102>, μ̃ u_104: unit.
+              <2 | k_102>))), μ̃ u_108: unit.
+        <1 | k_102>)))
 
-def idyll:Main/half (x_110: f64; k_111: ptr) ! {} =
-  prim eq(x_110, 0.5; μ̃ v_114: bool.
-    prim if(v_114; μ̃ u_112: unit.
-      <0 | k_111>, μ̃ u_113: unit.
-      <1 | k_111>))
+def idyll:Main/half (x_111: f64; k_112: ptr) ! {} =
+  prim eq(x_111, 0.5; μ̃ v_115: bool.
+    prim if(v_115; μ̃ u_113: unit.
+      <0 | k_112>, μ̃ u_114: unit.
+      <1 | k_112>))
 
-def idyll:Main/half32 (x_115: f32; k_116: ptr) ! {} =
-  prim toFloat32(0.5; μ̃ v_120: f32.
-    prim eq(x_115, v_120; μ̃ v_119: bool.
-      prim if(v_119; μ̃ u_117: unit.
-        <0 | k_116>, μ̃ u_118: unit.
-        <1 | k_116>)))
+def idyll:Main/half32 (x_116: f32; k_117: ptr) ! {} =
+  prim toFloat32(0.5; μ̃ v_121: f32.
+    prim eq(x_116, v_121; μ̃ v_120: bool.
+      prim if(v_120; μ̃ u_118: unit.
+        <0 | k_117>, μ̃ u_119: unit.
+        <1 | k_117>)))
 
-def idyll:Main/small (x_121: i8; k_122: ptr) ! {} =
-  prim toInt8(5; μ̃ v_126: i8.
-    prim eq(x_121, v_126; μ̃ v_125: bool.
-      prim if(v_125; μ̃ u_123: unit.
-        <0 | k_122>, μ̃ u_124: unit.
-        <1 | k_122>)))
+def idyll:Main/small (x_122: i8; k_123: ptr) ! {} =
+  prim toInt8(5; μ̃ v_127: i8.
+    prim eq(x_122, v_127; μ̃ v_126: bool.
+      prim if(v_126; μ̃ u_124: unit.
+        <0 | k_123>, μ̃ u_125: unit.
+        <1 | k_123>)))
 
-def idyll:Main/unit (x_127: unit; k_128: ptr) ! {} =
-  <1 | k_128>
+def idyll:Main/unit (x_128: unit; k_129: ptr) ! {} =
+  <1 | k_129>
 
-def idyll:Main/"#entry" (; k_129: ptr) =
-  idyll:Main/op("-"; μ̃ v_175: i64.
-    idyll:Main/op("+"; μ̃ v_177: i64.
-      prim mul(v_177, 10; μ̃ v_176: i64.
-        prim add(v_175, v_176; μ̃ v_172: i64.
-          idyll:Main/op(""; μ̃ v_174: i64.
-            prim mul(v_174, 100; μ̃ v_173: i64.
-              prim add(v_172, v_173; μ̃ v_168: i64.
-                idyll:Main/op("x"; μ̃ v_170: i64.
-                  prim mul(v_170, 1000; μ̃ v_169: i64.
-                    prim add(v_168, v_169; μ̃ v_165: i64.
-                      idyll:Main/letter('\u{e9}'; μ̃ v_167: i64.
-                        prim mul(v_167, 10000; μ̃ v_166: i64.
-                          prim add(v_165, v_166; μ̃ v_162: i64.
-                            idyll:Main/letter('\u{61}'; μ̃ v_164: i64.
-                              prim mul(v_164, 100000; μ̃ v_163: i64.
-                                prim add(v_162, v_163; μ̃ v_159: i64.
-                                  idyll:Main/letter('\u{7a}'; μ̃ v_160: i64.
-                                    prim add(v_159, v_160; μ̃ v_156: i64.
-                                      idyll:Main/half(0.5; μ̃ v_158: i64.
-                                        prim mul(v_158, 1000000; μ̃ v_157: i64.
-                                          prim add(v_156, v_157; μ̃ v_153: i64.
-                                            idyll:Main/half(1.0; μ̃ v_154: i64.
-                                              prim add(v_153, v_154; μ̃ v_148: i64.
-                                                prim toFloat32(0.5; μ̃ v_152: f32.
-                                                  idyll:Main/half32(v_152; μ̃ v_150: i64.
-                                                    prim mul(v_150, 10000000; μ̃ v_149: i64.
-                                                      prim add(v_148, v_149; μ̃ v_144: i64.
-                                                        prim toInt8(5; μ̃ v_147: i8.
-                                                          idyll:Main/small(v_147; μ̃ v_146: i64.
-                                                            prim mul(v_146, 100000000; μ̃ v_145: i64.
-                                                              prim add(v_144, v_145; μ̃ v_140: i64.
-                                                                prim toInt8(6; μ̃ v_143: i8.
-                                                                  idyll:Main/small(v_143; μ̃ v_141: i64.
-                                                                    prim add(v_140, v_141; μ̃ v_136: i64.
-                                                                      idyll:Main/unit(unit; μ̃ v_138: i64.
-                                                                        prim mul(v_138, 1000000000; μ̃ v_137: i64.
-                                                                          prim add(v_136, v_137; μ̃ v_133: i64.
-                                                                            idyll:Main/word("paper"; μ̃ v_135: i64.
-                                                                              prim mul(v_135, 10000000000; μ̃ v_134: i64.
-                                                                                prim add(v_133, v_134; μ̃ v_131: i64.
-                                                                                  idyll:Main/word("scissors"; μ̃ v_132: i64.
-                                                                                    prim add(v_131, v_132; μ̃ answer_130: i64.
-                                                                                      idyll:Prelude/showInt(answer_130; k_129)))))))))))))))))))))))))))))))))))))))))))
+def idyll:Main/"#entry" (; k_130: ptr) =
+  idyll:Main/op("-"; μ̃ v_176: i64.
+    idyll:Main/op("+"; μ̃ v_178: i64.
+      prim mul(v_178, 10; μ̃ v_177: i64.
+        prim add(v_176, v_177; μ̃ v_173: i64.
+          idyll:Main/op(""; μ̃ v_175: i64.
+            prim mul(v_175, 100; μ̃ v_174: i64.
+              prim add(v_173, v_174; μ̃ v_169: i64.
+                idyll:Main/op("x"; μ̃ v_171: i64.
+                  prim mul(v_171, 1000; μ̃ v_170: i64.
+                    prim add(v_169, v_170; μ̃ v_166: i64.
+                      idyll:Main/letter('\u{e9}'; μ̃ v_168: i64.
+                        prim mul(v_168, 10000; μ̃ v_167: i64.
+                          prim add(v_166, v_167; μ̃ v_163: i64.
+                            idyll:Main/letter('\u{61}'; μ̃ v_165: i64.
+                              prim mul(v_165, 100000; μ̃ v_164: i64.
+                                prim add(v_163, v_164; μ̃ v_160: i64.
+                                  idyll:Main/letter('\u{7a}'; μ̃ v_161: i64.
+                                    prim add(v_160, v_161; μ̃ v_157: i64.
+                                      idyll:Main/half(0.5; μ̃ v_159: i64.
+                                        prim mul(v_159, 1000000; μ̃ v_158: i64.
+                                          prim add(v_157, v_158; μ̃ v_154: i64.
+                                            idyll:Main/half(1.0; μ̃ v_155: i64.
+                                              prim add(v_154, v_155; μ̃ v_149: i64.
+                                                prim toFloat32(0.5; μ̃ v_153: f32.
+                                                  idyll:Main/half32(v_153; μ̃ v_151: i64.
+                                                    prim mul(v_151, 10000000; μ̃ v_150: i64.
+                                                      prim add(v_149, v_150; μ̃ v_145: i64.
+                                                        prim toInt8(5; μ̃ v_148: i8.
+                                                          idyll:Main/small(v_148; μ̃ v_147: i64.
+                                                            prim mul(v_147, 100000000; μ̃ v_146: i64.
+                                                              prim add(v_145, v_146; μ̃ v_141: i64.
+                                                                prim toInt8(6; μ̃ v_144: i8.
+                                                                  idyll:Main/small(v_144; μ̃ v_142: i64.
+                                                                    prim add(v_141, v_142; μ̃ v_137: i64.
+                                                                      idyll:Main/unit(unit; μ̃ v_139: i64.
+                                                                        prim mul(v_139, 1000000000; μ̃ v_138: i64.
+                                                                          prim add(v_137, v_138; μ̃ v_134: i64.
+                                                                            idyll:Main/word("paper"; μ̃ v_136: i64.
+                                                                              prim mul(v_136, 10000000000; μ̃ v_135: i64.
+                                                                                prim add(v_134, v_135; μ̃ v_132: i64.
+                                                                                  idyll:Main/word("scissors"; μ̃ v_133: i64.
+                                                                                    prim add(v_132, v_133; μ̃ answer_131: i64.
+                                                                                      idyll:Prelude/showInt(answer_131; k_130)))))))))))))))))))))))))))))))))))))))))))

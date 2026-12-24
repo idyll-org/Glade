@@ -1,0 +1,38 @@
+-- | -- what an operation takes is a field of its effect's tree
+-- | data Task = Task (() -> () ! Sched)
+-- | effect Sched where
+-- |   fork : Task -> ()
+-- |   yield : () -> ()
+-- | 
+-- | hello : () -> () ! Sched
+-- | hello () = let _ = fork (Task.Task (\_ -> yield ())) in yield ()
+-- | 
+-- | run : (() -> () ! Sched) -> Int
+-- | run t = handle t () with
+-- |   return v -> 1
+-- |   fork t k -> k () + 1
+-- |   yield _ k -> k () + 10
+-- | 
+-- | data Event = Key Int | Timer Int (() -> () ! Loop)
+-- | effect Loop where
+-- |   post : Event -> ()
+-- |   quit : () -> ()
+-- | 
+-- | record Button = { label : String, onClick : () -> () ! Ui }
+-- | effect Ui where
+-- |   show : Button -> ()
+-- |   alert : String -> ()
+-- | 
+-- | effect Yield (a : Type) where
+-- |   yield1 : a -> ()
+-- | data Gen (a : Type) = Gen (() -> () ! Yield a)
+-- | data Tree = Leaf Int | Node (Gen Tree)
+-- | 
+-- | collect : {a : Type} -> Gen a -> List a
+-- | collect (Gen.Gen g) = handle g () with
+-- |   return _ -> Nil
+-- |   yield1 x k -> x :: k ()
+-- | 
+-- | (run hello, collect (Gen.Gen (\_ -> let _ = yield1 1 in yield1 2)))
+answer: (12, 1 :: 2 :: Nil)
+exit: 0

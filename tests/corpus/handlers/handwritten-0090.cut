@@ -77,27 +77,27 @@ def idyll:Prelude/negativeDigits (fuel_69: ptr, n_70: i64; k_71: ptr) ! {} =
   <fuel_69 | case {
     idyll:Prelude/DigitFuel.Spent =>
       <"" | k_71>;
-    idyll:Prelude/DigitFuel.More(fuel_72: ptr) =>
-      prim sub(0, 10; μ̃ v_82: i64.
-        prim lt(v_82, n_70; μ̃ v__73: bool.
-          prim if(v__73; μ̃ u_80: unit.
-            prim div(n_70, 10; μ̃ v_78: i64.
-              idyll:Prelude/negativeDigits(fuel_72, v_78; μ̃ v_74: str.
-                prim mod(n_70, 10; μ̃ v_77: i64.
-                  prim sub(0, v_77; μ̃ v_76: i64.
-                    idyll:Prelude/digitString(v_76; μ̃ v_75: str.
-                      prim concatStrings([v_74, v_75]; k_71)))))), μ̃ u_81: unit.
-            prim sub(0, n_70; μ̃ v_79: i64.
-              idyll:Prelude/digitString(v_79; k_71)))))
+    idyll:Prelude/DigitFuel.More(fuel_73: ptr) =>
+      prim sub(0, 10; μ̃ v_83: i64.
+        prim lt(v_83, n_70; μ̃ v__74: bool.
+          prim if(v__74; μ̃ u_81: unit.
+            prim div(n_70, 10; μ̃ v_79: i64.
+              idyll:Prelude/negativeDigits(fuel_73, v_79; μ̃ v_75: str.
+                prim mod(n_70, 10; μ̃ v_78: i64.
+                  prim sub(0, v_78; μ̃ v_77: i64.
+                    idyll:Prelude/digitString(v_77; μ̃ v_76: str.
+                      prim concatStrings([v_75, v_76]; k_71)))))), μ̃ u_82: unit.
+            prim sub(0, n_70; μ̃ v_80: i64.
+              idyll:Prelude/digitString(v_80; k_71)))))
   }>
 
-def idyll:Main/"#entry" (; k_83: ptr) =
+def idyll:Main/"#entry" (; k_84: ptr) =
   handle {
-    idyll:Main/Fail.fail(v__85: unit; r_86: ptr, k_87: ptr) =>
-      <0 | k_87>;
-    return(x_88: i64; k_89: ptr) =>
-      prim add(x_88, 1; k_89)
+    idyll:Main/Fail.fail(v__86: unit; r_87: ptr, k_88: ptr) =>
+      <0 | k_88>;
+    return(x_89: i64; k_90: ptr) =>
+      prim add(x_89, 1; k_90)
   } in μ b_91.
     idyll:Main/safeDiv(7, 0; b_91)
-  ; μ̃ answer_84: i64.
-    idyll:Prelude/showInt(answer_84; k_83)
+  ; μ̃ answer_85: i64.
+    idyll:Prelude/showInt(answer_85; k_84)

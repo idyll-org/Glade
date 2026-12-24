@@ -1,0 +1,8 @@
+-- | -- what equations with no signature do is found from them: nothing here
+-- | f () = 3
+-- | 
+-- | g : Int
+-- | g = let { h True = 1; h False = 2 } in h (f () == 3)
+-- | 
+-- | main () = ()
+exit: 0

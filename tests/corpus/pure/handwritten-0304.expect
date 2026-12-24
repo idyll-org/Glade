@@ -1,0 +1,12 @@
+-- | -- a local definition given back by one that does not call itself
+-- | data Nat = Z | S Nat
+-- | f : Nat -> Int
+-- | f n = 1 + go n 7
+-- |   where
+-- |     go : Nat -> (best : [] Int) -> Int
+-- |     go Nat.Z best = best
+-- |     go (Nat.S m) best = go m best
+-- | 
+-- | (f (Nat.S (Nat.S Nat.Z)))
+answer: 8
+exit: 0

@@ -1,0 +1,26 @@
+-- | -- and local to another, with others beside it
+-- | data Nat = Z | S Nat
+-- | toNat : Int -> Nat
+-- | toNat n = if n <= 0 then Nat.Z else Nat.S (toNat (n - 1))
+-- | 
+-- | -- nested
+-- | f : Nat -> (k : [] Int) -> Int
+-- | f n k = a n
+-- |   where
+-- |     a : Nat -> Int
+-- |     a Nat.Z = k
+-- |     a (Nat.S m) = inner m + b m
+-- |       where
+-- |         inner : Nat -> Int
+-- |         inner Nat.Z = k * 2
+-- |         inner (Nat.S p) = inner2 p + 1
+-- |         inner2 : Nat -> Int
+-- |         inner2 Nat.Z = 100
+-- |         inner2 (Nat.S p) = inner p + k
+-- |     b : Nat -> Int
+-- |     b Nat.Z = 7
+-- |     b (Nat.S m) = a m
+-- | 
+-- | (f (toNat 6) 10)
+answer: 346
+exit: 0

@@ -1,4 +1,2 @@
--- | use Std.Collections.MArray (MArray, new, write, freeze)
--- | freeze (write (new 2 0) 0 1)
-answer: #[1; 0]
+-- | (\x -> x + x) : (x : [2] Int) -> Int
 exit: 0

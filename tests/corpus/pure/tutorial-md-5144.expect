@@ -1,0 +1,5 @@
+-- | data Checked : Type where
+-- |   Checked : (n : Int) -> (ok : [0] So (intLt 0 n)) -> Checked
+-- | Checked.Checked 3 So.Oh
+answer: Checked 3 _
+exit: 0

@@ -77,29 +77,29 @@ def idyll:Prelude/negativeDigits (fuel_67: ptr, n_68: i64; k_69: ptr) ! {} =
   <fuel_67 | case {
     idyll:Prelude/DigitFuel.Spent =>
       <"" | k_69>;
-    idyll:Prelude/DigitFuel.More(fuel_70: ptr) =>
-      prim sub(0, 10; μ̃ v_80: i64.
-        prim lt(v_80, n_68; μ̃ v__71: bool.
-          prim if(v__71; μ̃ u_78: unit.
-            prim div(n_68, 10; μ̃ v_76: i64.
-              idyll:Prelude/negativeDigits(fuel_70, v_76; μ̃ v_72: str.
-                prim mod(n_68, 10; μ̃ v_75: i64.
-                  prim sub(0, v_75; μ̃ v_74: i64.
-                    idyll:Prelude/digitString(v_74; μ̃ v_73: str.
-                      prim concatStrings([v_72, v_73]; k_69)))))), μ̃ u_79: unit.
-            prim sub(0, n_68; μ̃ v_77: i64.
-              idyll:Prelude/digitString(v_77; k_69)))))
+    idyll:Prelude/DigitFuel.More(fuel_71: ptr) =>
+      prim sub(0, 10; μ̃ v_81: i64.
+        prim lt(v_81, n_68; μ̃ v__72: bool.
+          prim if(v__72; μ̃ u_79: unit.
+            prim div(n_68, 10; μ̃ v_77: i64.
+              idyll:Prelude/negativeDigits(fuel_71, v_77; μ̃ v_73: str.
+                prim mod(n_68, 10; μ̃ v_76: i64.
+                  prim sub(0, v_76; μ̃ v_75: i64.
+                    idyll:Prelude/digitString(v_75; μ̃ v_74: str.
+                      prim concatStrings([v_73, v_74]; k_69)))))), μ̃ u_80: unit.
+            prim sub(0, n_68; μ̃ v_78: i64.
+              idyll:Prelude/digitString(v_78; k_69)))))
   }>
 
-def idyll:Main/"#entry" (; k_81: ptr) =
+def idyll:Main/"#entry" (; k_82: ptr) =
   handle {
-    idyll:Main/Choose.flip(v__83: unit; r_84: ptr, k_85: ptr) =>
-      <r_84 | resume(true; μ̃ v_86: i64.
-        <r_84 | resume(false; μ̃ v_87: i64.
-          prim add(v_86, v_87; k_85))>)>;
-    return(x_88: i64; k_89: ptr) =>
-      <x_88 | k_89>
+    idyll:Main/Choose.flip(v__84: unit; r_85: ptr, k_86: ptr) =>
+      <r_85 | resume(true; μ̃ v_87: i64.
+        <r_85 | resume(false; μ̃ v_88: i64.
+          prim add(v_87, v_88; k_86))>)>;
+    return(x_89: i64; k_90: ptr) =>
+      <x_89 | k_90>
   } in μ b_91.
     idyll:Main/pick(unit; b_91)
-  ; μ̃ answer_82: i64.
-    idyll:Prelude/showInt(answer_82; k_81)
+  ; μ̃ answer_83: i64.
+    idyll:Prelude/showInt(answer_83; k_82)

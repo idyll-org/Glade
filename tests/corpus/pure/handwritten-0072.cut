@@ -65,33 +65,30 @@ def idyll:Prelude/showInt (n_52: i64; k_53: ptr) ! {} =
       idyll:Prelude/negativeDigits(idyll:Prelude/digitFuel, n_52; μ̃ v_58: str.
         prim concatStrings(["-", v_58]; k_53))))
 
-def idyll:Main/ap <'a_67 = d_a_66> (d_a_66: desc, b_68: ptr, f_69: ptr, y_70: 'a_67; k_71: ptr) ! {} =
-  <f_69 | apply(y_70; k_71)>
+def idyll:Main/ap <'a_68 = d_a_67, 'b_70 = d_b_69> (d_a_67: desc, d_b_69: desc, f_71: ptr, y_72: 'a_68; k_73: ptr) ! {} =
+  <f_71 | apply(y_72; k_73)>
 
-def idyll:Prelude/negativeDigits (fuel_72: ptr, n_73: i64; k_74: ptr) ! {} =
-  <fuel_72 | case {
+def idyll:Prelude/negativeDigits (fuel_74: ptr, n_75: i64; k_76: ptr) ! {} =
+  <fuel_74 | case {
     idyll:Prelude/DigitFuel.Spent =>
-      <"" | k_74>;
-    idyll:Prelude/DigitFuel.More(fuel_75: ptr) =>
-      prim sub(0, 10; μ̃ v_85: i64.
-        prim lt(v_85, n_73; μ̃ v__76: bool.
-          prim if(v__76; μ̃ u_83: unit.
-            prim div(n_73, 10; μ̃ v_81: i64.
-              idyll:Prelude/negativeDigits(fuel_75, v_81; μ̃ v_77: str.
-                prim mod(n_73, 10; μ̃ v_80: i64.
-                  prim sub(0, v_80; μ̃ v_79: i64.
-                    idyll:Prelude/digitString(v_79; μ̃ v_78: str.
-                      prim concatStrings([v_77, v_78]; k_74)))))), μ̃ u_84: unit.
-            prim sub(0, n_73; μ̃ v_82: i64.
-              idyll:Prelude/digitString(v_82; k_74)))))
+      <"" | k_76>;
+    idyll:Prelude/DigitFuel.More(fuel_78: ptr) =>
+      prim sub(0, 10; μ̃ v_88: i64.
+        prim lt(v_88, n_75; μ̃ v__79: bool.
+          prim if(v__79; μ̃ u_86: unit.
+            prim div(n_75, 10; μ̃ v_84: i64.
+              idyll:Prelude/negativeDigits(fuel_78, v_84; μ̃ v_80: str.
+                prim mod(n_75, 10; μ̃ v_83: i64.
+                  prim sub(0, v_83; μ̃ v_82: i64.
+                    idyll:Prelude/digitString(v_82; μ̃ v_81: str.
+                      prim concatStrings([v_80, v_81]; k_76)))))), μ̃ u_87: unit.
+            prim sub(0, n_75; μ̃ v_85: i64.
+              idyll:Prelude/digitString(v_85; k_76)))))
   }>
 
-def idyll:Main/"#entry" (; k_86: ptr) =
-  idyll:Main/ap(desc(i64), cocase {
-    apply(n_88: i64; k_89: ptr) ! {} =>
-      <unit | k_89>
-  }, cocase {
-    apply(n_90: i64; k_91: ptr) ! {} =>
-      <n_90 | k_91>
-  }, 3; μ̃ answer_87: i64.
-    idyll:Prelude/showInt(answer_87; k_86))
+def idyll:Main/"#entry" (; k_89: ptr) =
+  idyll:Main/ap(desc(i64), desc(i64), cocase {
+    apply(n_91: i64; k_92: ptr) ! {} =>
+      <n_91 | k_92>
+  }, 3; μ̃ answer_90: i64.
+    idyll:Prelude/showInt(answer_90; k_89))

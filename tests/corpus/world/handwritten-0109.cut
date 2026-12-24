@@ -83,75 +83,75 @@ def idyll:Prelude/negativeDigits (fuel_69: ptr, n_70: i64; k_71: ptr) ! {} =
   <fuel_69 | case {
     idyll:Prelude/DigitFuel.Spent =>
       <"" | k_71>;
-    idyll:Prelude/DigitFuel.More(fuel_72: ptr) =>
-      prim sub(0, 10; μ̃ v_82: i64.
-        prim lt(v_82, n_70; μ̃ v__73: bool.
-          prim if(v__73; μ̃ u_80: unit.
-            prim div(n_70, 10; μ̃ v_78: i64.
-              idyll:Prelude/negativeDigits(fuel_72, v_78; μ̃ v_74: str.
-                prim mod(n_70, 10; μ̃ v_77: i64.
-                  prim sub(0, v_77; μ̃ v_76: i64.
-                    idyll:Prelude/digitString(v_76; μ̃ v_75: str.
-                      prim concatStrings([v_74, v_75]; k_71)))))), μ̃ u_81: unit.
-            prim sub(0, n_70; μ̃ v_79: i64.
-              idyll:Prelude/digitString(v_79; k_71)))))
+    idyll:Prelude/DigitFuel.More(fuel_73: ptr) =>
+      prim sub(0, 10; μ̃ v_83: i64.
+        prim lt(v_83, n_70; μ̃ v__74: bool.
+          prim if(v__74; μ̃ u_81: unit.
+            prim div(n_70, 10; μ̃ v_79: i64.
+              idyll:Prelude/negativeDigits(fuel_73, v_79; μ̃ v_75: str.
+                prim mod(n_70, 10; μ̃ v_78: i64.
+                  prim sub(0, v_78; μ̃ v_77: i64.
+                    idyll:Prelude/digitString(v_77; μ̃ v_76: str.
+                      prim concatStrings([v_75, v_76]; k_71)))))), μ̃ u_82: unit.
+            prim sub(0, n_70; μ̃ v_80: i64.
+              idyll:Prelude/digitString(v_80; k_71)))))
   }>
 
-def idyll:Main/kind (c_83: char; k_84: ptr) ! {} =
-  prim charCode(c_83; μ̃ v_96: i64.
-    prim eq(v_96, 97; μ̃ v_95: bool.
-      prim if(v_95; μ̃ u_93: unit.
-        prim charCode(c_83; μ̃ v_92: i64.
-          prim eq(v_92, 10; μ̃ v_91: bool.
-            prim if(v_91; μ̃ u_89: unit.
-              prim charCode(c_83; μ̃ v_88: i64.
-                prim eq(v_88, 39; μ̃ v_87: bool.
-                  prim if(v_87; μ̃ u_85: unit.
-                    <"other" | k_84>, μ̃ u_86: unit.
-                    <"quote" | k_84>))), μ̃ u_90: unit.
-              <"newline" | k_84>))), μ̃ u_94: unit.
-        <"a" | k_84>)))
+def idyll:Main/kind (c_84: char; k_85: ptr) ! {} =
+  prim charCode(c_84; μ̃ v_97: i64.
+    prim eq(v_97, 97; μ̃ v_96: bool.
+      prim if(v_96; μ̃ u_94: unit.
+        prim charCode(c_84; μ̃ v_93: i64.
+          prim eq(v_93, 10; μ̃ v_92: bool.
+            prim if(v_92; μ̃ u_90: unit.
+              prim charCode(c_84; μ̃ v_89: i64.
+                prim eq(v_89, 39; μ̃ v_88: bool.
+                  prim if(v_88; μ̃ u_86: unit.
+                    <"other" | k_85>, μ̃ u_87: unit.
+                    <"quote" | k_85>))), μ̃ u_91: unit.
+              <"newline" | k_85>))), μ̃ u_95: unit.
+        <"a" | k_85>)))
 
-def idyll:Main/"#stringByteAt" (s_121: str, i_122: i64; k_120: ptr) ! {} =
-  prim stringByteAt(s_121, i_122; μ̃ b_123: u8.
-    prim toInt(b_123; k_120))
+def idyll:Main/"#stringByteAt" (s_122: str, i_123: i64; k_121: ptr) ! {} =
+  prim stringByteAt(s_122, i_123; μ̃ b_124: u8.
+    prim toInt(b_124; k_121))
 
-def idyll:Main/main (x_97: unit; k_98: ptr) ! {idyll:Prelude/Console} =
-  idyll:Main/kind('\u{61}'; μ̃ v_131: str.
-    idyll:Main/kind('\u{a}'; μ̃ v_134: str.
-      idyll:Main/kind('\u{27}'; μ̃ v_137: str.
-        idyll:Main/kind('\u{7a}'; μ̃ v_139: str.
-          prim concatStrings([" ", v_139]; μ̃ v_138: str.
-            prim concatStrings([v_137, v_138]; μ̃ v_136: str.
-              prim concatStrings([" ", v_136]; μ̃ v_135: str.
-                prim concatStrings([v_134, v_135]; μ̃ v_133: str.
-                  prim concatStrings([" ", v_133]; μ̃ v_132: str.
-                    prim concatStrings([v_131, v_132]; μ̃ v_130: str.
-                      idyll:Prelude/putStrLn(v_130; μ̃ u1_99: unit.
-                        prim charCode('\u{e9}'; μ̃ v_129: i64.
-                          idyll:Prelude/printInt(v_129; μ̃ u2_100: unit.
-                            prim stringToChars("héllo, wörld"; μ̃ v_128: ptr.
-                              prim charsToString(v_128; μ̃ v_127: str.
-                                idyll:Prelude/putStrLn(v_127; μ̃ u3_101: unit.
-                                  prim stringToChars("héllo"; μ̃ v_126: ptr.
-                                    prim arrayLen(v_126; μ̃ v_125: i64.
-                                      idyll:Prelude/printInt(v_125; μ̃ u4_102: unit.
-                                        prim stringByteLength("héllo"; μ̃ v_124: i64.
-                                          idyll:Prelude/printInt(v_124; μ̃ u5_103: unit.
-                                            idyll:Main/"#stringByteAt"("abc", 2; μ̃ v_116: i64.
-                                              idyll:Prelude/printInt(v_116; μ̃ u6_104: unit.
-                                                prim stringSlice("hello", 1, 4; μ̃ v_115: str.
-                                                  idyll:Prelude/putStrLn(v_115; μ̃ u7_105: unit.
-                                                    prim stringSlice("héllo", 0, 2; μ̃ v_114: str.
-                                                      idyll:Prelude/putStrLn(v_114; μ̃ u8_106: unit.
-                                                        prim stringCompare("apple", "apricot"; μ̃ v_113: i64.
-                                                          idyll:Prelude/printInt(v_113; μ̃ u9_107: unit.
-                                                            prim stringIndexOf("a,b,c", ",", 2; μ̃ v_112: i64.
-                                                              idyll:Prelude/printInt(v_112; μ̃ u10_108: unit.
-                                                                prim charFromCode(955; μ̃ v_111: char.
-                                                                  <[v_111, '\u{78}'] | μ̃ v_110: ptr.
-                                                                    prim charsToString(v_110; μ̃ v_109: str.
-                                                                      idyll:Prelude/putStrLn(v_109; k_98))>))))))))))))))))))))))))))))))))
+def idyll:Main/main (x_98: unit; k_99: ptr) ! {idyll:Prelude/Console} =
+  idyll:Main/kind('\u{61}'; μ̃ v_132: str.
+    idyll:Main/kind('\u{a}'; μ̃ v_135: str.
+      idyll:Main/kind('\u{27}'; μ̃ v_138: str.
+        idyll:Main/kind('\u{7a}'; μ̃ v_140: str.
+          prim concatStrings([" ", v_140]; μ̃ v_139: str.
+            prim concatStrings([v_138, v_139]; μ̃ v_137: str.
+              prim concatStrings([" ", v_137]; μ̃ v_136: str.
+                prim concatStrings([v_135, v_136]; μ̃ v_134: str.
+                  prim concatStrings([" ", v_134]; μ̃ v_133: str.
+                    prim concatStrings([v_132, v_133]; μ̃ v_131: str.
+                      idyll:Prelude/putStrLn(v_131; μ̃ u1_100: unit.
+                        prim charCode('\u{e9}'; μ̃ v_130: i64.
+                          idyll:Prelude/printInt(v_130; μ̃ u2_101: unit.
+                            prim stringToChars("héllo, wörld"; μ̃ v_129: ptr.
+                              prim charsToString(v_129; μ̃ v_128: str.
+                                idyll:Prelude/putStrLn(v_128; μ̃ u3_102: unit.
+                                  prim stringToChars("héllo"; μ̃ v_127: ptr.
+                                    prim arrayLen(v_127; μ̃ v_126: i64.
+                                      idyll:Prelude/printInt(v_126; μ̃ u4_103: unit.
+                                        prim stringByteLength("héllo"; μ̃ v_125: i64.
+                                          idyll:Prelude/printInt(v_125; μ̃ u5_104: unit.
+                                            idyll:Main/"#stringByteAt"("abc", 2; μ̃ v_117: i64.
+                                              idyll:Prelude/printInt(v_117; μ̃ u6_105: unit.
+                                                prim stringSlice("hello", 1, 4; μ̃ v_116: str.
+                                                  idyll:Prelude/putStrLn(v_116; μ̃ u7_106: unit.
+                                                    prim stringSlice("héllo", 0, 2; μ̃ v_115: str.
+                                                      idyll:Prelude/putStrLn(v_115; μ̃ u8_107: unit.
+                                                        prim stringCompare("apple", "apricot"; μ̃ v_114: i64.
+                                                          idyll:Prelude/printInt(v_114; μ̃ u9_108: unit.
+                                                            prim stringIndexOf("a,b,c", ",", 2; μ̃ v_113: i64.
+                                                              idyll:Prelude/printInt(v_113; μ̃ u10_109: unit.
+                                                                prim charFromCode(955; μ̃ v_112: char.
+                                                                  <[v_112, '\u{78}'] | μ̃ v_111: ptr.
+                                                                    prim charsToString(v_111; μ̃ v_110: str.
+                                                                      idyll:Prelude/putStrLn(v_110; k_99))>))))))))))))))))))))))))))))))))
 
-def idyll:Main/"#entry" (; k_141: ptr) =
-  idyll:Main/main(unit; k_141)
+def idyll:Main/"#entry" (; k_142: ptr) =
+  idyll:Main/main(unit; k_142)

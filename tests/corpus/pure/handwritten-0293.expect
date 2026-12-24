@@ -1,0 +1,11 @@
+-- | -- a recursion under what is given back, or through a `let`
+-- | data Tr = L | N Tr Tr
+-- | f : Tr -> Int
+-- | f x = let h y = (case x of { Tr.L -> 1; Tr.N a b -> f a }) in h 3
+-- | 
+-- | g : Tr -> Int
+-- | g x = 1 + (case x of { Tr.L -> 1; Tr.N a b -> g a })
+-- | 
+-- | (f (Tr.N Tr.L Tr.L), g (Tr.N (Tr.N Tr.L Tr.L) Tr.L))
+answer: (1, 4)
+exit: 0

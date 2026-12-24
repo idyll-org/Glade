@@ -1,0 +1,16 @@
+-- | data Nat = Z | S Nat
+-- | use Nat.*
+-- | 
+-- | data LTE : Nat -> Nat -> Type where
+-- |   LTEZero : LTE Z n
+-- |   LTESucc : LTE n m -> LTE (S n) (S m)
+-- | use LTE.*
+-- | 
+-- | -- a case that cannot happen is not held to what the others use
+-- | keep : (n m : Nat) -> (x : [1] Int) -> (p : [1] LTE m n) -> (Int, LTE m n)
+-- | keep n Z x LTEZero = (x, LTEZero)
+-- | keep (S n) (S m) x (LTESucc q) = (x, LTESucc q)
+-- | 
+-- | keep (S Z) (S Z) 4 (LTESucc LTEZero)
+answer: (4, LTESucc LTEZero)
+exit: 0

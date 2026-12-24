@@ -1,0 +1,679 @@
+cut 0
+entry idyll:Main/"#entry"
+answer str
+
+data idyll:Prelude/Maybe <'a0> { Nothing; Just('a0) }
+
+data idyll:Prelude/Pair <'a0, 'a1> { Pair('a0, 'a1) }
+
+data idyll:Prelude/InBounds { InBounds }
+
+data idyll:Prelude/DigitFuel { Spent; More(ptr) }
+
+data idyll:Std/Collections.Vector.VNode { Leaf(ptr); Branch(ptr, ptr) }
+
+data idyll:Std/Collections.Vector.Vector { Empty; Single(ptr); Full(i64, i64, ptr, ptr, ptr, ptr, ptr) }
+
+roles {
+  none = idyll:Prelude/Maybe.Nothing
+  some = idyll:Prelude/Maybe.Just
+}
+
+val idyll:Prelude/digitFuel : ptr =
+  <idyll:Prelude/DigitFuel.Spent | μ̃ v_28: ptr.
+    <idyll:Prelude/DigitFuel.More(v_28) | μ̃ v_27: ptr.
+      <idyll:Prelude/DigitFuel.More(v_27) | μ̃ v_26: ptr.
+        <idyll:Prelude/DigitFuel.More(v_26) | μ̃ v_25: ptr.
+          <idyll:Prelude/DigitFuel.More(v_25) | μ̃ v_24: ptr.
+            <idyll:Prelude/DigitFuel.More(v_24) | μ̃ v_23: ptr.
+              <idyll:Prelude/DigitFuel.More(v_23) | μ̃ v_22: ptr.
+                <idyll:Prelude/DigitFuel.More(v_22) | μ̃ v_21: ptr.
+                  <idyll:Prelude/DigitFuel.More(v_21) | μ̃ v_20: ptr.
+                    <idyll:Prelude/DigitFuel.More(v_20) | μ̃ v_19: ptr.
+                      <idyll:Prelude/DigitFuel.More(v_19) | μ̃ v_18: ptr.
+                        <idyll:Prelude/DigitFuel.More(v_18) | μ̃ v_17: ptr.
+                          <idyll:Prelude/DigitFuel.More(v_17) | μ̃ v_16: ptr.
+                            <idyll:Prelude/DigitFuel.More(v_16) | μ̃ v_15: ptr.
+                              <idyll:Prelude/DigitFuel.More(v_15) | μ̃ v_14: ptr.
+                                <idyll:Prelude/DigitFuel.More(v_14) | μ̃ v_13: ptr.
+                                  <idyll:Prelude/DigitFuel.More(v_13) | μ̃ v_12: ptr.
+                                    <idyll:Prelude/DigitFuel.More(v_12) | μ̃ v_11: ptr.
+                                      <idyll:Prelude/DigitFuel.More(v_11) | μ̃ v_10: ptr.
+                                        <idyll:Prelude/DigitFuel.More(v_10) | μ̃ v_9: ptr.
+                                          <idyll:Prelude/DigitFuel.More(v_9) | halt>>>>>>>>>>>>>>>>>>>>>
+
+val idyll:Std/Collections.Vector.width : i64 =
+  <32 | halt>
+
+val idyll:Std/Collections.Vector.bits : i64 =
+  <5 | halt>
+
+def idyll:Prelude/intLe (x_3: i64, y_4: i64; k_5: ptr) ! {} =
+  prim lt(y_4, x_3; μ̃ v__6: bool.
+    prim if(v__6; μ̃ u_7: unit.
+      <true | k_5>, μ̃ u_8: unit.
+      <false | k_5>))
+
+def idyll:Prelude/digitString (d_30: i64; k_31: ptr) ! {} =
+  prim eq(d_30, 0; μ̃ v__32: bool.
+    prim if(v__32; μ̃ u_57: unit.
+      prim eq(d_30, 1; μ̃ v__33: bool.
+        prim if(v__33; μ̃ u_55: unit.
+          prim eq(d_30, 2; μ̃ v__34: bool.
+            prim if(v__34; μ̃ u_53: unit.
+              prim eq(d_30, 3; μ̃ v__35: bool.
+                prim if(v__35; μ̃ u_51: unit.
+                  prim eq(d_30, 4; μ̃ v__36: bool.
+                    prim if(v__36; μ̃ u_49: unit.
+                      prim eq(d_30, 5; μ̃ v__37: bool.
+                        prim if(v__37; μ̃ u_47: unit.
+                          prim eq(d_30, 6; μ̃ v__38: bool.
+                            prim if(v__38; μ̃ u_45: unit.
+                              prim eq(d_30, 7; μ̃ v__39: bool.
+                                prim if(v__39; μ̃ u_43: unit.
+                                  prim eq(d_30, 8; μ̃ v__40: bool.
+                                    prim if(v__40; μ̃ u_41: unit.
+                                      <"9" | k_31>, μ̃ u_42: unit.
+                                      <"8" | k_31>)), μ̃ u_44: unit.
+                                  <"7" | k_31>)), μ̃ u_46: unit.
+                              <"6" | k_31>)), μ̃ u_48: unit.
+                          <"5" | k_31>)), μ̃ u_50: unit.
+                      <"4" | k_31>)), μ̃ u_52: unit.
+                  <"3" | k_31>)), μ̃ u_54: unit.
+              <"2" | k_31>)), μ̃ u_56: unit.
+          <"1" | k_31>)), μ̃ u_58: unit.
+      <"0" | k_31>))
+
+def idyll:Prelude/showInt (n_60: i64; k_61: ptr) ! {} =
+  prim lt(n_60, 0; μ̃ v__62: bool.
+    prim if(v__62; μ̃ u_67: unit.
+      prim sub(0, n_60; μ̃ v_65: i64.
+        idyll:Prelude/negativeDigits(idyll:Prelude/digitFuel, v_65; k_61)), μ̃ u_68: unit.
+      idyll:Prelude/negativeDigits(idyll:Prelude/digitFuel, n_60; μ̃ v_66: str.
+        prim concatStrings(["-", v_66]; k_61))))
+
+def idyll:Prelude/checkBounds (i_71: i64, n_72: i64; k_73: ptr) ! {} =
+  prim sub(0, 1; μ̃ v_78: i64.
+    prim lt(v_78, i_71; μ̃ v_76: bool.
+      prim lt(i_71, n_72; μ̃ v_77: bool.
+        idyll:Prelude/boundsOf(v_76, v_77; k_73))))
+
+def idyll:Prelude/arrayIndex <'a_84 = d_a_83> (d_a_83: desc, xs_85: ptr, i_86: i64; k_87: ptr) ! {} =
+  prim arrayLen(xs_85; μ̃ v_88: i64.
+    idyll:Prelude/checkBounds(i_86, v_88; k_87))
+
+def idyll:Std/Collections.Array.get <'a_94 = d_a_93> (d_a_93: desc, xs_95: ptr, i_96: i64; k_97: ptr) ! {} =
+  idyll:Prelude/arrayIndex(d_a_93, xs_95, i_96; case {
+    idyll:Prelude/Maybe.Nothing =>
+      <idyll:Prelude/Maybe.Nothing | k_97>;
+    idyll:Prelude/Maybe.Just(ok_100: ptr) =>
+      prim arrayGet(xs_95, i_96; μ̃ v_101: 'a_94.
+        <idyll:Prelude/Maybe.Just(v_101) | k_97>)
+  })
+
+def idyll:Std/Collections.Array.range (lo_104: i64, hi_105: i64; k_106: ptr) ! {} =
+  <[] | μ̃ v_110: ptr.
+    idyll:Std/Collections.Array.rangeFrom(lo_104, hi_105, v_110; k_106)>
+
+def idyll:Std/Collections.Vector.leavesOf <'a_115 = d_a_114> (d_a_114: desc, xs_116: ptr; k_117: ptr) ! {} =
+  <[] | μ̃ v_123: ptr.
+    idyll:Std/Collections.Vector.leavesFrom(d_a_114, xs_116, 0, v_123; k_117)>
+
+def idyll:Std/Collections.Vector.group <'a_128 = d_a_127> (d_a_127: desc, nodes_129: ptr; k_130: ptr) ! {} =
+  <[] | μ̃ v_136: ptr.
+    idyll:Std/Collections.Vector.groupFrom(d_a_127, nodes_129, 0, v_136; k_130)>
+
+def idyll:Std/Collections.Vector.buildNode <'a_141 = d_a_140> (d_a_140: desc, xs_142: ptr; k_143: ptr) ! {} =
+  idyll:Std/Collections.Vector.leavesOf(d_a_140, xs_142; μ̃ v_147: ptr.
+    idyll:Std/Collections.Vector.buildUp(d_a_140, v_147; k_143))
+
+def idyll:Std/Collections.Vector.buildShift <'a_152 = d_a_151> (d_a_151: desc, xs_153: ptr; k_154: ptr) ! {} =
+  idyll:Std/Collections.Vector.leavesOf(d_a_151, xs_153; μ̃ v_159: ptr.
+    idyll:Std/Collections.Vector.buildLevel(d_a_151, idyll:Std/Collections.Vector.bits, v_159; k_154))
+
+def idyll:Std/Collections.Vector.wholeCount <'a_164 = d_a_163> (d_a_163: desc, xs_165: ptr; k_166: ptr) ! {} =
+  prim arrayLen(xs_165; μ̃ v_167: i64.
+    prim arrayLen(xs_165; μ̃ v_169: i64.
+      prim mod(v_169, idyll:Std/Collections.Vector.width; μ̃ v_168: i64.
+        prim sub(v_167, v_168; k_166))))
+
+def idyll:Std/Collections.Vector.wholeOf <'a_174 = d_a_173> (d_a_173: desc, xs_175: ptr; k_176: ptr) ! {} =
+  idyll:Std/Collections.Vector.wholeCount(d_a_173, xs_175; μ̃ v_177: i64.
+    prim arraySlice(xs_175, 0, v_177; k_176))
+
+def idyll:Std/Collections.Vector.aTail <'a_182 = d_a_181> (d_a_181: desc, xs_183: ptr; k_184: ptr) ! {} =
+  prim arrayLen(xs_183; μ̃ v_185: i64.
+    prim arraySlice(xs_183, 1, v_185; k_184))
+
+def idyll:Std/Collections.Vector.emptyNode <'a_189 = d_a_188> (d_a_188: desc; k_190: ptr) ! {} =
+  <idyll:Prelude/Maybe.Nothing | μ̃ v_191: ptr.
+    <[] | μ̃ v_192: ptr.
+      <idyll:Std/Collections.Vector.VNode.Branch(v_191, v_192) | k_190>>>
+
+def idyll:Std/Collections.Vector.sizesOf <'a_198 = d_a_197> (d_a_197: desc, shift_199: i64, kids_200: ptr; k_201: ptr) ! {} =
+  <[] | μ̃ v_209: ptr.
+    idyll:Std/Collections.Vector.sizesFrom(d_a_197, shift_199, kids_200, 0, 0, v_209; k_201)>
+
+def idyll:Std/Collections.Vector.relaxed <'a_215 = d_a_214> (d_a_214: desc, shift_216: i64, kids_217: ptr; k_218: ptr) ! {} =
+  idyll:Std/Collections.Vector.sizesOf(d_a_214, shift_216, kids_217; μ̃ v_220: ptr.
+    <idyll:Prelude/Maybe.Just(v_220) | μ̃ v_219: ptr.
+      <idyll:Std/Collections.Vector.VNode.Branch(v_219, kids_217) | k_218>>)
+
+def idyll:Std/Collections.Vector.range (lo_223: i64, hi_224: i64; k_225: ptr) ! {} =
+  idyll:Std/Collections.Array.range(lo_223, hi_224; μ̃ v_229: ptr.
+    idyll:Std/Collections.Vector.fromArray(desc(i64), v_229; k_225))
+
+def idyll:Prelude/boundsOf (lo_230: bool, hi_231: bool; k_232: ptr) ! {} =
+  prim if(lo_230; μ̃ u_236: unit.
+    <idyll:Prelude/Maybe.Nothing | k_232>, μ̃ u_237: unit.
+    prim if(hi_231; μ̃ u_234: unit.
+      <idyll:Prelude/Maybe.Nothing | k_232>, μ̃ u_235: unit.
+      <idyll:Prelude/InBounds.InBounds | μ̃ v_233: ptr.
+        <idyll:Prelude/Maybe.Just(v_233) | k_232>>))
+
+def idyll:Prelude/negativeDigits (fuel_238: ptr, n_239: i64; k_240: ptr) ! {} =
+  <fuel_238 | case {
+    idyll:Prelude/DigitFuel.Spent =>
+      <"" | k_240>;
+    idyll:Prelude/DigitFuel.More(fuel_242: ptr) =>
+      prim sub(0, 10; μ̃ v_252: i64.
+        prim lt(v_252, n_239; μ̃ v__243: bool.
+          prim if(v__243; μ̃ u_250: unit.
+            prim div(n_239, 10; μ̃ v_248: i64.
+              idyll:Prelude/negativeDigits(fuel_242, v_248; μ̃ v_244: str.
+                prim mod(n_239, 10; μ̃ v_247: i64.
+                  prim sub(0, v_247; μ̃ v_246: i64.
+                    idyll:Prelude/digitString(v_246; μ̃ v_245: str.
+                      prim concatStrings([v_244, v_245]; k_240)))))), μ̃ u_251: unit.
+            prim sub(0, n_239; μ̃ v_249: i64.
+              idyll:Prelude/digitString(v_249; k_240)))))
+  }>
+
+def idyll:Std/Collections.Array.rangeFrom (i_253: i64, hi_254: i64, acc_255: ptr; k_256: ptr) ! {} =
+  prim lt(i_253, hi_254; μ̃ v_261: bool.
+    prim if(v_261; μ̃ u_259: unit.
+      <acc_255 | k_256>, μ̃ u_260: unit.
+      prim add(i_253, 1; μ̃ v_257: i64.
+        prim arrayPush(acc_255, i_253; μ̃ v_258: ptr.
+          idyll:Std/Collections.Array.rangeFrom(v_257, hi_254, v_258; k_256)))))
+
+def idyll:Std/Collections.Vector.pow2 (n_262: i64; k_263: ptr) ! {} =
+  prim lt(n_262, 1; μ̃ v_269: bool.
+    prim if(v_269; μ̃ u_267: unit.
+      prim sub(n_262, 1; μ̃ v_266: i64.
+        idyll:Std/Collections.Vector.pow2(v_266; μ̃ v_264: i64.
+          prim mul(2, v_264; k_263))), μ̃ u_268: unit.
+      <1 | k_263>))
+
+def idyll:Std/Collections.Vector.aLast <'a_271 = d_a_270> (d_a_270: desc, d_272: 'a_271, xs_273: ptr; k_274: ptr) ! {} =
+  prim arrayLen(xs_273; μ̃ v_285: i64.
+    prim eq(v_285, 0; μ̃ v_284: bool.
+      prim if(v_284; μ̃ u_282: unit.
+        prim arrayLen(xs_273; μ̃ v_281: i64.
+          prim sub(v_281, 1; μ̃ v_275: i64.
+            <μ j_277.
+              prim lt(v_275, 0; μ̃ u_278: unit.
+                <v_275 | j_277>, μ̃ u_279: unit.
+                <9223372036854775807 | j_277>) | μ̃ i_280: i64.
+              prim arrayGetOr(d_272, xs_273, i_280; μ̃ x_276: 'a_271.
+                <x_276 | k_274>)>)), μ̃ u_283: unit.
+        <d_272 | k_274>)))
+
+def idyll:Std/Collections.Vector.nodeLen <'a_287 = d_a_286> (d_a_286: desc, shift_288: i64, x_289: ptr; k_290: ptr) ! {} =
+  <x_289 | case {
+    idyll:Std/Collections.Vector.VNode.Leaf(xs_292: ptr) =>
+      prim arrayLen(xs_292; k_290);
+    idyll:Std/Collections.Vector.VNode.Branch(x_294: ptr, kids_296: ptr) =>
+      <x_294 | case {
+        idyll:Prelude/Maybe.Nothing =>
+          prim arrayLen(kids_296; μ̃ v_316: i64.
+            prim eq(v_316, 0; μ̃ v_315: bool.
+              prim if(v_315; μ̃ u_313: unit.
+                prim arrayLen(kids_296; μ̃ v_312: i64.
+                  prim sub(v_312, 1; μ̃ v_310: i64.
+                    idyll:Std/Collections.Vector.pow2(shift_288; μ̃ v_311: i64.
+                      prim mul(v_310, v_311; μ̃ v_297: i64.
+                        prim sub(shift_288, idyll:Std/Collections.Vector.bits; μ̃ v_303: i64.
+                          idyll:Std/Collections.Vector.emptyNode(d_a_286; μ̃ v_309: ptr.
+                            idyll:Std/Collections.Vector.aLast(desc(ptr), v_309, kids_296; μ̃ v_304: ptr.
+                              idyll:Std/Collections.Vector.nodeLen(d_a_286, v_303, v_304; μ̃ v_298: i64.
+                                prim add(v_297, v_298; k_290))))))))), μ̃ u_314: unit.
+                <0 | k_290>)));
+        idyll:Prelude/Maybe.Just(sizes_318: ptr) =>
+          idyll:Std/Collections.Vector.aLast(desc(i64), 0, sizes_318; k_290)
+      }>
+  }>
+
+def idyll:Std/Collections.Vector.sizesFrom <'a_320 = d_a_319> (d_a_319: desc, shift_321: i64, kids_322: ptr, i_323: i64, run_324: i64, acc_325: ptr; k_326: ptr) ! {} =
+  idyll:Prelude/arrayIndex(desc(ptr), kids_322, i_323; case {
+    idyll:Prelude/Maybe.Nothing =>
+      <acc_325 | k_326>;
+    idyll:Prelude/Maybe.Just(ok_329: ptr) =>
+      prim add(i_323, 1; μ̃ v_330: i64.
+        prim sub(shift_321, idyll:Std/Collections.Vector.bits; μ̃ v_338: i64.
+          prim arrayGet(kids_322, i_323; μ̃ v_339: ptr.
+            idyll:Std/Collections.Vector.nodeLen(d_a_319, v_338, v_339; μ̃ v_337: i64.
+              prim add(run_324, v_337; μ̃ v_331: i64.
+                prim sub(shift_321, idyll:Std/Collections.Vector.bits; μ̃ v_335: i64.
+                  prim arrayGet(kids_322, i_323; μ̃ v_336: ptr.
+                    idyll:Std/Collections.Vector.nodeLen(d_a_319, v_335, v_336; μ̃ v_334: i64.
+                      prim add(run_324, v_334; μ̃ v_333: i64.
+                        prim arrayPush(acc_325, v_333; μ̃ v_332: ptr.
+                          idyll:Std/Collections.Vector.sizesFrom(d_a_319, shift_321, kids_322, v_330, v_331, v_332; k_326)))))))))))
+  })
+
+def idyll:Std/Collections.Vector.findSlot (sizes_340: ptr, i_341: i64, k_342: i64; k_343: ptr) ! {} =
+  idyll:Prelude/arrayIndex(desc(i64), sizes_340, k_342; case {
+    idyll:Prelude/Maybe.Nothing =>
+      <k_342 | k_343>;
+    idyll:Prelude/Maybe.Just(ok_346: ptr) =>
+      prim arrayGet(sizes_340, k_342; μ̃ v_354: i64.
+        prim lt(i_341, v_354; μ̃ v__347: bool.
+          prim if(v__347; μ̃ u_352: unit.
+            prim add(k_342, 1; μ̃ v_351: i64.
+              idyll:Std/Collections.Vector.findSlot(sizes_340, i_341, v_351; k_343)), μ̃ u_353: unit.
+            <k_342 | k_343>)))
+  })
+
+def idyll:Std/Collections.Vector.within (sizes_355: ptr, i_356: i64, slot_357: i64; k_358: ptr) ! {} =
+  prim eq(slot_357, 0; μ̃ v_367: bool.
+    prim if(v_367; μ̃ u_365: unit.
+      prim sub(slot_357, 1; μ̃ v_360: i64.
+        <μ j_361.
+          prim lt(v_360, 0; μ̃ u_362: unit.
+            <v_360 | j_361>, μ̃ u_363: unit.
+            <9223372036854775807 | j_361>) | μ̃ i_364: i64.
+          prim arrayGetOr(0, sizes_355, i_364; μ̃ v_359: i64.
+            prim sub(i_356, v_359; k_358))>), μ̃ u_366: unit.
+      <i_356 | k_358>))
+
+def idyll:Std/Collections.Vector.nodeIndex <'a_369 = d_a_368> (d_a_368: desc, shift_370: i64, x_371: ptr, i_372: i64; k_373: ptr) ! {} =
+  <x_371 | case {
+    idyll:Std/Collections.Vector.VNode.Leaf(xs_375: ptr) =>
+      idyll:Std/Collections.Array.get(d_a_368, xs_375, i_372; k_373);
+    idyll:Std/Collections.Vector.VNode.Branch(x_377: ptr, kids_379: ptr) =>
+      <x_377 | case {
+        idyll:Prelude/Maybe.Nothing =>
+          idyll:Std/Collections.Vector.pow2(shift_370; μ̃ v_392: i64.
+            prim div(i_372, v_392; μ̃ v_391: i64.
+              idyll:Std/Collections.Array.get(desc(ptr), kids_379, v_391; case {
+                idyll:Prelude/Maybe.Nothing =>
+                  <idyll:Prelude/Maybe.Nothing | k_373>;
+                idyll:Prelude/Maybe.Just(kid_382: ptr) =>
+                  prim sub(shift_370, idyll:Std/Collections.Vector.bits; μ̃ v_388: i64.
+                    idyll:Std/Collections.Vector.pow2(shift_370; μ̃ v_390: i64.
+                      prim mod(i_372, v_390; μ̃ v_389: i64.
+                        idyll:Std/Collections.Vector.nodeIndex(d_a_368, v_388, kid_382, v_389; k_373))))
+              })));
+        idyll:Prelude/Maybe.Just(x_394: ptr) =>
+          idyll:Std/Collections.Vector.findSlot(x_394, i_372, 0; μ̃ slot_395: i64.
+            idyll:Std/Collections.Array.get(desc(ptr), kids_379, slot_395; case {
+              idyll:Prelude/Maybe.Nothing =>
+                <idyll:Prelude/Maybe.Nothing | k_373>;
+              idyll:Prelude/Maybe.Just(kid_398: ptr) =>
+                prim sub(shift_370, idyll:Std/Collections.Vector.bits; μ̃ v_399: i64.
+                  idyll:Std/Collections.Vector.within(x_394, i_372, slot_395; μ̃ v_400: i64.
+                    idyll:Std/Collections.Vector.nodeIndex(d_a_368, v_399, kid_398, v_400; k_373)))
+            }))
+      }>
+  }>
+
+def idyll:Std/Collections.Vector.chunkEnd (i_404: i64, n_405: i64; k_406: ptr) ! {} =
+  prim add(i_404, idyll:Std/Collections.Vector.width; μ̃ v_410: i64.
+    prim lt(v_410, n_405; μ̃ v_409: bool.
+      prim if(v_409; μ̃ u_407: unit.
+        <n_405 | k_406>, μ̃ u_408: unit.
+        prim add(i_404, idyll:Std/Collections.Vector.width; k_406))))
+
+def idyll:Std/Collections.Vector.leavesFrom <'a_412 = d_a_411> (d_a_411: desc, xs_413: ptr, i_414: i64, acc_415: ptr; k_416: ptr) ! {} =
+  prim arrayLen(xs_413; μ̃ v_429: i64.
+    prim lt(i_414, v_429; μ̃ v_428: bool.
+      prim if(v_428; μ̃ u_426: unit.
+        <acc_415 | k_416>, μ̃ u_427: unit.
+        prim arrayLen(xs_413; μ̃ v_425: i64.
+          idyll:Std/Collections.Vector.chunkEnd(i_414, v_425; μ̃ v_417: i64.
+            prim arrayLen(xs_413; μ̃ v_424: i64.
+              idyll:Std/Collections.Vector.chunkEnd(i_414, v_424; μ̃ v_421: i64.
+                prim arraySlice(xs_413, i_414, v_421; μ̃ v_420: ptr.
+                  <idyll:Std/Collections.Vector.VNode.Leaf(v_420) | μ̃ v_419: ptr.
+                    prim arrayPush(acc_415, v_419; μ̃ v_418: ptr.
+                      idyll:Std/Collections.Vector.leavesFrom(d_a_411, xs_413, v_417, v_418; k_416))>))))))))
+
+def idyll:Std/Collections.Vector.groupFrom <'a_431 = d_a_430> (d_a_430: desc, nodes_432: ptr, i_433: i64, acc_434: ptr; k_435: ptr) ! {} =
+  prim arrayLen(nodes_432; μ̃ v_447: i64.
+    prim lt(i_433, v_447; μ̃ v_446: bool.
+      prim if(v_446; μ̃ u_444: unit.
+        <acc_434 | k_435>, μ̃ u_445: unit.
+        prim arrayLen(nodes_432; μ̃ v_443: i64.
+          idyll:Std/Collections.Vector.chunkEnd(i_433, v_443; μ̃ v_436: i64.
+            <idyll:Prelude/Maybe.Nothing | μ̃ v_439: ptr.
+              prim arrayLen(nodes_432; μ̃ v_442: i64.
+                idyll:Std/Collections.Vector.chunkEnd(i_433, v_442; μ̃ v_441: i64.
+                  prim arraySlice(nodes_432, i_433, v_441; μ̃ v_440: ptr.
+                    <idyll:Std/Collections.Vector.VNode.Branch(v_439, v_440) | μ̃ v_438: ptr.
+                      prim arrayPush(acc_434, v_438; μ̃ v_437: ptr.
+                        idyll:Std/Collections.Vector.groupFrom(d_a_430, nodes_432, v_436, v_437; k_435))>)))>)))))
+
+def idyll:Std/Collections.Vector.buildUp <'a_449 = d_a_448> (d_a_448: desc, nodes_450: ptr; k_451: ptr) ! {} =
+  prim arrayLen(nodes_450; μ̃ v_457: i64.
+    prim le(v_457, idyll:Std/Collections.Vector.width; μ̃ v_456: bool.
+      prim if(v_456; μ̃ u_454: unit.
+        idyll:Std/Collections.Vector.group(d_a_448, nodes_450; μ̃ v_452: ptr.
+          idyll:Std/Collections.Vector.buildUp(d_a_448, v_452; k_451)), μ̃ u_455: unit.
+        <idyll:Prelude/Maybe.Nothing | μ̃ v_453: ptr.
+          <idyll:Std/Collections.Vector.VNode.Branch(v_453, nodes_450) | k_451>>)))
+
+def idyll:Std/Collections.Vector.buildLevel <'a_459 = d_a_458> (d_a_458: desc, level_460: i64, nodes_461: ptr; k_462: ptr) ! {} =
+  prim arrayLen(nodes_461; μ̃ v_468: i64.
+    prim le(v_468, idyll:Std/Collections.Vector.width; μ̃ v_467: bool.
+      prim if(v_467; μ̃ u_465: unit.
+        prim add(level_460, idyll:Std/Collections.Vector.bits; μ̃ v_463: i64.
+          idyll:Std/Collections.Vector.group(d_a_458, nodes_461; μ̃ v_464: ptr.
+            idyll:Std/Collections.Vector.buildLevel(d_a_458, v_463, v_464; k_462))), μ̃ u_466: unit.
+        <level_460 | k_462>)))
+
+def idyll:Std/Collections.Vector.leafOf <'a_470 = d_a_469> (d_a_469: desc, x_471: ptr; k_472: ptr) ! {} =
+  <x_471 | case {
+    idyll:Std/Collections.Vector.VNode.Leaf(xs_474: ptr) =>
+      <xs_474 | k_472>;
+    idyll:Std/Collections.Vector.VNode.Branch(sizes_476: ptr, kids_478: ptr) =>
+      <[] | k_472>
+  }>
+
+def idyll:Std/Collections.Vector.shrunkShift <'a_480 = d_a_479> (d_a_479: desc, shift_481: i64, x_482: ptr; k_483: ptr) ! {} =
+  <x_482 | case {
+    idyll:Std/Collections.Vector.VNode.Leaf(xs_485: ptr) =>
+      <shift_481 | k_483>;
+    idyll:Std/Collections.Vector.VNode.Branch(sizes_487: ptr, kids_489: ptr) =>
+      prim lt(idyll:Std/Collections.Vector.bits, shift_481; μ̃ v_503: bool.
+        prim if(v_503; μ̃ u_501: unit.
+          <shift_481 | k_483>, μ̃ u_502: unit.
+          prim arrayLen(kids_489; μ̃ v_500: i64.
+            prim eq(v_500, 1; μ̃ v__490: bool.
+              prim if(v__490; μ̃ u_498: unit.
+                <shift_481 | k_483>, μ̃ u_499: unit.
+                prim sub(shift_481, idyll:Std/Collections.Vector.bits; μ̃ v_495: i64.
+                  idyll:Std/Collections.Vector.emptyNode(d_a_479; μ̃ v_497: ptr.
+                    prim arrayGetOr(v_497, kids_489, 0; μ̃ v_496: ptr.
+                      idyll:Std/Collections.Vector.shrunkShift(d_a_479, v_495, v_496; k_483)))))))))
+  }>
+
+def idyll:Std/Collections.Vector.shrunkNode <'a_505 = d_a_504> (d_a_504: desc, shift_506: i64, x_507: ptr; k_508: ptr) ! {} =
+  <x_507 | case {
+    idyll:Std/Collections.Vector.VNode.Leaf(xs_510: ptr) =>
+      <idyll:Std/Collections.Vector.VNode.Leaf(xs_510) | k_508>;
+    idyll:Std/Collections.Vector.VNode.Branch(sizes_512: ptr, kids_514: ptr) =>
+      prim lt(idyll:Std/Collections.Vector.bits, shift_506; μ̃ v_528: bool.
+        prim if(v_528; μ̃ u_526: unit.
+          <idyll:Std/Collections.Vector.VNode.Branch(sizes_512, kids_514) | k_508>, μ̃ u_527: unit.
+          prim arrayLen(kids_514; μ̃ v_525: i64.
+            prim eq(v_525, 1; μ̃ v__515: bool.
+              prim if(v__515; μ̃ u_523: unit.
+                <idyll:Std/Collections.Vector.VNode.Branch(sizes_512, kids_514) | k_508>, μ̃ u_524: unit.
+                prim sub(shift_506, idyll:Std/Collections.Vector.bits; μ̃ v_520: i64.
+                  idyll:Std/Collections.Vector.emptyNode(d_a_504; μ̃ v_522: ptr.
+                    prim arrayGetOr(v_522, kids_514, 0; μ̃ v_521: ptr.
+                      idyll:Std/Collections.Vector.shrunkNode(d_a_504, v_520, v_521; k_508)))))))))
+  }>
+
+def idyll:Std/Collections.Vector.firstChunk <'a_530 = d_a_529> (d_a_529: desc, shift_531: i64, x_532: ptr; k_533: ptr) ! {} =
+  <x_532 | case {
+    idyll:Std/Collections.Vector.VNode.Leaf(xs_535: ptr) =>
+      <xs_535 | k_533>;
+    idyll:Std/Collections.Vector.VNode.Branch(sizes_537: ptr, kids_539: ptr) =>
+      prim eq(shift_531, idyll:Std/Collections.Vector.bits; μ̃ v_554: bool.
+        prim if(v_554; μ̃ u_552: unit.
+          prim sub(shift_531, idyll:Std/Collections.Vector.bits; μ̃ v_544: i64.
+            idyll:Std/Collections.Vector.emptyNode(d_a_529; μ̃ v_546: ptr.
+              prim arrayGetOr(v_546, kids_539, 0; μ̃ v_545: ptr.
+                idyll:Std/Collections.Vector.firstChunk(d_a_529, v_544, v_545; k_533)))), μ̃ u_553: unit.
+          idyll:Std/Collections.Vector.emptyNode(d_a_529; μ̃ v_551: ptr.
+            prim arrayGetOr(v_551, kids_539, 0; μ̃ v_550: ptr.
+              idyll:Std/Collections.Vector.leafOf(d_a_529, v_550; k_533)))))
+  }>
+
+def idyll:Std/Collections.Vector.popFrontNode <'a_556 = d_a_555> (d_a_555: desc, shift_557: i64, x_558: ptr; k_559: ptr) ! {} =
+  <x_558 | case {
+    idyll:Std/Collections.Vector.VNode.Leaf(xs_561: ptr) =>
+      idyll:Std/Collections.Vector.emptyNode(d_a_555; k_559);
+    idyll:Std/Collections.Vector.VNode.Branch(sizes_563: ptr, kids_565: ptr) =>
+      prim eq(shift_557, idyll:Std/Collections.Vector.bits; μ̃ v_588: bool.
+        prim if(v_588; μ̃ u_586: unit.
+          prim sub(shift_557, idyll:Std/Collections.Vector.bits; μ̃ v_580: i64.
+            prim sub(shift_557, idyll:Std/Collections.Vector.bits; μ̃ v_582: i64.
+              idyll:Std/Collections.Vector.emptyNode(d_a_555; μ̃ v_584: ptr.
+                prim arrayGetOr(v_584, kids_565, 0; μ̃ v_583: ptr.
+                  idyll:Std/Collections.Vector.popFrontNode(d_a_555, v_582, v_583; μ̃ v_581: ptr.
+                    idyll:Std/Collections.Vector.nodeLen(d_a_555, v_580, v_581; μ̃ v_579: i64.
+                      prim eq(v_579, 0; μ̃ v_578: bool.
+                        prim if(v_578; μ̃ u_576: unit.
+                          prim sub(shift_557, idyll:Std/Collections.Vector.bits; μ̃ v_572: i64.
+                            idyll:Std/Collections.Vector.emptyNode(d_a_555; μ̃ v_574: ptr.
+                              prim arrayGetOr(v_574, kids_565, 0; μ̃ v_573: ptr.
+                                idyll:Std/Collections.Vector.popFrontNode(d_a_555, v_572, v_573; μ̃ v_567: ptr.
+                                  prim arraySet(kids_565, 0, v_567; μ̃ v_566: ptr.
+                                    idyll:Std/Collections.Vector.relaxed(d_a_555, shift_557, v_566; k_559)))))), μ̃ u_577: unit.
+                          idyll:Std/Collections.Vector.aTail(desc(ptr), kids_565; μ̃ v_575: ptr.
+                            idyll:Std/Collections.Vector.relaxed(d_a_555, shift_557, v_575; k_559)))))))))), μ̃ u_587: unit.
+          idyll:Std/Collections.Vector.aTail(desc(ptr), kids_565; μ̃ v_585: ptr.
+            idyll:Std/Collections.Vector.relaxed(d_a_555, shift_557, v_585; k_559))))
+  }>
+
+def idyll:Std/Collections.Vector.fromArray <'a_590 = d_a_589> (d_a_589: desc, xs_591: ptr; k_592: ptr) ! {} =
+  prim arrayLen(xs_591; μ̃ v_611: i64.
+    prim eq(v_611, 0; μ̃ v_610: bool.
+      prim if(v_610; μ̃ u_608: unit.
+        prim arrayLen(xs_591; μ̃ v_607: i64.
+          prim le(v_607, idyll:Std/Collections.Vector.width; μ̃ v_606: bool.
+            prim if(v_606; μ̃ u_604: unit.
+              prim arrayLen(xs_591; μ̃ v_593: i64.
+                idyll:Std/Collections.Vector.wholeOf(d_a_589, xs_591; μ̃ v_603: ptr.
+                  idyll:Std/Collections.Vector.buildShift(d_a_589, v_603; μ̃ v_594: i64.
+                    <[] | μ̃ v_595: ptr.
+                      <[] | μ̃ v_596: ptr.
+                        idyll:Std/Collections.Vector.wholeOf(d_a_589, xs_591; μ̃ v_602: ptr.
+                          idyll:Std/Collections.Vector.buildNode(d_a_589, v_602; μ̃ v_597: ptr.
+                            <[] | μ̃ v_598: ptr.
+                              idyll:Std/Collections.Vector.wholeCount(d_a_589, xs_591; μ̃ v_600: i64.
+                                prim arrayLen(xs_591; μ̃ v_601: i64.
+                                  prim arraySlice(xs_591, v_600, v_601; μ̃ v_599: ptr.
+                                    <idyll:Std/Collections.Vector.Vector.Full(v_593, v_594, v_595, v_596, v_597, v_598, v_599) | k_592>)))>))>>))), μ̃ u_605: unit.
+              <idyll:Std/Collections.Vector.Vector.Single(xs_591) | k_592>))), μ̃ u_609: unit.
+        <idyll:Std/Collections.Vector.Vector.Empty | k_592>)))
+
+def idyll:Std/Collections.Vector.len <'a_613 = d_a_612> (d_a_612: desc, x_614: ptr; k_615: ptr) ! {} =
+  <x_614 | case {
+    idyll:Std/Collections.Vector.Vector.Empty =>
+      <0 | k_615>;
+    idyll:Std/Collections.Vector.Vector.Single(xs_617: ptr) =>
+      prim arrayLen(xs_617; k_615);
+    idyll:Std/Collections.Vector.Vector.Full(n_619: i64, sh_621: i64, oF_623: ptr, iF_625: ptr, mid_627: ptr, iB_629: ptr, oB_631: ptr) =>
+      <n_619 | k_615>
+  }>
+
+def idyll:Std/Collections.Vector.getU <'a_633 = d_a_632> (d_a_632: desc, x_634: ptr, i_635: i64; k_636: ptr) ! {} =
+  <x_634 | case {
+    idyll:Std/Collections.Vector.Vector.Empty =>
+      <idyll:Prelude/Maybe.Nothing | k_636>;
+    idyll:Std/Collections.Vector.Vector.Single(xs_638: ptr) =>
+      idyll:Std/Collections.Array.get(d_a_632, xs_638, i_635; k_636);
+    idyll:Std/Collections.Vector.Vector.Full(n_640: i64, sh_642: i64, oF_644: ptr, iF_646: ptr, mid_648: ptr, iB_650: ptr, oB_652: ptr) =>
+      idyll:Std/Collections.Vector.getOuterF(d_a_632, sh_642, oF_644, iF_646, mid_648, iB_650, oB_652, i_635; k_636)
+  }>
+
+def idyll:Std/Collections.Vector.getOuterF <'a_663 = d_a_662> (d_a_662: desc, sh_664: i64, oF_665: ptr, iF_666: ptr, mid_667: ptr, iB_668: ptr, oB_669: ptr, i_670: i64; k_671: ptr) ! {} =
+  prim arrayLen(oF_665; μ̃ v_685: i64.
+    prim lt(i_670, v_685; μ̃ v_684: bool.
+      prim if(v_684; μ̃ u_682: unit.
+        prim arrayLen(oF_665; μ̃ v_681: i64.
+          prim sub(i_670, v_681; μ̃ v_680: i64.
+            idyll:Std/Collections.Vector.getInnerF(d_a_662, sh_664, iF_666, mid_667, iB_668, oB_669, v_680; k_671))), μ̃ u_683: unit.
+        idyll:Std/Collections.Array.get(d_a_662, oF_665, i_670; k_671))))
+
+def idyll:Std/Collections.Vector.getInnerF <'a_687 = d_a_686> (d_a_686: desc, sh_688: i64, iF_689: ptr, mid_690: ptr, iB_691: ptr, oB_692: ptr, i_693: i64; k_694: ptr) ! {} =
+  prim arrayLen(iF_689; μ̃ v_707: i64.
+    prim lt(i_693, v_707; μ̃ v_706: bool.
+      prim if(v_706; μ̃ u_704: unit.
+        prim arrayLen(iF_689; μ̃ v_703: i64.
+          prim sub(i_693, v_703; μ̃ v_702: i64.
+            idyll:Std/Collections.Vector.getMid(d_a_686, sh_688, mid_690, iB_691, oB_692, v_702; k_694))), μ̃ u_705: unit.
+        idyll:Std/Collections.Array.get(d_a_686, iF_689, i_693; k_694))))
+
+def idyll:Std/Collections.Vector.getMid <'a_709 = d_a_708> (d_a_708: desc, sh_710: i64, mid_711: ptr, iB_712: ptr, oB_713: ptr, i_714: i64; k_715: ptr) ! {} =
+  idyll:Std/Collections.Vector.nodeLen(d_a_708, sh_710, mid_711; μ̃ v_726: i64.
+    prim lt(i_714, v_726; μ̃ v_725: bool.
+      prim if(v_725; μ̃ u_723: unit.
+        idyll:Std/Collections.Vector.nodeLen(d_a_708, sh_710, mid_711; μ̃ v_722: i64.
+          prim sub(i_714, v_722; μ̃ v_721: i64.
+            idyll:Std/Collections.Vector.getBack(d_a_708, iB_712, oB_713, v_721; k_715))), μ̃ u_724: unit.
+        idyll:Std/Collections.Vector.nodeIndex(d_a_708, sh_710, mid_711, i_714; k_715))))
+
+def idyll:Std/Collections.Vector.getBack <'a_728 = d_a_727> (d_a_727: desc, iB_729: ptr, oB_730: ptr, i_731: i64; k_732: ptr) ! {} =
+  prim arrayLen(iB_729; μ̃ v_738: i64.
+    prim lt(i_731, v_738; μ̃ v_737: bool.
+      prim if(v_737; μ̃ u_735: unit.
+        prim arrayLen(iB_729; μ̃ v_734: i64.
+          prim sub(i_731, v_734; μ̃ v_733: i64.
+            idyll:Std/Collections.Array.get(d_a_727, oB_730, v_733; k_732))), μ̃ u_736: unit.
+        idyll:Std/Collections.Array.get(d_a_727, iB_729, i_731; k_732))))
+
+def idyll:Std/Collections.Vector.inRange <'a_740 = d_a_739> (d_a_739: desc, v_741: ptr, i_742: i64; k_743: ptr) ! {} =
+  prim lt(i_742, 0; μ̃ v_750: bool.
+    prim if(v_750; μ̃ u_748: unit.
+      idyll:Std/Collections.Vector.len(d_a_739, v_741; μ̃ v_744: i64.
+        prim lt(i_742, v_744; k_743)), μ̃ u_749: unit.
+      <false | k_743>))
+
+def idyll:Std/Collections.Vector.get <'a_752 = d_a_751> (d_a_751: desc, v_753: ptr, i_754: i64; k_755: ptr) ! {} =
+  idyll:Std/Collections.Vector.inRange(d_a_751, v_753, i_754; μ̃ v_762: bool.
+    prim if(v_762; μ̃ u_760: unit.
+      <idyll:Prelude/Maybe.Nothing | k_755>, μ̃ u_761: unit.
+      idyll:Std/Collections.Vector.getU(d_a_751, v_753, i_754; k_755)))
+
+def idyll:Std/Collections.Vector.normalize <'a_768 = d_a_767> (d_a_767: desc, v_769: ptr; k_770: ptr) ! {} =
+  <v_769 | case {
+    idyll:Std/Collections.Vector.Vector.Empty =>
+      <v_769 | k_770>;
+    idyll:Std/Collections.Vector.Vector.Single(xs_772: ptr) =>
+      prim arrayLen(xs_772; μ̃ v_776: i64.
+        prim eq(v_776, 0; μ̃ v_775: bool.
+          prim if(v_775; μ̃ u_773: unit.
+            <v_769 | k_770>, μ̃ u_774: unit.
+            <idyll:Std/Collections.Vector.Vector.Empty | k_770>)));
+    idyll:Std/Collections.Vector.Vector.Full(n_778: i64, sh_780: i64, oF_782: ptr, iF_784: ptr, mid_786: ptr, iB_788: ptr, oB_790: ptr) =>
+      prim eq(n_778, 0; μ̃ v_803: bool.
+        prim if(v_803; μ̃ u_801: unit.
+          prim le(n_778, idyll:Std/Collections.Vector.width; μ̃ v_800: bool.
+            prim if(v_800; μ̃ u_798: unit.
+              <v_769 | k_770>, μ̃ u_799: unit.
+              idyll:Std/Collections.Vector.nodeLen(d_a_767, sh_780, mid_786; μ̃ v_797: i64.
+                prim eq(v_797, 0; μ̃ v__791: bool.
+                  prim if(v__791; μ̃ u_795: unit.
+                    <idyll:Std/Collections.Vector.Vector.Full(n_778, sh_780, oF_782, iF_784, mid_786, iB_788, oB_790) | k_770>, μ̃ u_796: unit.
+                    prim arrayConcat(oF_782, iF_784; μ̃ v_794: ptr.
+                      prim arrayConcat(v_794, iB_788; μ̃ v_793: ptr.
+                        prim arrayConcat(v_793, oB_790; μ̃ v_792: ptr.
+                          <idyll:Std/Collections.Vector.Vector.Single(v_792) | k_770>)))))))), μ̃ u_802: unit.
+          <idyll:Std/Collections.Vector.Vector.Empty | k_770>))
+  }>
+
+def idyll:Std/Collections.Vector.popFront <'a_805 = d_a_804> (d_a_804: desc, x_806: ptr; k_807: ptr) ! {} =
+  <x_806 | case {
+    idyll:Std/Collections.Vector.Vector.Empty =>
+      <idyll:Std/Collections.Vector.Vector.Empty | k_807>;
+    idyll:Std/Collections.Vector.Vector.Single(xs_809: ptr) =>
+      idyll:Std/Collections.Vector.aTail(d_a_804, xs_809; μ̃ v_814: ptr.
+        <idyll:Std/Collections.Vector.Vector.Single(v_814) | μ̃ v_813: ptr.
+          idyll:Std/Collections.Vector.normalize(d_a_804, v_813; k_807)>);
+    idyll:Std/Collections.Vector.Vector.Full(n_816: i64, sh_818: i64, oF_820: ptr, iF_822: ptr, mid_824: ptr, iB_826: ptr, oB_828: ptr) =>
+      prim arrayLen(oF_820; μ̃ v_871: i64.
+        prim lt(0, v_871; μ̃ v_870: bool.
+          prim if(v_870; μ̃ u_868: unit.
+            prim arrayLen(iF_822; μ̃ v_864: i64.
+              prim lt(0, v_864; μ̃ v_863: bool.
+                prim if(v_863; μ̃ u_861: unit.
+                  idyll:Std/Collections.Vector.nodeLen(d_a_804, sh_818, mid_824; μ̃ v_856: i64.
+                    prim lt(0, v_856; μ̃ v_855: bool.
+                      prim if(v_855; μ̃ u_853: unit.
+                        prim arrayLen(iB_826; μ̃ v_843: i64.
+                          prim lt(0, v_843; μ̃ v_842: bool.
+                            prim if(v_842; μ̃ u_840: unit.
+                              prim sub(n_816, 1; μ̃ v_830: i64.
+                                idyll:Std/Collections.Vector.aTail(d_a_804, oB_828; μ̃ v_831: ptr.
+                                  <[] | μ̃ v_832: ptr.
+                                    <[] | μ̃ v_833: ptr.
+                                      <[] | μ̃ v_834: ptr.
+                                        <idyll:Std/Collections.Vector.Vector.Full(v_830, sh_818, v_831, v_832, mid_824, v_833, v_834) | μ̃ v_829: ptr.
+                                          idyll:Std/Collections.Vector.normalize(d_a_804, v_829; k_807)>>>>)), μ̃ u_841: unit.
+                              prim sub(n_816, 1; μ̃ v_836: i64.
+                                idyll:Std/Collections.Vector.aTail(d_a_804, iB_826; μ̃ v_837: ptr.
+                                  <[] | μ̃ v_838: ptr.
+                                    <[] | μ̃ v_839: ptr.
+                                      <idyll:Std/Collections.Vector.Vector.Full(v_836, sh_818, v_837, v_838, mid_824, v_839, oB_828) | μ̃ v_835: ptr.
+                                        idyll:Std/Collections.Vector.normalize(d_a_804, v_835; k_807)>>>))))), μ̃ u_854: unit.
+                        prim sub(n_816, 1; μ̃ v_845: i64.
+                          idyll:Std/Collections.Vector.popFrontNode(d_a_804, sh_818, mid_824; μ̃ v_852: ptr.
+                            idyll:Std/Collections.Vector.shrunkShift(d_a_804, sh_818, v_852; μ̃ v_846: i64.
+                              idyll:Std/Collections.Vector.firstChunk(d_a_804, sh_818, mid_824; μ̃ v_851: ptr.
+                                idyll:Std/Collections.Vector.aTail(d_a_804, v_851; μ̃ v_847: ptr.
+                                  <[] | μ̃ v_848: ptr.
+                                    idyll:Std/Collections.Vector.popFrontNode(d_a_804, sh_818, mid_824; μ̃ v_850: ptr.
+                                      idyll:Std/Collections.Vector.shrunkNode(d_a_804, sh_818, v_850; μ̃ v_849: ptr.
+                                        <idyll:Std/Collections.Vector.Vector.Full(v_845, v_846, v_847, v_848, v_849, iB_826, oB_828) | μ̃ v_844: ptr.
+                                          idyll:Std/Collections.Vector.normalize(d_a_804, v_844; k_807)>))>)))))))), μ̃ u_862: unit.
+                  prim sub(n_816, 1; μ̃ v_858: i64.
+                    idyll:Std/Collections.Vector.aTail(d_a_804, iF_822; μ̃ v_859: ptr.
+                      <[] | μ̃ v_860: ptr.
+                        <idyll:Std/Collections.Vector.Vector.Full(v_858, sh_818, v_859, v_860, mid_824, iB_826, oB_828) | μ̃ v_857: ptr.
+                          idyll:Std/Collections.Vector.normalize(d_a_804, v_857; k_807)>>))))), μ̃ u_869: unit.
+            prim sub(n_816, 1; μ̃ v_866: i64.
+              idyll:Std/Collections.Vector.aTail(d_a_804, oF_820; μ̃ v_867: ptr.
+                <idyll:Std/Collections.Vector.Vector.Full(v_866, sh_818, v_867, iF_822, mid_824, iB_826, oB_828) | μ̃ v_865: ptr.
+                  idyll:Std/Collections.Vector.normalize(d_a_804, v_865; k_807)>)))))
+  }>
+
+def idyll:Main/drain (v_872: ptr, acc_873: i64; k_874: ptr) ! {} =
+  idyll:Std/Collections.Vector.get(desc(i64), v_872, 0; case {
+    idyll:Prelude/Maybe.Nothing =>
+      <acc_873 | k_874>;
+    idyll:Prelude/Maybe.Just(x_877: i64) =>
+      idyll:Std/Collections.Vector.popFront(desc(i64), v_872; μ̃ v_880: ptr.
+        prim mul(acc_873, 7; μ̃ v_882: i64.
+          prim add(v_882, x_877; μ̃ v_881: i64.
+            idyll:Main/drain(v_880, v_881; k_874))))
+  })
+
+def idyll:Main/"#items (Int, Int)" (x_896: ptr; k_897: ptr) ! {} =
+  <x_896 | case {
+    idyll:Prelude/Pair.Pair(f_898: i64, f_899: i64) =>
+      idyll:Prelude/showInt(f_898; μ̃ s_900: str.
+        idyll:Prelude/showInt(f_899; μ̃ s_901: str.
+          prim concatStrings([s_900, ", ", s_901]; k_897)))
+  }>
+
+def idyll:Main/"#show (Int, Int)" (x_902: ptr; k_903: ptr) ! {} =
+  idyll:Main/"#items (Int, Int)"(x_902; μ̃ s_904: str.
+    prim concatStrings(["(", s_904, ")"]; k_903))
+
+def idyll:Main/"#items (Int, Int, Int)" (x_892: ptr; k_893: ptr) ! {} =
+  <x_892 | case {
+    idyll:Prelude/Pair.Pair(f_894: i64, f_895: ptr) =>
+      idyll:Prelude/showInt(f_894; μ̃ s_905: str.
+        idyll:Main/"#items (Int, Int)"(f_895; μ̃ s_906: str.
+          prim concatStrings([s_905, ", ", s_906]; k_893)))
+  }>
+
+def idyll:Main/"#show (Int, Int, Int)" (x_907: ptr; k_908: ptr) ! {} =
+  idyll:Main/"#items (Int, Int, Int)"(x_907; μ̃ s_909: str.
+    prim concatStrings(["(", s_909, ")"]; k_908))
+
+def idyll:Main/"#entry" (; k_890: ptr) =
+  idyll:Std/Collections.Vector.range(0, 33; μ̃ v_916: ptr.
+    idyll:Main/drain(v_916, 0; μ̃ v_910: i64.
+      idyll:Std/Collections.Vector.range(0, 70; μ̃ v_915: ptr.
+        idyll:Main/drain(v_915, 0; μ̃ v_912: i64.
+          idyll:Std/Collections.Vector.range(0, 100; μ̃ v_914: ptr.
+            idyll:Main/drain(v_914, 0; μ̃ v_913: i64.
+              <idyll:Prelude/Pair.Pair(v_912, v_913) | μ̃ v_911: ptr.
+                <idyll:Prelude/Pair.Pair(v_910, v_911) | μ̃ answer_891: ptr.
+                  idyll:Main/"#show (Int, Int, Int)"(answer_891; k_890)>>))))))

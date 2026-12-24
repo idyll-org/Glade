@@ -2211,7 +2211,7 @@ impl Lower {
 
 /// The primitive Cut calls `name`: `cut_rt::Prim`'s name, its first
 /// letter small, and a conversion to a sized integer by its type's.
-fn prim_named(name: &str) -> Option<Prim> {
+pub(crate) fn prim_named(name: &str) -> Option<Prim> {
     if let Some(p) = Prim::from_name(name)
         && matches!(p, Prim::ToWord(_))
     {

@@ -1,0 +1,26 @@
+-- | -- and what is proved of one is of that one
+-- | data T = A | B | C
+-- | use T.*
+-- | data Nat = Z | S Nat
+-- | use Nat.*
+-- | data Same : {a : Type} -> a -> a -> Type where
+-- |   Refl : {a : Type} -> {x : a} -> Same x x
+-- | use Same.*
+-- | at : T
+-- | at = B
+-- | x : Nat
+-- | x = case at of
+-- |   A -> Z
+-- |   t ->
+-- |     let grow : Nat -> Nat
+-- |         grow Z = case t of { B -> S Z; _ -> Z }
+-- |         grow (S k) = grow k
+-- |     in grow (S Z)
+-- | isOne : Same x (S Z)
+-- | isOne = Refl
+-- | toInt' : Nat -> Int
+-- | toInt' Z = 0
+-- | toInt' (S n) = 1 + toInt' n
+-- | toInt' x
+answer: 1
+exit: 0

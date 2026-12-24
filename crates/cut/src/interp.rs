@@ -27,10 +27,21 @@
 //! were in scope where it was written; a method or a definition, under its
 //! caller's. An operation no handler answers is performed by the runtime the
 //! `native` table binds it to.
+//!
+//! **Primitives.** `prim op` is `cut_rt::Prim`'s `op`, by the name lowering
+//! knows it by, and does what it does on every runtime: the numbers are
+//! `cut_rt::num`'s, the text `cut_rt::text`'s, a hash `cut_rt::hash`'s, and
+//! `show` writes a value as Glade does. A primitive that needs a scheduler
+//! -- a green thread's, a transaction's -- and one that is the back end's
+//! own, which a front end never writes, are refused, and say so.
 
 use crate::*;
+use cut_rt::Prim;
+use cut_rt::num::{self, Arith, Bits, Cmp, IntTarget, Num, Width};
+use cut_rt::roles::{Role, TUPLE};
+use num_bigint::BigInt;
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 /// What a run did.
@@ -82,6 +93,11 @@ pub fn run(p: &Program, opts: &Options) -> Result<Outcome, (String, Outcome)> {
 pub enum Value<'p> {
     Int(i64),
     Float(f64),
+    /// A sized integer: its width, and its bits masked to it, as
+    /// `cut_rt::num` holds one.
+    Word(Width, u64),
+    Float32(f32),
+    BigInt(Rc<BigInt>),
     Bool(bool),
     Char(char),
     Unit,
@@ -94,6 +110,29 @@ pub enum Value<'p> {
     Obj(Rc<Obj<'p>>),
     Cont(Rc<Cont<'p>>),
     Resume(Rc<Resumption<'p>>),
+    /// A mutable cell: a value with identity.
+    Ref(Rc<RefCell<Value<'p>>>),
+    /// A mutable array, from `stNewArray`: the other value with identity.
+    MutArray(Rc<RefCell<Vec<Value<'p>>>>),
+    /// A value put in a compact region, and the region.
+    Compact(Rc<Compacted<'p>>),
+}
+
+/// What `compact` answers: the value, as it is -- nothing here moves, so a
+/// region is only the count that makes `compactSize` say what Glade's would.
+pub struct Compacted<'p> {
+    value: Value<'p>,
+    region: Rc<RefCell<Region<'p>>>,
+}
+
+/// A compact region, as far as sizing it goes: every value put in (which
+/// keeps each part alive, so an address counted is never another's later),
+/// the parts already counted, and the VM heap slots they add up to.
+#[derive(Default)]
+pub struct Region<'p> {
+    roots: Vec<Value<'p>>,
+    seen: HashSet<*const ()>,
+    slots: usize,
 }
 
 pub struct Data<'p> {
@@ -193,6 +232,17 @@ impl<'p> Value<'p> {
         match self {
             Value::Int(_) => "an i64",
             Value::Float(_) => "a float",
+            Value::Word(w, _) => match w {
+                Width::I8 => "an i8",
+                Width::I16 => "an i16",
+                Width::I32 => "an i32",
+                Width::U8 => "a u8",
+                Width::U16 => "a u16",
+                Width::U32 => "a u32",
+                Width::U64 => "a u64",
+            },
+            Value::Float32(_) => "an f32",
+            Value::BigInt(_) => "a big integer",
             Value::Bool(_) => "a bool",
             Value::Char(_) => "a char",
             Value::Unit => "unit",
@@ -205,35 +255,10 @@ impl<'p> Value<'p> {
             Value::Obj(_) => "an object",
             Value::Cont(_) => "a continuation",
             Value::Resume(_) => "a resumption",
+            Value::Ref(_) => "a ref",
+            Value::MutArray(_) => "a mutable array",
+            Value::Compact(_) => "a compact value",
         }
-    }
-}
-
-/// Structural equality, as `prim eq` sees it.
-fn equal(a: &Value, b: &Value) -> bool {
-    match (a, b) {
-        (Value::Int(x), Value::Int(y)) => x == y,
-        (Value::Float(x), Value::Float(y)) => x == y,
-        (Value::Bool(x), Value::Bool(y)) => x == y,
-        (Value::Char(x), Value::Char(y)) => x == y,
-        (Value::Unit, Value::Unit) => true,
-        (Value::Str(x), Value::Str(y)) => x == y,
-        (Value::Desc(x), Value::Desc(y)) => x == y,
-        (Value::Data(x), Value::Data(y)) => {
-            x.ctor == y.ctor
-                && x.fields.len() == y.fields.len()
-                && x.fields.iter().zip(&y.fields).all(|(a, b)| equal(a, b))
-        }
-        (Value::Tuple(x), Value::Tuple(y)) | (Value::Array(x), Value::Array(y)) => {
-            x.len() == y.len() && x.iter().zip(y.iter()).all(|(a, b)| equal(a, b))
-        }
-        (Value::Record(x), Value::Record(y)) => {
-            x.len() == y.len()
-                && x.iter()
-                    .zip(y.iter())
-                    .all(|((l, a), (m, b))| l == m && equal(a, b))
-        }
-        _ => false,
     }
 }
 
@@ -265,6 +290,8 @@ struct Machine<'p> {
     vals: HashMap<&'p Symbol, Value<'p>>,
     natives: HashMap<&'p Symbol, &'p str>,
     roles: HashMap<&'p str, &'p Symbol>,
+    /// The primitive each name a `prim` gives is, once looked up.
+    prims: HashMap<&'p str, Option<Prim>>,
     opts: Options,
     input: std::collections::VecDeque<String>,
     outcome: Outcome,
@@ -297,6 +324,7 @@ impl<'p> Machine<'p> {
                 .map(|(op, rt)| (op, rt.as_str()))
                 .collect(),
             roles: program.roles.iter().map(|(r, k)| (r.as_str(), k)).collect(),
+            prims: HashMap::new(),
             input: opts.input.iter().cloned().collect(),
             opts,
             outcome: Outcome::default(),
@@ -803,33 +831,33 @@ impl<'p> Machine<'p> {
 
     // --- primitives ------------------------------------------------------------------------
 
-    /// Give `v` to the one continuation a primitive takes.
-    fn one(&self, op: &str, v: Value<'p>, ks: Vec<Rc<Cont<'p>>>) -> R<State<'p>> {
-        match <[_; 1]>::try_from(ks) {
-            Ok([k]) => Ok(State::Give(v, k)),
-            Err(ks) => err(format!(
-                "`{op}` takes one continuation, and was given {}",
-                ks.len()
-            )),
-        }
-    }
-
-    /// A test: its answer as a bool to one continuation, or `unit` to the
-    /// first of two if false and the second if true.
-    fn test(&self, op: &str, b: bool, ks: Vec<Rc<Cont<'p>>>) -> R<State<'p>> {
+    /// Give a primitive's answer to its continuations: to the one it takes,
+    /// or, if it answers a bool, as a test does -- `unit` to the first of two
+    /// if false and to the second if true.
+    fn answer(&self, op: &str, v: Value<'p>, ks: Vec<Rc<Cont<'p>>>) -> R<State<'p>> {
         match ks.len() {
-            1 => self.one(op, Value::Bool(b), ks),
-            2 => {
-                let k = ks.into_iter().nth(usize::from(b)).expect("two");
-                Ok(State::Give(Value::Unit, k))
-            }
+            1 => Ok(State::Give(v, ks.into_iter().next().expect("one"))),
+            2 => match v {
+                Value::Bool(b) => {
+                    let k = ks.into_iter().nth(usize::from(b)).expect("two");
+                    Ok(State::Give(Value::Unit, k))
+                }
+                other => err(format!(
+                    "`{op}` answers {}, which two continuations cannot branch on",
+                    other.kind()
+                )),
+            },
             n => err(format!(
                 "`{op}` takes one continuation or two, and was given {n}"
             )),
         }
     }
 
-    fn prim(&mut self, op: &str, args: Vec<Value<'p>>, ks: Vec<Rc<Cont<'p>>>) -> R<State<'p>> {
+    /// `prim op(args; ks)`. Three are Cut's own, and lowering makes AxCut's
+    /// statements of them: `if`, `select` and `extend`. Every other is one of
+    /// `cut_rt::Prim`, by the name lowering knows it by, and does what it does
+    /// on every runtime.
+    fn prim(&mut self, op: &'p str, args: Vec<Value<'p>>, ks: Vec<Rc<Cont<'p>>>) -> R<State<'p>> {
         let arity = |n: usize| -> R<()> {
             if args.len() == n {
                 Ok(())
@@ -840,163 +868,36 @@ impl<'p> Machine<'p> {
                 ))
             }
         };
-        let int = |v: &Value| match v {
-            Value::Int(n) => Ok(*n),
-            other => err(format!("`{op}` expects an i64, got {}", other.kind())),
-        };
-        let index = |v: &Value| match v {
-            Value::Int(n) => Ok(*n),
-            other => err(format!("`{op}` expects an index, got {}", other.kind())),
-        };
-        let array = |v: &Value<'p>| match v {
-            Value::Array(a) => Ok(a.clone()),
-            other => err(format!("`{op}` expects an array, got {}", other.kind())),
-        };
-        let string = |v: &Value| match v {
+        let label = |v: &Value| match v {
             Value::Str(s) => Ok(s.clone()),
-            other => err(format!("`{op}` expects a str, got {}", other.kind())),
+            other => err(format!("`{op}` expects a label, got {}", other.kind())),
         };
-        match op {
-            "add" | "sub" | "mul" | "div" | "mod" => {
-                arity(2)?;
-                let v = match (&args[0], &args[1]) {
-                    (Value::Int(x), Value::Int(y)) => Value::Int(match op {
-                        "add" => x.wrapping_add(*y),
-                        "sub" => x.wrapping_sub(*y),
-                        "mul" => x.wrapping_mul(*y),
-                        "div" if *y == 0 => return err("division by zero"),
-                        "div" => x.wrapping_div(*y),
-                        _ if *y == 0 => return err("modulo by zero"),
-                        _ => x.wrapping_rem(*y),
-                    }),
-                    (Value::Float(x), Value::Float(y)) => Value::Float(match op {
-                        "add" => x + y,
-                        "sub" => x - y,
-                        "mul" => x * y,
-                        "div" => x / y,
-                        _ => x % y,
-                    }),
-                    (a, b) => {
-                        return err(format!(
-                            "`{op}` expects two numbers of one kind, got {} and {}",
-                            a.kind(),
-                            b.kind()
-                        ));
-                    }
-                };
-                self.one(op, v, ks)
-            }
-            "neg" => {
-                arity(1)?;
-                let v = match &args[0] {
-                    Value::Int(x) => Value::Int(x.wrapping_neg()),
-                    Value::Float(x) => Value::Float(-x),
-                    other => return err(format!("`neg` expects a number, got {}", other.kind())),
-                };
-                self.one(op, v, ks)
-            }
-            "eq" | "ne" => {
-                arity(2)?;
-                let same = equal(&args[0], &args[1]);
-                self.test(op, if op == "eq" { same } else { !same }, ks)
-            }
-            "lt" | "le" | "gt" | "ge" => {
-                arity(2)?;
-                let ord = match (&args[0], &args[1]) {
-                    (Value::Int(x), Value::Int(y)) => x.cmp(y),
-                    (Value::Char(x), Value::Char(y)) => x.cmp(y),
-                    (Value::Str(x), Value::Str(y)) => x.as_bytes().cmp(y.as_bytes()),
-                    (Value::Float(x), Value::Float(y)) => match x.partial_cmp(y) {
-                        Some(o) => o,
-                        None => return self.test(op, false, ks),
-                    },
-                    (a, b) => {
-                        return err(format!(
-                            "`{op}` expects two values of one ordered kind, got {} and {}",
-                            a.kind(),
-                            b.kind()
-                        ));
-                    }
-                };
-                use std::cmp::Ordering::*;
-                let b = match op {
-                    "lt" => ord == Less,
-                    "le" => ord != Greater,
-                    "gt" => ord == Greater,
-                    _ => ord != Less,
-                };
-                self.test(op, b, ks)
-            }
+        let v = match op {
             "if" => {
                 arity(1)?;
                 match &args[0] {
-                    Value::Bool(b) => self.test(op, *b, ks),
-                    other => err(format!("`if` expects a bool, got {}", other.kind())),
+                    Value::Bool(b) => Value::Bool(*b),
+                    other => return err(format!("`if` expects a bool, got {}", other.kind())),
                 }
-            }
-            "concatStrings" => {
-                arity(1)?;
-                let mut out = String::new();
-                for s in array(&args[0])?.iter() {
-                    out.push_str(&string(s)?);
-                }
-                self.one(op, Value::Str(Rc::from(out)), ks)
-            }
-            "stringByteLength" => {
-                arity(1)?;
-                let n = string(&args[0])?.len() as i64;
-                self.one(op, Value::Int(n), ks)
-            }
-            // The byte at an index, as an i64: Glade's answers a `u8`, which
-            // the lowering widens.
-            "stringByteAt" => {
-                arity(2)?;
-                let s = string(&args[0])?;
-                let i = index(&args[1])?;
-                match usize::try_from(i).ok().and_then(|at| s.as_bytes().get(at)) {
-                    Some(b) => self.one(op, Value::Int(i64::from(*b)), ks),
-                    None => err(format!(
-                        "stringByteAt: index {i} out of bounds (len {})",
-                        s.len()
-                    )),
-                }
-            }
-            "stringSlice" => {
-                arity(3)?;
-                let s = string(&args[0])?;
-                let n = s.len() as i64;
-                let from = index(&args[1])?.clamp(0, n) as usize;
-                let to = (index(&args[2])?.clamp(from as i64, n)) as usize;
-                let slice = s.get(from..to).ok_or("`stringSlice` cuts a character")?;
-                self.one(op, Value::Str(Rc::from(slice)), ks)
-            }
-            // The program stops here, with the message as its error.
-            "abort" => {
-                arity(1)?;
-                return err(string(&args[0])?.to_string());
-            }
-            "stringCompare" => {
-                arity(2)?;
-                let (a, b) = (string(&args[0])?, string(&args[1])?);
-                let c = a.as_bytes().cmp(b.as_bytes()) as i64;
-                self.one(op, Value::Int(c), ks)
             }
             // A record's field, by its label -- a literal, a name and not a
             // value -- read, and set or added.
             "select" => {
                 arity(2)?;
-                let label = string(&args[1])?;
+                let label = label(&args[1])?;
                 match &args[0] {
                     Value::Record(fields) => match fields.iter().find(|(l, _)| **l == *label) {
-                        Some((_, v)) => self.one(op, v.clone(), ks),
-                        None => err(format!("the record has no field `{label}`")),
+                        Some((_, v)) => v.clone(),
+                        None => return err(format!("the record has no field `{label}`")),
                     },
-                    other => err(format!("`select` expects a record, got {}", other.kind())),
+                    other => {
+                        return err(format!("`select` expects a record, got {}", other.kind()));
+                    }
                 }
             }
             "extend" => {
                 arity(3)?;
-                let label = string(&args[1])?;
+                let label = label(&args[1])?;
                 match &args[0] {
                     Value::Record(fields) => {
                         let mut out: Vec<(String, Value<'p>)> = fields
@@ -1006,79 +907,726 @@ impl<'p> Machine<'p> {
                             .collect();
                         out.push((label.to_string(), args[2].clone()));
                         out.sort_by(|a, b| a.0.cmp(&b.0));
-                        self.one(op, Value::Record(Rc::new(out)), ks)
+                        Value::Record(Rc::new(out))
                     }
-                    other => err(format!("`extend` expects a record, got {}", other.kind())),
+                    other => {
+                        return err(format!("`extend` expects a record, got {}", other.kind()));
+                    }
                 }
             }
-            "arrayLen" => {
-                arity(1)?;
-                let n = array(&args[0])?.len() as i64;
-                self.one(op, Value::Int(n), ks)
+            _ => {
+                let p = *self
+                    .prims
+                    .entry(op)
+                    .or_insert_with(|| crate::lower::prim_named(op));
+                let Some(p) = p else {
+                    return err(format!("`{op}` is not a primitive of the runtimes"));
+                };
+                arity(p.arity())?;
+                self.primitive(op, p, &args)?
             }
-            "arrayGet" => {
-                arity(2)?;
-                let a = array(&args[0])?;
-                let i = index(&args[1])?;
+        };
+        self.answer(op, v, ks)
+    }
+
+    /// What primitive `p`, called `op`, answers given `args`, of which there
+    /// are as many as it takes. One arm for each, or for each family; the
+    /// numbers are `cut_rt::num`'s and the text `cut_rt::text`'s, as they
+    /// are every runtime's.
+    fn primitive(&self, op: &str, p: Prim, args: &[Value<'p>]) -> R<Value<'p>> {
+        use Prim::*;
+        let number = |i: usize| match to_num(&args[i]) {
+            Some(n) => Ok(n),
+            None => err(format!("`{op}` expects a number, got {}", args[i].kind())),
+        };
+        let int = |i: usize| match &args[i] {
+            Value::Int(n) => Ok(*n),
+            other => err(format!("`{op}` expects an i64, got {}", other.kind())),
+        };
+        let array = |i: usize| match &args[i] {
+            Value::Array(a) => Ok(a.clone()),
+            other => err(format!("`{op}` expects an array, got {}", other.kind())),
+        };
+        let string = |i: usize| match &args[i] {
+            Value::Str(s) => Ok(s.clone()),
+            other => err(format!("`{op}` expects a str, got {}", other.kind())),
+        };
+        let cell = |i: usize| match &args[i] {
+            Value::Ref(c) => Ok(c.clone()),
+            other => err(format!("`{op}` expects a ref, got {}", other.kind())),
+        };
+        let cells = |i: usize| match &args[i] {
+            Value::MutArray(c) => Ok(c.clone()),
+            other => err(format!(
+                "`{op}` expects a mutable array, got {}",
+                other.kind()
+            )),
+        };
+        let compacted = |i: usize| match &args[i] {
+            Value::Compact(c) => Ok(c.clone()),
+            other => err(format!(
+                "`{op}` expects a compact value, got {}",
+                other.kind()
+            )),
+        };
+        let text = |s: &str| Value::Str(Rc::from(s));
+        // A typed primitive is its untyped one: this interpreter has no use
+        // for knowing the type.
+        let p = p.untyped();
+        Ok(match p {
+            // --- numbers ------------------------------------------------------------
+            Add | Sub | Mul | Div | Mod | Pow => {
+                from_num(num::int_arith(arith(p), number(0)?, number(1)?)?)
+            }
+            Lt | Gt | Le | Ge => Value::Bool(num::int_cmp(cmp(p), number(0)?, number(1)?)?),
+            Neg => from_num(num::int_neg(number(0)?)?),
+            AddF | SubF | MulF | DivF => {
+                from_num(num::float_arith(arith(p), number(0)?, number(1)?)?)
+            }
+            LtF | GtF | LeF | GeF => Value::Bool(num::float_cmp(cmp(p), number(0)?, number(1)?)?),
+            ToFloat => Value::Float(num::to_float(number(0)?)?),
+            ToFloat32 => Value::Float32(num::to_float32(number(0)?)?),
+            Floor => Value::Int(num::floor(number(0)?)?),
+            ToBig => from_num(num::to_int(IntTarget::Big, number(0)?)?),
+            ToInt => from_num(num::to_int(IntTarget::Int, number(0)?)?),
+            ToWord(w) => from_num(num::to_int(IntTarget::Word(w), number(0)?)?),
+            BitWidth => Value::Int(num::bit_width(&number(0)?)?),
+            Shl | Shr | Ushr | BitAnd | BitOr | BitXor => {
+                from_num(num::int_bits(bits(p), number(0)?, number(1)?)?)
+            }
+            BitNot => from_num(num::int_not(number(0)?)?),
+            PopCount => Value::Int(num::pop_count(number(0)?)?),
+
+            // --- any value -------------------------------------------------------------
+            Eq => Value::Bool(self.equal(&args[0], &args[1])),
+            Ne => Value::Bool(!self.equal(&args[0], &args[1])),
+            Hash => Value::Int(self.hash(&args[0])?),
+            Show => text(&self.show(&args[0])),
+            // A string as itself, and anything else as `show` renders it.
+            Display => match &args[0] {
+                Value::Str(s) => Value::Str(s.clone()),
+                other => text(&self.show(other)),
+            },
+
+            // --- the builtin array ----------------------------------------------------
+            ArrayLen => Value::Int(array(0)?.len() as i64),
+            ArrayGet => {
+                let a = array(0)?;
+                let i = int(1)?;
                 match usize::try_from(i).ok().and_then(|i| a.get(i)) {
-                    Some(v) => self.one(op, v.clone(), ks),
-                    None => err(format!(
-                        "arrayGet: index {i} out of bounds (len {})",
-                        a.len()
-                    )),
+                    Some(v) => v.clone(),
+                    None => {
+                        return err(format!(
+                            "arrayGet: index {i} out of bounds (len {})",
+                            a.len()
+                        ));
+                    }
                 }
             }
-            "arrayGetOr" => {
-                arity(3)?;
-                let a = array(&args[1])?;
-                let i = index(&args[2])?;
-                let v = usize::try_from(i)
+            // The default, out of bounds.
+            ArrayGetOr => {
+                let a = array(1)?;
+                let i = int(2)?;
+                usize::try_from(i)
                     .ok()
                     .and_then(|i| a.get(i).cloned())
-                    .unwrap_or_else(|| args[0].clone());
-                self.one(op, v, ks)
+                    .unwrap_or_else(|| args[0].clone())
             }
-            "arraySet" => {
-                arity(3)?;
-                let mut a = (*array(&args[0])?).clone();
-                let i = index(&args[1])?;
+            ArraySet => {
+                let mut a = (*array(0)?).clone();
+                let i = int(1)?;
+                let n = a.len();
                 let Some(slot) = usize::try_from(i).ok().and_then(|i| a.get_mut(i)) else {
-                    return err(format!("arraySet: index {i} out of bounds"));
+                    return err(format!("arraySet: index {i} out of bounds (len {n})"));
                 };
                 *slot = args[2].clone();
-                self.one(op, Value::Array(Rc::new(a)), ks)
+                Value::Array(Rc::new(a))
             }
-            "arrayPush" => {
-                arity(2)?;
-                let mut a = (*array(&args[0])?).clone();
+            ArrayPush => {
+                let mut a = (*array(0)?).clone();
                 a.push(args[1].clone());
-                self.one(op, Value::Array(Rc::new(a)), ks)
+                Value::Array(Rc::new(a))
             }
-            "arrayPop" => {
-                arity(1)?;
-                let mut a = (*array(&args[0])?).clone();
+            ArrayPop => {
+                let mut a = (*array(0)?).clone();
                 if a.pop().is_none() {
                     return err("arrayPop: empty array");
                 }
-                self.one(op, Value::Array(Rc::new(a)), ks)
+                Value::Array(Rc::new(a))
             }
-            "arraySlice" => {
-                arity(3)?;
-                let a = array(&args[0])?;
+            // Elements `from` up to `to`, both clamped to the array.
+            ArraySlice => {
+                let a = array(0)?;
                 let n = a.len() as i64;
-                let from = int(&args[1])?.clamp(0, n) as usize;
-                let to = int(&args[2])?.clamp(from as i64, n) as usize;
-                self.one(op, Value::Array(Rc::new(a[from..to].to_vec())), ks)
+                let from = int(1)?.clamp(0, n) as usize;
+                let to = int(2)?.clamp(from as i64, n) as usize;
+                Value::Array(Rc::new(a[from..to].to_vec()))
             }
-            "arrayConcat" => {
-                arity(2)?;
-                let mut a = (*array(&args[0])?).clone();
-                a.extend(array(&args[1])?.iter().cloned());
-                self.one(op, Value::Array(Rc::new(a)), ks)
+            ArrayConcat => {
+                let mut a = (*array(0)?).clone();
+                a.extend(array(1)?.iter().cloned());
+                Value::Array(Rc::new(a))
             }
-            other => err(format!(
-                "`{other}` is not a primitive this interpreter knows"
+
+            // --- text ------------------------------------------------------------------
+            ConcatStrings => {
+                let mut out = String::new();
+                for s in array(0)?.iter() {
+                    match s {
+                        Value::Str(s) => out.push_str(s),
+                        other => {
+                            return err(format!("`{op}` expects a str, got {}", other.kind()));
+                        }
+                    }
+                }
+                text(&out)
+            }
+            StringByteLength => Value::Int(string(0)?.len() as i64),
+            // The byte at an index, as a `u8`.
+            StringByteAt => {
+                let s = string(0)?;
+                let i = int(1)?;
+                match usize::try_from(i).ok().and_then(|at| s.as_bytes().get(at)) {
+                    Some(b) => Value::Word(Width::U8, u64::from(*b)),
+                    None => {
+                        return err(format!(
+                            "stringByteAt: index {i} out of bounds (len {})",
+                            s.len()
+                        ));
+                    }
+                }
+            }
+            // Bytes `from` up to `to`, clamped; a character cut through
+            // leaves U+FFFD.
+            StringSlice => text(&cut_rt::text::slice(
+                string(0)?.as_bytes(),
+                int(1)?,
+                int(2)?,
             )),
+            StringIndexOf => Value::Int(cut_rt::text::index_of(
+                string(0)?.as_bytes(),
+                string(1)?.as_bytes(),
+                int(2)?,
+            )),
+            StringCompare => Value::Int(cut_rt::text::compare(
+                string(0)?.as_bytes(),
+                string(1)?.as_bytes(),
+            )),
+            // Every piece of UTF-8 cut at UTF-8 is whole UTF-8.
+            StringSplit => {
+                let (s, sep) = (string(0)?, string(1)?);
+                let pieces = cut_rt::text::split(s.as_bytes(), sep.as_bytes())
+                    .into_iter()
+                    .map(|piece| text(&String::from_utf8_lossy(piece)))
+                    .collect();
+                Value::Array(Rc::new(pieces))
+            }
+            CharCode => match &args[0] {
+                Value::Char(c) => Value::Int(i64::from(u32::from(*c))),
+                other => return err(format!("`{op}` expects a char, got {}", other.kind())),
+            },
+            CharFromCode => {
+                let n = int(0)?;
+                match u32::try_from(n).ok().and_then(char::from_u32) {
+                    Some(c) => Value::Char(c),
+                    None => {
+                        return err(format!("charFromCode: {n} is not a Unicode scalar value"));
+                    }
+                }
+            }
+            StringToChars => Value::Array(Rc::new(string(0)?.chars().map(Value::Char).collect())),
+            CharsToString => {
+                let mut out = String::new();
+                for c in array(0)?.iter() {
+                    match c {
+                        Value::Char(c) => out.push(*c),
+                        other => {
+                            return err(format!("`{op}` expects a char, got {}", other.kind()));
+                        }
+                    }
+                }
+                text(&out)
+            }
+
+            // --- bytes: an array of `u8`s ----------------------------------------------
+            StringToBytes => Value::Array(Rc::new(
+                string(0)?
+                    .bytes()
+                    .map(|b| Value::Word(Width::U8, u64::from(b)))
+                    .collect(),
+            )),
+            // Invalid UTF-8 becomes U+FFFD.
+            BytesToString => text(&String::from_utf8_lossy(&bytes_of(op, &args[0])?)),
+            BytesToHex => {
+                let mut out = String::new();
+                for b in bytes_of(op, &args[0])? {
+                    out.push(char::from_digit(u32::from(b >> 4), 16).expect("a nibble"));
+                    out.push(char::from_digit(u32::from(b & 0xf), 16).expect("a nibble"));
+                }
+                text(&out)
+            }
+            // `none` for anything but pairs of hex digits.
+            BytesFromHex => {
+                let s = string(0)?;
+                let digits: Option<Vec<u32>> = s.chars().map(|c| c.to_digit(16)).collect();
+                match digits {
+                    Some(ds) if ds.len() % 2 == 0 && ds.len() == s.len() => {
+                        let bytes = ds
+                            .chunks_exact(2)
+                            .map(|hl| Value::Word(Width::U8, u64::from((hl[0] << 4) | hl[1])))
+                            .collect();
+                        self.role("some", vec![Value::Array(Rc::new(bytes))])?
+                    }
+                    _ => self.role("none", vec![])?,
+                }
+            }
+
+            // The program stops here, with the message as its error.
+            Abort => return err(string(0)?.to_string()),
+
+            // --- mutable state ------------------------------------------------------
+            NewRef => Value::Ref(Rc::new(RefCell::new(args[0].clone()))),
+            GetRef => cell(0)?.borrow().clone(),
+            SetRef => {
+                *cell(0)?.borrow_mut() = args[1].clone();
+                Value::Unit
+            }
+            StNewArray => match usize::try_from(int(0)?) {
+                Ok(n) => Value::MutArray(Rc::new(RefCell::new(vec![args[1].clone(); n]))),
+                Err(_) => {
+                    return err(format!(
+                        "stNewArray: expected a length of zero or more, got {}",
+                        int(0)?
+                    ));
+                }
+            },
+            StGetArray => {
+                let cells = cells(0)?;
+                let cells = cells.borrow();
+                let i = int(1)?;
+                match usize::try_from(i).ok().and_then(|i| cells.get(i)) {
+                    Some(v) => v.clone(),
+                    None => {
+                        return err(format!(
+                            "stGetArray: index {i} out of bounds (len {})",
+                            cells.len()
+                        ));
+                    }
+                }
+            }
+            StSetArray => {
+                let cells = cells(0)?;
+                let mut cells = cells.borrow_mut();
+                let i = int(1)?;
+                let n = cells.len();
+                let Some(slot) = usize::try_from(i).ok().and_then(|i| cells.get_mut(i)) else {
+                    return err(format!("stSetArray: index {i} out of bounds (len {n})"));
+                };
+                *slot = args[2].clone();
+                Value::Unit
+            }
+            StArrayLen => Value::Int(cells(0)?.borrow().len() as i64),
+            // A copy each way.
+            StFreeze => Value::Array(Rc::new(cells(0)?.borrow().clone())),
+            StThaw => Value::MutArray(Rc::new(RefCell::new((*array(0)?).clone()))),
+            RunSt => {
+                return err(format!(
+                    "`{op}` is not a primitive this interpreter runs: \
+                     a front end applies its function, and it never reaches Cut"
+                ));
+            }
+
+            // --- compact regions -----------------------------------------------------
+            Compact => {
+                let region = Rc::new(RefCell::new(Region::default()));
+                compact_into(&region, &args[0])?;
+                Value::Compact(Rc::new(Compacted {
+                    value: args[0].clone(),
+                    region,
+                }))
+            }
+            GetCompact => compacted(0)?.value.clone(),
+            CompactAdd => {
+                let region = compacted(0)?.region.clone();
+                compact_into(&region, &args[1])?;
+                Value::Compact(Rc::new(Compacted {
+                    value: args[1].clone(),
+                    region,
+                }))
+            }
+            // The bytes Glade's region would take: an estimate, counted as
+            // its heap lays objects out (`cut_rt::compact`).
+            CompactSize => Value::Int(
+                (compacted(0)?.region.borrow().slots * cut_rt::compact::SLOT_BYTES) as i64,
+            ),
+
+            // --- what this interpreter does not run ------------------------------------
+            ThreadSpawn | ThreadAwait | ThreadYield | ChannelNew | ChannelSend | ChannelReceive
+            | ThreadCancel | ThreadCancelled | ThreadDefer | ThreadTake => {
+                return err(format!(
+                    "`{op}` is not a primitive this interpreter runs: \
+                     green threads need a scheduler, and it runs one thread"
+                ));
+            }
+            StmNew | StmRead | StmWrite | StmBegin | StmCommit | StmWait | StmNest | StmMerge
+            | StmRollback => {
+                return err(format!(
+                    "`{op}` is not a primitive this interpreter runs: \
+                     transactions need a scheduler, and it runs one thread"
+                ));
+            }
+            GlobalReady | GlobalGet | GlobalSet | Once | TakeOnce | Enter | Detach | Reattach
+            | SetField => {
+                return err(format!(
+                    "`{op}` is not a primitive this interpreter runs: \
+                     it is the back end's own, which a front end never writes"
+                ));
+            }
+            IntAdd | IntSub | IntMul | IntDiv | IntMod | IntEq | IntNe | IntLt | IntLe | IntGt
+            | IntGe | FloatAdd | FloatSub | FloatMul | FloatDiv | FloatEq | FloatNe | FloatLt
+            | FloatLe | FloatGt | FloatGe => unreachable!("made untyped above"),
+        })
+    }
+
+    // --- what a value is, to the primitives that look at all of it ---------------------------
+
+    /// Does constructor `k` play `role` in this program?
+    fn plays(&self, k: &Symbol, role: Role) -> bool {
+        self.roles.get(role.name()).is_some_and(|c| *c == k)
+    }
+
+    fn is_vector(&self, k: &Symbol) -> bool {
+        self.plays(k, Role::VectorEmpty)
+            || self.plays(k, Role::VectorSingle)
+            || self.plays(k, Role::VectorFull)
+    }
+
+    /// A list's elements, if `v` is a whole one.
+    fn list_items(&self, v: &Value<'p>) -> Option<Vec<Value<'p>>> {
+        let mut out = Vec::new();
+        let mut at = v.clone();
+        loop {
+            let Value::Data(d) = &at else {
+                return None;
+            };
+            if self.plays(d.ctor, Role::Nil) && d.fields.is_empty() {
+                return Some(out);
+            }
+            if !(self.plays(d.ctor, Role::Cons) && d.fields.len() == 2) {
+                return None;
+            }
+            out.push(d.fields[0].clone());
+            let next = d.fields[1].clone();
+            at = next;
+        }
+    }
+
+    /// The elements of a vector, which is a tree: see `Std.Collections.Vector`.
+    fn vector_elems(&self, v: &Value<'p>) -> Option<Vec<Value<'p>>> {
+        let Value::Data(d) = v else {
+            return None;
+        };
+        let arrays = |out: &mut Vec<Value<'p>>, at: &[usize]| {
+            for &i in at {
+                match &d.fields[i] {
+                    Value::Array(xs) => out.extend(xs.iter().cloned()),
+                    _ => return None,
+                }
+            }
+            Some(())
+        };
+        let mut out = Vec::new();
+        match d.fields.len() {
+            0 if self.plays(d.ctor, Role::VectorEmpty) => {}
+            1 if self.plays(d.ctor, Role::VectorSingle) => arrays(&mut out, &[0])?,
+            7 if self.plays(d.ctor, Role::VectorFull) => {
+                arrays(&mut out, &[2, 3])?;
+                self.vector_node_elems(&d.fields[4], &mut out)?;
+                arrays(&mut out, &[5, 6])?;
+            }
+            _ => return None,
+        }
+        Some(out)
+    }
+
+    /// A vector tree's node: a leaf's elements, or each child's in turn.
+    fn vector_node_elems(&self, n: &Value<'p>, out: &mut Vec<Value<'p>>) -> Option<()> {
+        let Value::Data(d) = n else {
+            return None;
+        };
+        match &d.fields[..] {
+            [Value::Array(xs)] if self.plays(d.ctor, Role::VNodeLeaf) => {
+                out.extend(xs.iter().cloned());
+            }
+            [_, Value::Array(kids)] if self.plays(d.ctor, Role::VNodeBranch) => {
+                for k in kids.iter() {
+                    self.vector_node_elems(k, out)?;
+                }
+            }
+            _ => return None,
+        }
+        Some(())
+    }
+
+    /// Structural equality, as `prim eq` sees it on every runtime: numbers
+    /// by value (`cut_rt::num`), a vector as the sequence it holds, a `Ref`
+    /// or a mutable array by identity, and anything else by its parts. A list
+    /// is as deep as it is long, so this keeps its own list of what is left
+    /// to compare.
+    fn equal(&self, a: &Value<'p>, b: &Value<'p>) -> bool {
+        let mut work = vec![(a.clone(), b.clone())];
+        while let Some((a, b)) = work.pop() {
+            if let (Some(x), Some(y)) = (to_num(&a), to_num(&b)) {
+                if !num::num_eq(&x, &y) {
+                    return false;
+                }
+                continue;
+            }
+            match (&a, &b) {
+                (Value::Data(x), Value::Data(y))
+                    if self.is_vector(x.ctor) && self.is_vector(y.ctor) =>
+                {
+                    match (self.vector_elems(&a), self.vector_elems(&b)) {
+                        (Some(xs), Some(ys)) if xs.len() == ys.len() => {
+                            work.extend(xs.into_iter().zip(ys));
+                        }
+                        _ => return false,
+                    }
+                }
+                (Value::Bool(x), Value::Bool(y)) if x == y => {}
+                (Value::Char(x), Value::Char(y)) if x == y => {}
+                (Value::Unit, Value::Unit) => {}
+                (Value::Str(x), Value::Str(y)) if x == y => {}
+                (Value::Desc(x), Value::Desc(y)) if held_alike(x) == held_alike(y) => {}
+                (Value::Data(x), Value::Data(y)) => {
+                    if Rc::ptr_eq(x, y) {
+                        continue;
+                    }
+                    if x.ctor != y.ctor || x.fields.len() != y.fields.len() {
+                        return false;
+                    }
+                    work.extend(x.fields.iter().cloned().zip(y.fields.iter().cloned()));
+                }
+                (Value::Tuple(x), Value::Tuple(y)) | (Value::Array(x), Value::Array(y)) => {
+                    if Rc::ptr_eq(x, y) {
+                        continue;
+                    }
+                    if x.len() != y.len() {
+                        return false;
+                    }
+                    work.extend(x.iter().cloned().zip(y.iter().cloned()));
+                }
+                // Both kept in label order.
+                (Value::Record(x), Value::Record(y)) => {
+                    if x.len() != y.len() || x.iter().zip(y.iter()).any(|(f, g)| f.0 != g.0) {
+                        return false;
+                    }
+                    work.extend(
+                        x.iter()
+                            .map(|f| f.1.clone())
+                            .zip(y.iter().map(|g| g.1.clone())),
+                    );
+                }
+                // A place, not what is in it.
+                (Value::Ref(x), Value::Ref(y)) if Rc::ptr_eq(x, y) => {}
+                (Value::MutArray(x), Value::MutArray(y)) if Rc::ptr_eq(x, y) => {}
+                // Immutable, so two are equal when what they hold is.
+                (Value::Compact(x), Value::Compact(y)) => {
+                    work.push((x.value.clone(), y.value.clone()));
+                }
+                _ => return false,
+            }
+        }
+        true
+    }
+
+    /// `prim hash`: what the value is, fed to `cut_rt::hash::Hasher` in the
+    /// order every runtime feeds it -- a value's head, then its parts left to
+    /// right -- so that equal values hash alike, and alike everywhere.
+    fn hash(&self, v: &Value<'p>) -> R<i64> {
+        use cut_rt::hash::{Hasher, unhashable};
+        enum Work<'p> {
+            Value(Value<'p>),
+            Label(String),
+        }
+        let mut h = Hasher::new();
+        let mut work = vec![Work::Value(v.clone())];
+        while let Some(w) = work.pop() {
+            let v = match w {
+                Work::Label(l) => {
+                    h.str(&l);
+                    continue;
+                }
+                Work::Value(v) => v,
+            };
+            if let Some(n) = to_num(&v) {
+                num::hash_into(&mut h, &n);
+                continue;
+            }
+            match &v {
+                Value::Bool(b) => h.bool(*b),
+                Value::Char(c) => h.char(*c),
+                Value::Str(s) => h.str(s),
+                Value::Unit => h.unit(),
+                Value::Data(d) if self.is_vector(d.ctor) => {
+                    let Some(xs) = self.vector_elems(&v) else {
+                        return err(format!("hash: a malformed vector (`{}`)", d.ctor));
+                    };
+                    h.vector(xs.len());
+                    work.extend(xs.into_iter().rev().map(Work::Value));
+                }
+                Value::Data(d) => {
+                    h.data(&d.ctor.to_string(), d.fields.len());
+                    work.extend(d.fields.iter().rev().cloned().map(Work::Value));
+                }
+                Value::Tuple(xs) => {
+                    h.data(TUPLE, xs.len());
+                    work.extend(xs.iter().rev().cloned().map(Work::Value));
+                }
+                Value::Array(xs) => {
+                    h.array(xs.len());
+                    work.extend(xs.iter().rev().cloned().map(Work::Value));
+                }
+                Value::Record(fields) => {
+                    h.record(fields.len());
+                    for (label, value) in fields.iter().rev() {
+                        work.push(Work::Value(value.clone()));
+                        work.push(Work::Label(label.clone()));
+                    }
+                }
+                Value::Compact(c) => {
+                    h.compact();
+                    work.push(Work::Value(c.value.clone()));
+                }
+                Value::Ref(_) => return err(unhashable("a Ref")),
+                Value::MutArray(_) => return err(unhashable("a mutable array")),
+                Value::Obj(_) | Value::Cont(_) | Value::Resume(_) => {
+                    return err(unhashable("a function"));
+                }
+                Value::Desc(_) => return err(unhashable("a descriptor")),
+                Value::Int(_)
+                | Value::Float(_)
+                | Value::Word(..)
+                | Value::Float32(_)
+                | Value::BigInt(_) => unreachable!("a number is hashed above"),
+            }
+        }
+        Ok(h.finish())
+    }
+
+    /// `prim show`: a value as text, the way every runtime renders it. A
+    /// list prints as `[1; 2]` and a vector as `[1, 2]`, both as the sequence
+    /// they are; a constructor without the type it is of, `Just(3)`.
+    fn show(&self, v: &Value<'p>) -> String {
+        let mut out = String::new();
+        self.render(&mut out, v, 0);
+        out
+    }
+
+    /// `v` written on the end of `out`, `depth` values down. Past a thousand
+    /// it writes `…`, as Glade does, so that a value nested that deep is
+    /// shown at all: lists and vectors are flattened, and do not count.
+    fn render(&self, out: &mut String, v: &Value<'p>, depth: usize) {
+        use std::fmt::Write;
+        const MAX_DEPTH: usize = 1000;
+        if depth > MAX_DEPTH {
+            out.push('…');
+            return;
+        }
+        let all = |out: &mut String, vs: &[Value<'p>], sep: &str| {
+            for (i, v) in vs.iter().enumerate() {
+                if i > 0 {
+                    out.push_str(sep);
+                }
+                self.render(out, v, depth + 1);
+            }
+        };
+        if let Some(n) = to_num(v) {
+            out.push_str(&num::show(&n));
+            return;
+        }
+        match v {
+            Value::Bool(b) => out.push_str(if *b { "True" } else { "False" }),
+            Value::Str(s) => {
+                let _ = write!(out, "{:?}", &**s);
+            }
+            Value::Char(c) => {
+                let _ = write!(out, "{c:?}");
+            }
+            Value::Unit => out.push_str("()"),
+            Value::Desc(r) => {
+                let _ = write!(out, "desc({r})");
+            }
+            Value::Tuple(xs) => {
+                out.push('(');
+                all(out, xs, ", ");
+                out.push(')');
+            }
+            Value::Array(xs) => {
+                out.push_str("#[");
+                all(out, xs, ", ");
+                out.push(']');
+            }
+            Value::MutArray(xs) => {
+                out.push_str("mut #[");
+                all(out, &xs.borrow(), ", ");
+                out.push(']');
+            }
+            Value::Record(fields) => {
+                out.push_str("{ ");
+                for (i, (label, value)) in fields.iter().enumerate() {
+                    if i > 0 {
+                        out.push_str(", ");
+                    }
+                    let _ = write!(out, "{label} = ");
+                    self.render(out, value, depth + 1);
+                }
+                out.push_str(" }");
+            }
+            Value::Data(d) => {
+                let name = d.ctor.to_string();
+                let bare = name.rsplit_once('.').map_or(name.as_str(), |(_, c)| c);
+                let list = self.plays(d.ctor, Role::Nil) || self.plays(d.ctor, Role::Cons);
+                if list || self.is_vector(d.ctor) {
+                    let items = if list {
+                        self.list_items(v)
+                    } else {
+                        self.vector_elems(v)
+                    };
+                    match items {
+                        Some(xs) => {
+                            out.push('[');
+                            all(out, &xs, if list { "; " } else { ", " });
+                            out.push(']');
+                        }
+                        None => {
+                            let _ = write!(out, "{bare}(..)");
+                        }
+                    }
+                } else if d.fields.is_empty() {
+                    out.push_str(bare);
+                } else {
+                    let _ = write!(out, "{bare}(");
+                    all(out, &d.fields, ", ");
+                    out.push(')');
+                }
+            }
+            // What is in it, which is what a person debugging one wants.
+            Value::Ref(c) => {
+                out.push_str("ref ");
+                self.render(out, &c.borrow(), depth + 1);
+            }
+            Value::Compact(c) => {
+                out.push_str("compact ");
+                self.render(out, &c.value, depth + 1);
+            }
+            Value::Obj(_) => out.push_str("<closure>"),
+            Value::Cont(_) | Value::Resume(_) => out.push_str("<continuation>"),
+            Value::Int(_)
+            | Value::Float(_)
+            | Value::Word(..)
+            | Value::Float32(_)
+            | Value::BigInt(_) => unreachable!("a number is written above"),
         }
     }
 
@@ -1166,6 +1714,13 @@ impl<'p> Machine<'p> {
                 vals.len()
             )),
         };
+        let bytes = |b: Vec<u8>| {
+            Value::Array(Rc::new(
+                b.into_iter()
+                    .map(|x| Value::Word(Width::U8, u64::from(x)))
+                    .collect(),
+            ))
+        };
         let answer = match native {
             "Console.writeOutput" => {
                 let s = text(&one(&vals)?)?;
@@ -1209,6 +1764,19 @@ impl<'p> Machine<'p> {
                     Ok(s) => self.ok(Value::Str(Rc::from(s)))?,
                     Err(e) => self.io_error(e)?,
                 }
+            }
+            "Fs.readBytes" => {
+                let path = text(&one(&vals)?)?;
+                match std::fs::read(&*path) {
+                    Ok(b) => self.ok(bytes(b))?,
+                    Err(e) => self.io_error(e)?,
+                }
+            }
+            "Fs.writeBytes" => {
+                let [path, contents] = self.pair(native, &vals)?;
+                let contents = bytes_of(native, &contents)?;
+                let r = std::fs::write(&*text(&path)?, contents);
+                self.io_unit(r)?
             }
             "Fs.writeString" | "Fs.appendString" => {
                 let [path, contents] = self.pair(native, &vals)?;
@@ -1287,6 +1855,11 @@ impl<'p> Machine<'p> {
                 })
             }
             "Process.currentPid" => Value::Int(i64::from(std::process::id())),
+            "Process.currentExe" => Value::Str(Rc::from(cut_rt::args::current_exe())),
+            // How much of the program has been reached that had not been:
+            // nothing, as this interpreter counts no coverage, so a fuzzer
+            // steered by it runs as one that is not.
+            "Process.covered" => Value::Int(0),
             "Process.currentDir" => Value::Str(Rc::from(cut_rt::args::current_dir())),
             "Process.getEnv" => {
                 let name = text(&one(&vals)?)?;
@@ -1334,9 +1907,7 @@ impl<'p> Machine<'p> {
             // answers it: `cut_rt::entropy`. Nothing of `random`'s.
             "Entropy.secureBytes" => match one(&vals)? {
                 Value::Int(n) => match cut_rt::entropy::bytes(n) {
-                    Ok(b) => Value::Array(Rc::new(
-                        b.into_iter().map(|x| Value::Int(i64::from(x))).collect(),
-                    )),
+                    Ok(b) => bytes(b),
                     Err(why) => return err(why),
                 },
                 other => {
@@ -1364,6 +1935,27 @@ impl<'p> Machine<'p> {
                 }
                 Value::Unit
             }
+            // `Std.Log`'s line, where no handler took it: on standard
+            // error, with when and at what level, if `IDYLL_LOG` lets it
+            // through -- `cut_rt::log`, as every runtime writes it.
+            "Log.logAt" => {
+                let [level, message] = self.pair(native, &vals)?;
+                let Value::Int(level) = level else {
+                    return err(format!(
+                        "`Log.logAt` expects an i64 level, got {}",
+                        level.kind()
+                    ));
+                };
+                if level >= cut_rt::log::threshold() {
+                    let line = cut_rt::log::format_line(
+                        std::time::SystemTime::now(),
+                        level,
+                        &text(&message)?,
+                    );
+                    self.outcome.errors.push_str(&line);
+                }
+                Value::Unit
+            }
             "Test.fail" => {
                 let s = text(&one(&vals)?)?;
                 return err(s.to_string());
@@ -1386,4 +1978,164 @@ fn exec<'p>(at: Focused<'p>, env: Env<'p>, handlers: Handlers<'p>) -> State<'p> 
         handlers,
         filled: Rc::default(),
     })
+}
+
+// --- numbers and bytes, as the primitives take them ------------------------------------
+
+/// A number as `cut_rt::num` takes one, if `v` is one.
+fn to_num(v: &Value) -> Option<Num> {
+    Some(match v {
+        Value::Int(x) => Num::Int(*x),
+        Value::Word(w, b) => Num::Word(*w, *b),
+        Value::BigInt(x) => Num::Big((**x).clone()),
+        Value::Float(x) => Num::Float(*x),
+        Value::Float32(x) => Num::Float32(*x),
+        _ => return None,
+    })
+}
+
+fn from_num<'p>(n: Num) -> Value<'p> {
+    match n {
+        Num::Int(x) => Value::Int(x),
+        Num::Word(w, b) => Value::Word(w, b),
+        Num::Big(x) => Value::BigInt(Rc::new(x)),
+        Num::Float(x) => Value::Float(x),
+        Num::Float32(x) => Value::Float32(x),
+    }
+}
+
+/// The operation an arithmetic primitive is.
+fn arith(p: Prim) -> Arith {
+    match p {
+        Prim::Add | Prim::AddF => Arith::Add,
+        Prim::Sub | Prim::SubF => Arith::Sub,
+        Prim::Mul | Prim::MulF => Arith::Mul,
+        Prim::Div | Prim::DivF => Arith::Div,
+        Prim::Mod => Arith::Mod,
+        _ => Arith::Pow,
+    }
+}
+
+/// The comparison an ordering primitive is.
+fn cmp(p: Prim) -> Cmp {
+    match p {
+        Prim::Lt | Prim::LtF => Cmp::Lt,
+        Prim::Gt | Prim::GtF => Cmp::Gt,
+        Prim::Le | Prim::LeF => Cmp::Le,
+        _ => Cmp::Ge,
+    }
+}
+
+/// The operation a bitwise primitive is.
+fn bits(p: Prim) -> Bits {
+    match p {
+        Prim::Shl => Bits::Shl,
+        Prim::Shr => Bits::Shr,
+        Prim::Ushr => Bits::Ushr,
+        Prim::BitAnd => Bits::And,
+        Prim::BitOr => Bits::Or,
+        _ => Bits::Xor,
+    }
+}
+
+/// The bytes an array of `u8`s holds, for `what`. An `i64` from 0 to 255
+/// is a byte too: a literal in code generic over its integer type, which
+/// `cut_rt::num` lets take the type of what it meets.
+fn bytes_of(what: &str, v: &Value) -> R<Vec<u8>> {
+    let Value::Array(a) = v else {
+        return err(format!("`{what}` expects an array, got {}", v.kind()));
+    };
+    let mut out = Vec::with_capacity(a.len());
+    for x in a.iter() {
+        match x {
+            Value::Word(Width::U8, b) => out.push(*b as u8),
+            Value::Int(n) if (0..=255).contains(n) => out.push(*n as u8),
+            other => return err(format!("`{what}`: not a byte: {}", other.kind())),
+        }
+    }
+    Ok(out)
+}
+
+/// Put `v` in `region`: check that it can go in, and count the slots
+/// Glade's heap would give it -- each part once, and nothing the region
+/// holds already, as Glade shares what is in a region rather than copying
+/// it again. A refusal leaves the region as it was. See `cut_rt::compact`.
+fn compact_into<'p>(region: &RefCell<Region<'p>>, v: &Value<'p>) -> R<()> {
+    use cut_rt::compact::{object_slots, uncompactable};
+    let mut r = region.borrow_mut();
+    let mut new: HashSet<*const ()> = HashSet::new();
+    let mut slots = 0;
+    let mut work = vec![v.clone()];
+    while let Some(v) = work.pop() {
+        // A part is counted, and what it holds looked at, the first time only.
+        let mut first = |p: *const ()| !r.seen.contains(&p) && new.insert(p);
+        match &v {
+            Value::Data(d) => {
+                if first(Rc::as_ptr(d) as *const ()) {
+                    slots += object_slots(false, d.fields.len());
+                    work.extend(d.fields.iter().cloned());
+                }
+            }
+            Value::Tuple(xs) => {
+                if first(Rc::as_ptr(xs) as *const ()) {
+                    slots += object_slots(false, xs.len());
+                    work.extend(xs.iter().cloned());
+                }
+            }
+            Value::Array(xs) => {
+                if first(Rc::as_ptr(xs) as *const ()) {
+                    slots += object_slots(true, xs.len());
+                    work.extend(xs.iter().cloned());
+                }
+            }
+            Value::Record(fields) => {
+                if first(Rc::as_ptr(fields) as *const ()) {
+                    slots += object_slots(false, 2 * fields.len());
+                    work.extend(fields.iter().map(|(_, v)| v.clone()));
+                }
+            }
+            Value::BigInt(b) => {
+                if first(Rc::as_ptr(b) as *const ()) {
+                    slots += object_slots(true, b.iter_u32_digits().count());
+                }
+            }
+            Value::Compact(c) => {
+                if first(Rc::as_ptr(c) as *const ()) {
+                    slots += object_slots(false, 1);
+                    work.push(c.value.clone());
+                }
+            }
+            Value::Ref(_) => return err(uncompactable("a Ref")),
+            Value::MutArray(_) => return err(uncompactable("a mutable array")),
+            Value::Obj(_) | Value::Cont(_) | Value::Resume(_) => {
+                return err(uncompactable("a function"));
+            }
+            Value::Int(_)
+            | Value::Float(_)
+            | Value::Word(..)
+            | Value::Float32(_)
+            | Value::Bool(_)
+            | Value::Char(_)
+            | Value::Unit
+            | Value::Str(_)
+            | Value::Desc(_) => {}
+        }
+    }
+    r.seen.extend(new);
+    r.slots += slots;
+    r.roots.push(v.clone());
+    Ok(())
+}
+
+/// What a descriptor says of a value: how it is held. A string is an object
+/// on the heap, held as every other pointer is, and what is boxed as `any`
+/// is too, so `desc(str)`, `desc(ptr)` and `desc(any)` are one descriptor at
+/// run time (`cut_rt::desc::REF`), and equal here. A front end that tests a
+/// descriptor against `desc(ptr)`, to know whether a value it holds as `any`
+/// is boxed, relies on it.
+fn held_alike(r: &Rep) -> &Rep {
+    match r {
+        Rep::Str | Rep::Any => &Rep::Ptr,
+        r => r,
+    }
 }

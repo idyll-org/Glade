@@ -1,6 +1,6 @@
 cut 0
 entry idyll:Main/"#entry"
-answer str
+answer none
 
 data idyll:Prelude/DigitFuel { Spent; More(ptr) }
 
@@ -65,63 +65,26 @@ def idyll:Prelude/showInt (n_52: i64; k_53: ptr) ! {} =
       idyll:Prelude/negativeDigits(idyll:Prelude/digitFuel, n_52; μ̃ v_58: str.
         prim concatStrings(["-", v_58]; k_53))))
 
-def idyll:Main/"#marrayNew" <'a_71 = d_70> (d_70: desc, n_73: i64, x_74: 'a_71; k_72: ptr) ! {} =
-  prim stNewArray(n_73, x_74; k_72)
-
-def idyll:Std/Collections.MArray.new <'a_66 = d_a_65> (d_a_65: desc, n_67: i64, x_68: 'a_66; k_69: ptr) ! {} =
-  idyll:Main/"#marrayNew"(d_a_65, n_67, x_68; k_69)
-
-def idyll:Main/"#marraySet" <'a_87 = d_86> (d_86: desc, m_89: ptr, i_90: i64, x_91: 'a_87; k_88: ptr) ! {} =
-  prim stSetArray(m_89, i_90, x_91; μ̃ u_92: unit.
-    <m_89 | k_88>)
-
-def idyll:Std/Collections.MArray.write <'a_81 = d_a_80> (d_a_80: desc, m_82: ptr, i_83: i64, x_84: 'a_81; k_85: ptr) ! {} =
-  idyll:Main/"#marraySet"(d_a_80, m_82, i_83, x_84; k_85)
-
-def idyll:Main/"#marrayFreeze" <'a_101 = d_100> (d_100: desc, m_103: ptr; k_102: ptr) ! {} =
-  prim stFreeze(m_103; k_102)
-
-def idyll:Std/Collections.MArray.freeze <'a_97 = d_a_96> (d_a_96: desc, m_98: ptr; k_99: ptr) ! {} =
-  idyll:Main/"#marrayFreeze"(d_a_96, m_98; k_99)
-
-def idyll:Prelude/negativeDigits (fuel_104: ptr, n_105: i64; k_106: ptr) ! {} =
-  <fuel_104 | case {
+def idyll:Prelude/negativeDigits (fuel_61: ptr, n_62: i64; k_63: ptr) ! {} =
+  <fuel_61 | case {
     idyll:Prelude/DigitFuel.Spent =>
-      <"" | k_106>;
-    idyll:Prelude/DigitFuel.More(fuel_107: ptr) =>
-      prim sub(0, 10; μ̃ v_117: i64.
-        prim lt(v_117, n_105; μ̃ v__108: bool.
-          prim if(v__108; μ̃ u_115: unit.
-            prim div(n_105, 10; μ̃ v_113: i64.
-              idyll:Prelude/negativeDigits(fuel_107, v_113; μ̃ v_109: str.
-                prim mod(n_105, 10; μ̃ v_112: i64.
-                  prim sub(0, v_112; μ̃ v_111: i64.
-                    idyll:Prelude/digitString(v_111; μ̃ v_110: str.
-                      prim concatStrings([v_109, v_110]; k_106)))))), μ̃ u_116: unit.
-            prim sub(0, n_105; μ̃ v_114: i64.
-              idyll:Prelude/digitString(v_114; k_106)))))
+      <"" | k_63>;
+    idyll:Prelude/DigitFuel.More(fuel_65: ptr) =>
+      prim sub(0, 10; μ̃ v_75: i64.
+        prim lt(v_75, n_62; μ̃ v__66: bool.
+          prim if(v__66; μ̃ u_73: unit.
+            prim div(n_62, 10; μ̃ v_71: i64.
+              idyll:Prelude/negativeDigits(fuel_65, v_71; μ̃ v_67: str.
+                prim mod(n_62, 10; μ̃ v_70: i64.
+                  prim sub(0, v_70; μ̃ v_69: i64.
+                    idyll:Prelude/digitString(v_69; μ̃ v_68: str.
+                      prim concatStrings([v_67, v_68]; k_63)))))), μ̃ u_74: unit.
+            prim sub(0, n_62; μ̃ v_72: i64.
+              idyll:Prelude/digitString(v_72; k_63)))))
   }>
 
-def idyll:Main/"#items Array Int" (xs_120: ptr, i_121: i64, n_122: i64; k_123: ptr) ! {} =
-  prim arrayGet(xs_120, i_121; μ̃ e_124: i64.
-    idyll:Prelude/showInt(e_124; μ̃ s_125: str.
-      prim add(i_121, 1; μ̃ j_126: i64.
-        prim eq(j_126, n_122; μ̃ u_128: unit.
-          idyll:Main/"#items Array Int"(xs_120, j_126, n_122; μ̃ s_127: str.
-            prim concatStrings([s_125, "; ", s_127]; k_123)), μ̃ u_129: unit.
-          <s_125 | k_123>))))
-
-def idyll:Main/"#show Array Int" (xs_130: ptr; k_132: ptr) ! {} =
-  prim arrayLen(xs_130; μ̃ n_131: i64.
-    prim eq(n_131, 0; μ̃ u_136: unit.
-      idyll:Main/"#items Array Int"(xs_130, 0, n_131; μ̃ s_133: str.
-        prim eq(n_131, 1; μ̃ u_134: unit.
-          prim concatStrings(["#[", s_133, "]"]; k_132), μ̃ u_135: unit.
-          prim concatStrings(["#[", s_133, ";]"]; k_132))), μ̃ u_137: unit.
-      <"#[;]" | k_132>))
-
-def idyll:Main/"#entry" (; k_118: ptr) =
-  idyll:Std/Collections.MArray.new(desc(i64), 2, 0; μ̃ v_139: ptr.
-    idyll:Std/Collections.MArray.write(desc(i64), v_139, 0, 1; μ̃ v_138: ptr.
-      idyll:Std/Collections.MArray.freeze(desc(i64), v_138; μ̃ answer_119: ptr.
-        idyll:Main/"#show Array Int"(answer_119; k_118))))
+def idyll:Main/"#entry" (; k_76: ptr) =
+  <cocase {
+    apply(x_78: i64; k_79: ptr) ! {} =>
+      prim add(x_78, x_78; k_79)
+  } | k_76>

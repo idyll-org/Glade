@@ -1,0 +1,27 @@
+-- | -- a grade and a row in the type of a variable are any grade and any row
+-- | data PG : {r : Grade} -> {a : Type} -> a [r] -> Type where
+-- |   MkPG : {r : Grade} -> {a : Type} -> {x : a [r]} -> PG {(r)} x
+-- | data PE : {a : Type} -> {e : Effect} -> (a -> Int ! e) -> Type where
+-- |   MkPE : {a : Type} -> {e : Effect} -> {f : a -> Int ! e} -> PE {(a)} {(e)} f
+-- | 
+-- | f : PG x -> Int
+-- | f p = 1
+-- | 
+-- | g : PE h -> Int
+-- | g p = 1
+-- | 
+-- | pure : Int -> Int
+-- | pure n = n
+-- | 
+-- | loop : Int -> Int ! Div
+-- | loop n = loop n
+-- | 
+-- | one : {x : Int [1]} -> PG x -> Int
+-- | one p = f p
+-- | 
+-- | two : {x : Int [2]} -> PG x -> Int
+-- | two p = f p
+-- | 
+-- | (g (PE.MkPE : PE pure), g (PE.MkPE : PE loop))
+answer: (1, 1)
+exit: 0

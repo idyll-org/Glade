@@ -1,0 +1,18 @@
+-- | data Nat = Z | S Nat
+-- | 
+-- | use Nat.*
+-- | 
+-- | data PL : {a : Type} -> List a -> Type where
+-- |   MkPL : {a : Type} -> {xs : List a} -> PL xs
+-- | 
+-- | use PL.*
+-- | 
+-- | f : PL xs -> Int
+-- | f p = 1
+-- | 
+-- | g : PL (x :: xs) -> PL xs
+-- | g p = MkPL
+-- | 
+-- | f (g (MkPL {Nat} {Z :: Nil}))
+answer: 1
+exit: 0

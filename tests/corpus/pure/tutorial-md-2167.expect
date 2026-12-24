@@ -1,0 +1,7 @@
+-- | get : Array Int -> Int -> Int
+-- | get xs i = case arrayIndex xs i of
+-- |   Just ok -> arrayAt xs i ok
+-- |   Nothing -> 0
+-- | (get #[10; 20; 30] 2, get #[10; 20; 30] 5)
+answer: (30, 0)
+exit: 0

@@ -1,0 +1,11 @@
+-- | data P : {a : Type} -> a -> Type where
+-- |   MkP : {a : Type} -> {x : a} -> P x
+-- | 
+-- | use P.*
+-- | 
+-- | f : P x -> Int
+-- | f p = 1
+-- | 
+-- | f {Int} {3} (MkP {Int} {3})
+answer: 1
+exit: 0

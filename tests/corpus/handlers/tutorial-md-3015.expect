@@ -1,0 +1,6 @@
+-- | config : () -> String ! Abort
+-- | config () = abort "no file"
+-- | handle config () with
+-- |   abort why k -> why
+answer: "no file"
+exit: 0

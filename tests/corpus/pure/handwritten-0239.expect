@@ -1,0 +1,13 @@
+-- | -- the same of a constructor with one field after what it erases
+-- | data G (k : Type 1) : Type 1 where
+-- |   G : (x : [0] k) -> (n : Int) -> G k
+-- | 
+-- | q : {k : Type 1} -> G k -> Int
+-- | q (G.G x n) = n
+-- | 
+-- | mkg : (h : (x : [0] Type) -> (n : Int) -> G Type) -> Int
+-- | mkg h = q (h Int 12)
+-- | 
+-- | mkg G.G
+answer: 12
+exit: 0

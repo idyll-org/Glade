@@ -1,0 +1,25 @@
+-- | -- a variable after another whose type is of what is still to be found
+-- | data Nat = Z | S Nat
+-- | use Nat.*
+-- | 
+-- | data Eq : {a : Type} -> a -> a -> Type where
+-- |   Refl : {a : Type} -> {x : a} -> Eq x x
+-- | data Fin : Nat -> Type where
+-- |   FZ : Fin (S n)
+-- | data T : {n : Nat} -> Fin n -> Type where
+-- |   MkT : {n : Nat} -> {i : Fin n} -> T {(n)} i
+-- | data QQ : {n : Nat} -> {i : Fin n} -> T i -> Type where
+-- |   MkQQ : {n : Nat} -> {i : Fin n} -> {t : T i} -> QQ {(n)} {(i)} t
+-- | 
+-- | f : QQ x -> Int
+-- | f p = 1
+-- | 
+-- | g : QQ x -> QQ y -> Int
+-- | g p q = f p + f q
+-- | 
+-- | h : QQ x -> QQ y -> Eq x y -> Int
+-- | h p q e = g p q
+-- | 
+-- | g (QQ.MkQQ {S Z} {Fin.FZ} {T.MkT}) (QQ.MkQQ {S (S Z)} {Fin.FZ} {T.MkT})
+answer: 2
+exit: 0

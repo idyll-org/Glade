@@ -1,0 +1,3 @@
+-- | let (q, r) = (17 / 5, 17 % 5) in q * 5 + r
+answer: 17
+exit: 0

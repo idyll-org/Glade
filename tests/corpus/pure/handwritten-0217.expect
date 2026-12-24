@@ -1,0 +1,16 @@
+-- | data Nat = Z | S Nat
+-- | use Nat.*
+-- | 
+-- | data Eq : {a : Type} -> a -> a -> Type where
+-- |   Refl : Eq x x
+-- | use Eq.*
+-- | 
+-- | -- the type of `x` is the lambda's to find, not `g`'s to bind
+-- | f = \x ->
+-- |   let g : Eq x y -> Int
+-- |       g p = 1
+-- |    in x + 1
+-- | 
+-- | f 2
+answer: 3
+exit: 0

@@ -73,44 +73,44 @@ def idyll:Prelude/negativeDigits (fuel_61: ptr, n_62: i64; k_63: ptr) ! {} =
   <fuel_61 | case {
     idyll:Prelude/DigitFuel.Spent =>
       <"" | k_63>;
-    idyll:Prelude/DigitFuel.More(fuel_64: ptr) =>
-      prim sub(0, 10; μ̃ v_74: i64.
-        prim lt(v_74, n_62; μ̃ v__65: bool.
-          prim if(v__65; μ̃ u_72: unit.
-            prim div(n_62, 10; μ̃ v_70: i64.
-              idyll:Prelude/negativeDigits(fuel_64, v_70; μ̃ v_66: str.
-                prim mod(n_62, 10; μ̃ v_69: i64.
-                  prim sub(0, v_69; μ̃ v_68: i64.
-                    idyll:Prelude/digitString(v_68; μ̃ v_67: str.
-                      prim concatStrings([v_66, v_67]; k_63)))))), μ̃ u_73: unit.
-            prim sub(0, n_62; μ̃ v_71: i64.
-              idyll:Prelude/digitString(v_71; k_63)))))
+    idyll:Prelude/DigitFuel.More(fuel_65: ptr) =>
+      prim sub(0, 10; μ̃ v_75: i64.
+        prim lt(v_75, n_62; μ̃ v__66: bool.
+          prim if(v__66; μ̃ u_73: unit.
+            prim div(n_62, 10; μ̃ v_71: i64.
+              idyll:Prelude/negativeDigits(fuel_65, v_71; μ̃ v_67: str.
+                prim mod(n_62, 10; μ̃ v_70: i64.
+                  prim sub(0, v_70; μ̃ v_69: i64.
+                    idyll:Prelude/digitString(v_69; μ̃ v_68: str.
+                      prim concatStrings([v_67, v_68]; k_63)))))), μ̃ u_74: unit.
+            prim sub(0, n_62; μ̃ v_72: i64.
+              idyll:Prelude/digitString(v_72; k_63)))))
   }>
 
-def idyll:Main/pick (n_75: ptr, x_76: ptr; k_77: ptr) ! {} =
-  <n_75 | k_77>
+def idyll:Main/pick (n_76: ptr, x_77: ptr; k_78: ptr) ! {} =
+  <n_76 | k_78>
 
-def idyll:Main/"#atom Nat" (x_84: ptr; k_85: ptr) ! {} =
-  <x_84 | case {
+def idyll:Main/"#atom Nat" (x_85: ptr; k_86: ptr) ! {} =
+  <x_85 | case {
     idyll:Std/Num.Nat.Nat.Z =>
-      idyll:Main/"#show Nat"(x_84; k_85);
-    idyll:Std/Num.Nat.Nat.S(f_86: ptr) =>
-      idyll:Main/"#show Nat"(x_84; μ̃ s_87: str.
-        prim concatStrings(["(", s_87, ")"]; k_85))
+      idyll:Main/"#show Nat"(x_85; k_86);
+    idyll:Std/Num.Nat.Nat.S(f_87: ptr) =>
+      idyll:Main/"#show Nat"(x_85; μ̃ s_88: str.
+        prim concatStrings(["(", s_88, ")"]; k_86))
   }>
 
-def idyll:Main/"#show Nat" (x_80: ptr; k_81: ptr) ! {} =
-  <x_80 | case {
+def idyll:Main/"#show Nat" (x_81: ptr; k_82: ptr) ! {} =
+  <x_81 | case {
     idyll:Std/Num.Nat.Nat.Z =>
-      <"Z" | k_81>;
-    idyll:Std/Num.Nat.Nat.S(f_82: ptr) =>
-      idyll:Main/"#atom Nat"(f_82; μ̃ s_83: str.
-        prim concatStrings(["S", " ", s_83]; k_81))
+      <"Z" | k_82>;
+    idyll:Std/Num.Nat.Nat.S(f_83: ptr) =>
+      idyll:Main/"#atom Nat"(f_83; μ̃ s_84: str.
+        prim concatStrings(["S", " ", s_84]; k_82))
   }>
 
-def idyll:Main/"#entry" (; k_78: ptr) =
-  <idyll:Std/Num.Nat.Nat.Z | μ̃ v_92: ptr.
-    <idyll:Std/Num.Nat.Nat.S(v_92) | μ̃ v_90: ptr.
-      <idyll:Main/Is.It | μ̃ v_91: ptr.
-        idyll:Main/pick(v_90, v_91; μ̃ answer_79: ptr.
-          idyll:Main/"#show Nat"(answer_79; k_78))>>>
+def idyll:Main/"#entry" (; k_79: ptr) =
+  <idyll:Std/Num.Nat.Nat.Z | μ̃ v_93: ptr.
+    <idyll:Std/Num.Nat.Nat.S(v_93) | μ̃ v_91: ptr.
+      <idyll:Main/Is.It | μ̃ v_92: ptr.
+        idyll:Main/pick(v_91, v_92; μ̃ answer_80: ptr.
+          idyll:Main/"#show Nat"(answer_80; k_79))>>>

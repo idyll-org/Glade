@@ -1,0 +1,26 @@
+-- | data Nat = Z | S Nat
+-- | 
+-- | use Nat.*
+-- | 
+-- | data Eq : {a : Type} -> a -> a -> Type where
+-- |   Refl : {a : Type} -> {x : a} -> Eq x x
+-- | 
+-- | use Eq.*
+-- | 
+-- | data Void
+-- | 
+-- | -- no value matches `Refl` here, and no equation before it covers it
+-- | zeroNotSucc : Eq Z (S n) -> Void
+-- | zeroNotSucc Refl = zeroNotSucc Refl
+-- | 
+-- | said : Eq Z (S n) -> Void
+-- | said Refl impossible
+-- | 
+-- | -- one the equation before it covers is unreachable
+-- | covered : Nat -> Int
+-- | covered _ = 1
+-- | covered Z = 2
+-- | 
+-- | covered Z
+answer: 1
+exit: 0

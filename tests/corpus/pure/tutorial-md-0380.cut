@@ -69,74 +69,20 @@ def idyll:Prelude/negativeDigits (fuel_61: ptr, n_62: i64; k_63: ptr) ! {} =
   <fuel_61 | case {
     idyll:Prelude/DigitFuel.Spent =>
       <"" | k_63>;
-    idyll:Prelude/DigitFuel.More(fuel_64: ptr) =>
-      prim sub(0, 10; μ̃ v_74: i64.
-        prim lt(v_74, n_62; μ̃ v__65: bool.
-          prim if(v__65; μ̃ u_72: unit.
-            prim div(n_62, 10; μ̃ v_70: i64.
-              idyll:Prelude/negativeDigits(fuel_64, v_70; μ̃ v_66: str.
-                prim mod(n_62, 10; μ̃ v_69: i64.
-                  prim sub(0, v_69; μ̃ v_68: i64.
-                    idyll:Prelude/digitString(v_68; μ̃ v_67: str.
-                      prim concatStrings([v_66, v_67]; k_63)))))), μ̃ u_73: unit.
-            prim sub(0, n_62; μ̃ v_71: i64.
-              idyll:Prelude/digitString(v_71; k_63)))))
+    idyll:Prelude/DigitFuel.More(fuel_65: ptr) =>
+      prim sub(0, 10; μ̃ v_75: i64.
+        prim lt(v_75, n_62; μ̃ v__66: bool.
+          prim if(v__66; μ̃ u_73: unit.
+            prim div(n_62, 10; μ̃ v_71: i64.
+              idyll:Prelude/negativeDigits(fuel_65, v_71; μ̃ v_67: str.
+                prim mod(n_62, 10; μ̃ v_70: i64.
+                  prim sub(0, v_70; μ̃ v_69: i64.
+                    idyll:Prelude/digitString(v_69; μ̃ v_68: str.
+                      prim concatStrings([v_67, v_68]; k_63)))))), μ̃ u_74: unit.
+            prim sub(0, n_62; μ̃ v_72: i64.
+              idyll:Prelude/digitString(v_72; k_63)))))
   }>
 
-def idyll:Main/"#escape" (s_77: str; k_79: ptr) ! {} =
-  prim stringByteLength(s_77; μ̃ n_78: i64.
-    idyll:Main/"#escape".go(s_77, 0, 0, n_78, ""; k_79))
-
-def idyll:Main/"#escape".go (s_80: str, start_81: i64, i_82: i64, n_83: i64, acc_84: str; k_85: ptr) ! {} =
-  prim eq(i_82, n_83; μ̃ u_95: unit.
-    prim stringByteAt(s_80, i_82; μ̃ b_86: i64.
-      idyll:Main/"#escape".byte(b_86; μ̃ e_87: str.
-        prim add(i_82, 1; μ̃ j_89: i64.
-          prim stringByteLength(e_87; μ̃ len_88: i64.
-            prim eq(len_88, 0; μ̃ u_93: unit.
-              prim stringSlice(s_80, start_81, i_82; μ̃ run_90: str.
-                prim concatStrings([acc_84, run_90, e_87]; μ̃ acc_91: str.
-                  idyll:Main/"#escape".go(s_80, j_89, j_89, n_83, acc_91; k_85))), μ̃ u_94: unit.
-              idyll:Main/"#escape".go(s_80, start_81, j_89, n_83, acc_84; k_85)))))), μ̃ u_96: unit.
-    prim stringSlice(s_80, start_81, n_83; μ̃ run_92: str.
-      prim concatStrings([acc_84, run_92]; k_85)))
-
-def idyll:Main/"#escape".byte (b_97: i64; k_98: ptr) ! {} =
-  prim eq(b_97, 34; μ̃ u_121: unit.
-    prim eq(b_97, 92; μ̃ u_119: unit.
-      prim eq(b_97, 10; μ̃ u_117: unit.
-        prim eq(b_97, 9; μ̃ u_115: unit.
-          prim eq(b_97, 13; μ̃ u_113: unit.
-            prim eq(b_97, 0; μ̃ u_111: unit.
-              prim eq(b_97, 127; μ̃ u_109: unit.
-                prim lt(b_97, 32; μ̃ u_107: unit.
-                  <"" | k_98>, μ̃ u_108: unit.
-                  prim div(b_97, 16; μ̃ hi_99: i64.
-                    prim mod(b_97, 16; μ̃ lo_100: i64.
-                      prim add(hi_99, 1; μ̃ hi_101: i64.
-                        prim add(lo_100, 1; μ̃ lo_102: i64.
-                          prim stringSlice("0123456789abcdef", hi_99, hi_101; μ̃ d_103: str.
-                            prim stringSlice("0123456789abcdef", lo_100, lo_102; μ̃ d_104: str.
-                              prim eq(hi_99, 0; μ̃ u_105: unit.
-                                prim concatStrings(["\\u{", d_103, d_104, "}"]; k_98), μ̃ u_106: unit.
-                                prim concatStrings(["\\u{", d_104, "}"]; k_98))))))))), μ̃ u_110: unit.
-                prim div(b_97, 16; μ̃ hi_99: i64.
-                  prim mod(b_97, 16; μ̃ lo_100: i64.
-                    prim add(hi_99, 1; μ̃ hi_101: i64.
-                      prim add(lo_100, 1; μ̃ lo_102: i64.
-                        prim stringSlice("0123456789abcdef", hi_99, hi_101; μ̃ d_103: str.
-                          prim stringSlice("0123456789abcdef", lo_100, lo_102; μ̃ d_104: str.
-                            prim eq(hi_99, 0; μ̃ u_105: unit.
-                              prim concatStrings(["\\u{", d_103, d_104, "}"]; k_98), μ̃ u_106: unit.
-                              prim concatStrings(["\\u{", d_104, "}"]; k_98))))))))), μ̃ u_112: unit.
-              <"\\0" | k_98>), μ̃ u_114: unit.
-            <"\\r" | k_98>), μ̃ u_116: unit.
-          <"\\t" | k_98>), μ̃ u_118: unit.
-        <"\\n" | k_98>), μ̃ u_120: unit.
-      <"\\\\" | k_98>), μ̃ u_122: unit.
-    <"\\\"" | k_98>)
-
-def idyll:Main/"#entry" (; k_75: ptr) =
-  <"hello\tworld\n" | μ̃ answer_76: str.
-    idyll:Main/"#escape"(answer_76; μ̃ e_123: str.
-      prim concatStrings(["\"", e_123, "\""]; k_75))>
+def idyll:Main/"#entry" (; k_76: ptr) =
+  prim mod(17, 5; μ̃ answer_77: i64.
+    idyll:Prelude/showInt(answer_77; k_76))

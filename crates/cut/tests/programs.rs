@@ -1231,3 +1231,92 @@ def idyll:Main/main (; k: ptr) =
     assert!(sum.contains("jump"), "{sum}");
     lowered_agrees(&p, &runs(text));
 }
+
+/// The primitives of `cut_rt::Prim` that Idyll's corpus does not reach, or
+/// barely does, answer in the reference interpreter what they answer on the
+/// AxCut machine (`runs` holds the two together): sized integers wrap at
+/// their width, a big integer does not overflow, an `f32` stays one, and
+/// bytes, cells, mutable arrays, hashes and compact regions do what every
+/// runtime does with them.
+#[test]
+fn every_kind_of_primitive_answers_as_on_the_machine() {
+    let steps = [
+        ("shr(-16, 2", "a: i64"),
+        ("ushr(-1, 60", "b: i64"),
+        ("popCount(255", "c: i64"),
+        ("bitNot(0", "d: i64"),
+        ("bitXor(6, 3", "e: i64"),
+        ("pow(2, 10", "f: i64"),
+        ("toUInt8(300", "g: u8"),
+        ("add(g, 250", "h: u8"),
+        ("toBig(9223372036854775807", "i: ptr"),
+        ("mul(i, i", "j: ptr"),
+        ("toFloat32(1.5", "l: f32"),
+        ("mulF(l, 3.0", "m: f32"),
+        ("floor(2.7", "n: i64"),
+        ("stringSplit(\"a,b,,c\", \",\"", "o: ptr"),
+        ("stringIndexOf(\"hello\", \"l\", 0", "p: i64"),
+        ("stringToBytes(\"hi\"", "q: ptr"),
+        ("bytesToHex(q", "r: str"),
+        ("bytesFromHex(\"6869\"", "s: ptr"),
+        ("bytesFromHex(\"zz\"", "t: ptr"),
+        ("hash(#tuple(1, \"x\")", "u: i64"),
+        ("hash(#tuple(1, \"x\")", "v: i64"),
+        ("eq(u, v", "w: bool"),
+        ("newRef(1", "x: ptr"),
+        ("setRef(x, 41", "y: unit"),
+        ("getRef(x", "z: i64"),
+        ("stNewArray(3, 0", "aa: ptr"),
+        ("stSetArray(aa, 1, 7", "ab: unit"),
+        ("stFreeze(aa", "ac: ptr"),
+        ("compact(#tuple(1, 2)", "ad: ptr"),
+        ("compactSize(ad", "ae: i64"),
+    ];
+    let mut body =
+        "prim show(#tuple(a, b, c, d, e, f, g, h, j, m, n, o, p, r, s, t, w, z, ac, ae); k)"
+            .to_string();
+    for (call, binder) in steps.iter().rev() {
+        body = format!("prim {call}; μ̃ {binder}.\n  {body})");
+    }
+    let out = runs(&format!(
+        "cut 0
+entry t:Main/main
+answer str
+
+data t:Main/Maybe <'a> {{ None; Some('a) }}
+
+roles {{
+  none = t:Main/Maybe.None
+  some = t:Main/Maybe.Some
+}}
+
+def t:Main/main (; k: ptr) =
+  {body}
+"
+    ));
+    assert_eq!(
+        out.output,
+        "(-4, 15, 8, -1, 5, 1024, 44, 38, 85070591730234615847396907784232501249, 4.5, 2, \
+         #[\"a\", \"b\", \"\", \"c\"], 2, \"6869\", Some(#[104, 105]), None, True, 41, \
+         #[0, 7, 0], 32)"
+    );
+}
+
+/// A primitive that needs what a reference interpreter does not have -- a
+/// scheduler, or the back end's own machinery -- says so.
+#[test]
+fn a_primitive_the_interpreter_does_not_run_says_so() {
+    let e = fails(
+        "cut 0
+entry t:Main/main
+answer none
+
+def t:Main/main (; k: ptr) =
+  prim threadYield(unit; k)
+",
+    );
+    assert!(
+        e.contains("not a primitive this interpreter runs") && e.contains("scheduler"),
+        "{e}"
+    );
+}

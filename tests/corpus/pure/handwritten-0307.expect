@@ -1,0 +1,13 @@
+-- | -- and given to a function
+-- | app : (List Int -> Int) -> Int
+-- | app f = f (4 :: Nil)
+-- | add : Int
+-- | add = app go
+-- |   where
+-- |     go : List Int -> Int
+-- |     go Nil = 0
+-- |     go (m :: _) = m + 1
+-- | 
+-- | add
+answer: 5
+exit: 0

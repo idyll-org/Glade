@@ -1,0 +1,9 @@
+cut 0
+entry idyll:Main/"#entry"
+answer none
+
+def idyll:Main/main (x_2: unit; k_3: ptr) ! {} =
+  <unit | k_3>
+
+def idyll:Main/"#entry" (; k_4: ptr) =
+  idyll:Main/main(unit; k_4)

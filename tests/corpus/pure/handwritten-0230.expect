@@ -1,0 +1,28 @@
+-- | -- what waits for a proof does nothing until it has one: a native, a function and a lambda, each with only erased arguments to come
+-- | part : {b : Type} -> (ys : Array b) -> (d : b) -> (i : Int) -> (f : ((ok : [0] InBounds i (arrayLen ys)) -> b)) -> b
+-- | part ys d i f = case arrayIndex ys i of
+-- |   Just ok -> f ok
+-- |   Nothing -> d
+-- | 
+-- | app : (b : Bool) -> (h : ((p : [0] So b) -> Int)) -> Int
+-- | app b h = case holds b of
+-- |   Just p -> h p
+-- |   Nothing -> 0 - 1
+-- | 
+-- | by : (x : Int) -> (y : Int) -> (p : [0] So (y != 0)) -> Int
+-- | by x y p = x / y
+-- | 
+-- | xs : Array Int
+-- | xs = #[10; 20; 30]
+-- | 
+-- | fl : Array Float
+-- | fl = #[1.5; 2.5]
+-- | 
+-- | held : Int -> Int
+-- | held i = let f = arrayAt xs i in case arrayIndex xs i of
+-- |   Just ok -> f ok
+-- |   Nothing -> 0 - 1
+-- | 
+-- | (part xs 0 2 (arrayAt xs 2), part xs 0 3 (arrayAt xs 3), part fl 0.0 1 (arrayAt fl 1), part fl 0.0 2 (arrayAt fl 2), held 1, held 9, app (2 != 0) (by 4 2), app (0 != 0) (by 4 0), app (0 != 0) (\(p : [0] So (0 != 0)) -> 4 / 0))
+answer: (30, 0, 2.5, 0.0, 20, -1, 2, -1, -1)
+exit: 0

@@ -74,118 +74,118 @@ def idyll:Main/make (x_63: i64, y_64: i64; k_65: ptr) ! {} =
 
 def idyll:Main/moved (p_68: ptr, x_69: i64; k_70: ptr) ! {} =
   <p_68 | case {
-    idyll:Main/Point.Point(x_71: i64, y_72: i64) =>
+    idyll:Main/Point.Point(x_72: i64, y_74: i64) =>
       <idyll:Main/Point.Point(x_69, 10) | k_70>
   }>
 
-def idyll:Main/swapped (p_74: ptr; k_75: ptr) ! {} =
-  idyll:Main/Point.y(p_74; μ̃ x_76: i64.
-    idyll:Main/Point.x(p_74; μ̃ y_77: i64.
-      <p_74 | case {
-        idyll:Main/Point.Point(x_78: i64, y_79: i64) =>
-          <idyll:Main/Point.Point(x_76, y_77) | k_75>
+def idyll:Main/swapped (p_76: ptr; k_77: ptr) ! {} =
+  idyll:Main/Point.y(p_76; μ̃ x_78: i64.
+    idyll:Main/Point.x(p_76; μ̃ y_79: i64.
+      <p_76 | case {
+        idyll:Main/Point.Point(x_81: i64, y_83: i64) =>
+          <idyll:Main/Point.Point(x_78, y_79) | k_77>
       }>))
 
-def idyll:Prelude/negativeDigits (fuel_82: ptr, n_83: i64; k_84: ptr) ! {} =
-  <fuel_82 | case {
+def idyll:Prelude/negativeDigits (fuel_86: ptr, n_87: i64; k_88: ptr) ! {} =
+  <fuel_86 | case {
     idyll:Prelude/DigitFuel.Spent =>
-      <"" | k_84>;
-    idyll:Prelude/DigitFuel.More(fuel_85: ptr) =>
-      prim sub(0, 10; μ̃ v_95: i64.
-        prim lt(v_95, n_83; μ̃ v__86: bool.
-          prim if(v__86; μ̃ u_93: unit.
-            prim div(n_83, 10; μ̃ v_91: i64.
-              idyll:Prelude/negativeDigits(fuel_85, v_91; μ̃ v_87: str.
-                prim mod(n_83, 10; μ̃ v_90: i64.
-                  prim sub(0, v_90; μ̃ v_89: i64.
-                    idyll:Prelude/digitString(v_89; μ̃ v_88: str.
-                      prim concatStrings([v_87, v_88]; k_84)))))), μ̃ u_94: unit.
-            prim sub(0, n_83; μ̃ v_92: i64.
-              idyll:Prelude/digitString(v_92; k_84)))))
+      <"" | k_88>;
+    idyll:Prelude/DigitFuel.More(fuel_90: ptr) =>
+      prim sub(0, 10; μ̃ v_100: i64.
+        prim lt(v_100, n_87; μ̃ v__91: bool.
+          prim if(v__91; μ̃ u_98: unit.
+            prim div(n_87, 10; μ̃ v_96: i64.
+              idyll:Prelude/negativeDigits(fuel_90, v_96; μ̃ v_92: str.
+                prim mod(n_87, 10; μ̃ v_95: i64.
+                  prim sub(0, v_95; μ̃ v_94: i64.
+                    idyll:Prelude/digitString(v_94; μ̃ v_93: str.
+                      prim concatStrings([v_92, v_93]; k_88)))))), μ̃ u_99: unit.
+            prim sub(0, n_87; μ̃ v_97: i64.
+              idyll:Prelude/digitString(v_97; k_88)))))
   }>
 
-def idyll:Main/Point.x (self_96: ptr; k_97: ptr) ! {} =
-  <self_96 | case {
-    idyll:Main/Point.Point(x_98: i64, y_99: i64) =>
-      <x_98 | k_97>
+def idyll:Main/Point.x (self_101: ptr; k_102: ptr) ! {} =
+  <self_101 | case {
+    idyll:Main/Point.Point(x_104: i64, y_106: i64) =>
+      <x_104 | k_102>
   }>
 
-def idyll:Main/Point.y (self_100: ptr; k_101: ptr) ! {} =
-  <self_100 | case {
-    idyll:Main/Point.Point(x_102: i64, y_103: i64) =>
-      <y_103 | k_101>
+def idyll:Main/Point.y (self_107: ptr; k_108: ptr) ! {} =
+  <self_107 | case {
+    idyll:Main/Point.Point(x_110: i64, y_112: i64) =>
+      <y_112 | k_108>
   }>
 
-def idyll:Main/sum (p_104: ptr; k_105: ptr) ! {} =
-  <p_104 | case {
-    idyll:Main/Point.Point(x_106: i64, y_107: i64) =>
-      prim add(x_106, y_107; k_105)
+def idyll:Main/sum (p_113: ptr; k_114: ptr) ! {} =
+  <p_113 | case {
+    idyll:Main/Point.Point(x_116: i64, y_118: i64) =>
+      prim add(x_116, y_118; k_114)
   }>
 
-def idyll:Main/"#items (Int, Int)" (x_122: ptr; k_123: ptr) ! {} =
-  <x_122 | case {
-    idyll:Prelude/Pair.Pair(f_124: i64, f_125: i64) =>
-      idyll:Prelude/showInt(f_124; μ̃ s_126: str.
-        idyll:Prelude/showInt(f_125; μ̃ s_127: str.
-          prim concatStrings([s_126, ", ", s_127]; k_123)))
+def idyll:Main/"#items (Int, Int)" (x_133: ptr; k_134: ptr) ! {} =
+  <x_133 | case {
+    idyll:Prelude/Pair.Pair(f_135: i64, f_136: i64) =>
+      idyll:Prelude/showInt(f_135; μ̃ s_137: str.
+        idyll:Prelude/showInt(f_136; μ̃ s_138: str.
+          prim concatStrings([s_137, ", ", s_138]; k_134)))
   }>
 
-def idyll:Main/"#show (Int, Int)" (x_128: ptr; k_129: ptr) ! {} =
-  idyll:Main/"#items (Int, Int)"(x_128; μ̃ s_130: str.
-    prim concatStrings(["(", s_130, ")"]; k_129))
+def idyll:Main/"#show (Int, Int)" (x_139: ptr; k_140: ptr) ! {} =
+  idyll:Main/"#items (Int, Int)"(x_139; μ̃ s_141: str.
+    prim concatStrings(["(", s_141, ")"]; k_140))
 
-def idyll:Main/"#items (Int, Int, Int)" (x_118: ptr; k_119: ptr) ! {} =
-  <x_118 | case {
-    idyll:Prelude/Pair.Pair(f_120: i64, f_121: ptr) =>
-      idyll:Prelude/showInt(f_120; μ̃ s_131: str.
-        idyll:Main/"#items (Int, Int)"(f_121; μ̃ s_132: str.
-          prim concatStrings([s_131, ", ", s_132]; k_119)))
+def idyll:Main/"#items (Int, Int, Int)" (x_129: ptr; k_130: ptr) ! {} =
+  <x_129 | case {
+    idyll:Prelude/Pair.Pair(f_131: i64, f_132: ptr) =>
+      idyll:Prelude/showInt(f_131; μ̃ s_142: str.
+        idyll:Main/"#items (Int, Int)"(f_132; μ̃ s_143: str.
+          prim concatStrings([s_142, ", ", s_143]; k_130)))
   }>
 
-def idyll:Main/"#show (Int, Int, Int)" (x_133: ptr; k_134: ptr) ! {} =
-  idyll:Main/"#items (Int, Int, Int)"(x_133; μ̃ s_135: str.
-    prim concatStrings(["(", s_135, ")"]; k_134))
+def idyll:Main/"#show (Int, Int, Int)" (x_144: ptr; k_145: ptr) ! {} =
+  idyll:Main/"#items (Int, Int, Int)"(x_144; μ̃ s_146: str.
+    prim concatStrings(["(", s_146, ")"]; k_145))
 
-def idyll:Main/"#items (Int, Int, Int, Int)" (x_114: ptr; k_115: ptr) ! {} =
-  <x_114 | case {
-    idyll:Prelude/Pair.Pair(f_116: i64, f_117: ptr) =>
-      idyll:Prelude/showInt(f_116; μ̃ s_136: str.
-        idyll:Main/"#items (Int, Int, Int)"(f_117; μ̃ s_137: str.
-          prim concatStrings([s_136, ", ", s_137]; k_115)))
+def idyll:Main/"#items (Int, Int, Int, Int)" (x_125: ptr; k_126: ptr) ! {} =
+  <x_125 | case {
+    idyll:Prelude/Pair.Pair(f_127: i64, f_128: ptr) =>
+      idyll:Prelude/showInt(f_127; μ̃ s_147: str.
+        idyll:Main/"#items (Int, Int, Int)"(f_128; μ̃ s_148: str.
+          prim concatStrings([s_147, ", ", s_148]; k_126)))
   }>
 
-def idyll:Main/"#show (Int, Int, Int, Int)" (x_138: ptr; k_139: ptr) ! {} =
-  idyll:Main/"#items (Int, Int, Int, Int)"(x_138; μ̃ s_140: str.
-    prim concatStrings(["(", s_140, ")"]; k_139))
+def idyll:Main/"#show (Int, Int, Int, Int)" (x_149: ptr; k_150: ptr) ! {} =
+  idyll:Main/"#items (Int, Int, Int, Int)"(x_149; μ̃ s_151: str.
+    prim concatStrings(["(", s_151, ")"]; k_150))
 
-def idyll:Main/"#items (Int, Int, Int, Int, Int)" (x_110: ptr; k_111: ptr) ! {} =
-  <x_110 | case {
-    idyll:Prelude/Pair.Pair(f_112: i64, f_113: ptr) =>
-      idyll:Prelude/showInt(f_112; μ̃ s_141: str.
-        idyll:Main/"#items (Int, Int, Int, Int)"(f_113; μ̃ s_142: str.
-          prim concatStrings([s_141, ", ", s_142]; k_111)))
+def idyll:Main/"#items (Int, Int, Int, Int, Int)" (x_121: ptr; k_122: ptr) ! {} =
+  <x_121 | case {
+    idyll:Prelude/Pair.Pair(f_123: i64, f_124: ptr) =>
+      idyll:Prelude/showInt(f_123; μ̃ s_152: str.
+        idyll:Main/"#items (Int, Int, Int, Int)"(f_124; μ̃ s_153: str.
+          prim concatStrings([s_152, ", ", s_153]; k_122)))
   }>
 
-def idyll:Main/"#show (Int, Int, Int, Int, Int)" (x_143: ptr; k_144: ptr) ! {} =
-  idyll:Main/"#items (Int, Int, Int, Int, Int)"(x_143; μ̃ s_145: str.
-    prim concatStrings(["(", s_145, ")"]; k_144))
+def idyll:Main/"#show (Int, Int, Int, Int, Int)" (x_154: ptr; k_155: ptr) ! {} =
+  idyll:Main/"#items (Int, Int, Int, Int, Int)"(x_154; μ̃ s_156: str.
+    prim concatStrings(["(", s_156, ")"]; k_155))
 
-def idyll:Main/"#entry" (; k_108: ptr) =
-  idyll:Main/make(1, 2; μ̃ v_162: ptr.
-    idyll:Main/sum(v_162; μ̃ v_146: i64.
-      idyll:Main/make(1, 2; μ̃ v_161: ptr.
-        idyll:Main/moved(v_161, 5; μ̃ v_160: ptr.
-          idyll:Main/Point.y(v_160; μ̃ v_148: i64.
-            idyll:Main/make(1, 2; μ̃ v_159: ptr.
-              idyll:Main/moved(v_159, 5; μ̃ v_158: ptr.
-                idyll:Main/sum(v_158; μ̃ v_150: i64.
-                  idyll:Main/make(1, 2; μ̃ v_157: ptr.
-                    idyll:Main/swapped(v_157; μ̃ v_156: ptr.
-                      idyll:Main/Point.x(v_156; μ̃ v_152: i64.
-                        <idyll:Main/Point.Point(3, 4) | μ̃ v_155: ptr.
-                          idyll:Main/sum(v_155; μ̃ v_153: i64.
-                            <idyll:Prelude/Pair.Pair(v_152, v_153) | μ̃ v_151: ptr.
-                              <idyll:Prelude/Pair.Pair(v_150, v_151) | μ̃ v_149: ptr.
-                                <idyll:Prelude/Pair.Pair(v_148, v_149) | μ̃ v_147: ptr.
-                                  <idyll:Prelude/Pair.Pair(v_146, v_147) | μ̃ answer_109: ptr.
-                                    idyll:Main/"#show (Int, Int, Int, Int, Int)"(answer_109; k_108)>>>>)>)))))))))))
+def idyll:Main/"#entry" (; k_119: ptr) =
+  idyll:Main/make(1, 2; μ̃ v_173: ptr.
+    idyll:Main/sum(v_173; μ̃ v_157: i64.
+      idyll:Main/make(1, 2; μ̃ v_172: ptr.
+        idyll:Main/moved(v_172, 5; μ̃ v_171: ptr.
+          idyll:Main/Point.y(v_171; μ̃ v_159: i64.
+            idyll:Main/make(1, 2; μ̃ v_170: ptr.
+              idyll:Main/moved(v_170, 5; μ̃ v_169: ptr.
+                idyll:Main/sum(v_169; μ̃ v_161: i64.
+                  idyll:Main/make(1, 2; μ̃ v_168: ptr.
+                    idyll:Main/swapped(v_168; μ̃ v_167: ptr.
+                      idyll:Main/Point.x(v_167; μ̃ v_163: i64.
+                        <idyll:Main/Point.Point(3, 4) | μ̃ v_166: ptr.
+                          idyll:Main/sum(v_166; μ̃ v_164: i64.
+                            <idyll:Prelude/Pair.Pair(v_163, v_164) | μ̃ v_162: ptr.
+                              <idyll:Prelude/Pair.Pair(v_161, v_162) | μ̃ v_160: ptr.
+                                <idyll:Prelude/Pair.Pair(v_159, v_160) | μ̃ v_158: ptr.
+                                  <idyll:Prelude/Pair.Pair(v_157, v_158) | μ̃ answer_120: ptr.
+                                    idyll:Main/"#show (Int, Int, Int, Int, Int)"(answer_120; k_119)>>>>)>)))))))))))
