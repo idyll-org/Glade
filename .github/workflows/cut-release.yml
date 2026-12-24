@@ -1,0 +1,79 @@
+# Cut a version of this repository: check it, wait for `ci` to pass on the
+# commit, make the version's tag, and start `release.yml` on that tag, which
+# checks again and publishes it. The same file in every idyll-org repository.
+#
+#     gh workflow run cut-release.yml -f version=0.2.1
+#
+# Run it on the default branch, once the pull request that set the version
+# has merged. `version` is the version the repository says it is
+# (Idyll.toml, or Cargo.toml), given again so that a run cuts the version it
+# was meant to and no other. .github/release/checks.sh says what is checked.
+#
+# This is what pushing the tag by hand did, and still does
+# (`git tag v0.2.1 && git push origin v0.2.1`), for anyone who cannot push a
+# tag: Claude's sessions, whose git access is refused tags, can still start a
+# workflow. A tag made with a workflow's token starts no workflow by itself,
+# so this starts `release.yml` on it, with `channel: stable`, which is how
+# that workflow knows a run on a tag is meant to publish.
+#
+# Agents: a release is published for everyone who installs or depends on this
+# repository, and its tag never moves. Start this only when Chris has said yes
+# to that version, and ask him first for the first version that is not an
+# alpha.
+
+name: cut release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The version to release, as the repository says it (0.2.1)"
+        type: string
+        required: true
+
+# One cut at a time; a second waits for the first.
+concurrency:
+  group: cut-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  cut:
+    name: cut v${{ inputs.version }}
+    runs-on: ubuntu-latest
+    # The checks wait for `ci` for up to about five and a half hours.
+    timeout-minutes: 350
+    permissions:
+      # The tag.
+      contents: write
+      # `ci`'s runs, and starting `release.yml`.
+      actions: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ inputs.version }}
+        run: bash .github/release/checks.sh new "$TAG"
+
+      - name: Tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ inputs.version }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" >/dev/null
+          echo "tagged $GITHUB_SHA $TAG"
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ inputs.version }}
+        run: |
+          gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG" -f channel=stable
+          echo "release.yml started on $TAG: https://github.com/$GITHUB_REPOSITORY/actions/workflows/release.yml"
