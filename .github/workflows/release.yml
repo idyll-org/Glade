@@ -16,7 +16,12 @@
 # and each release is named `nightly <day> <commit>`, as idyllup tells one
 # build of a moving tag from the next. **Stable** is a version's tag,
 # `v0.1.0`, pushed once. A manual run publishes under the channel it is
-# given, or builds everything and publishes nothing.
+# given, or builds everything and publishes nothing. On a version's tag, the
+# channel is `stable` (publish it, as a push of the tag does) or `none`:
+# `cut-release.yml` makes the tag and starts this on it with `stable`, for
+# anyone who cannot push a tag but can start a workflow
+# (`gh workflow run cut-release.yml -f version=0.1.0`), since a tag a
+# workflow's token makes starts no workflow by itself.
 
 name: release
 
@@ -29,7 +34,7 @@ on:
   workflow_dispatch:
     inputs:
       channel:
-        description: "`edge`, `nightly`, or `none` to publish nothing"
+        description: "`edge`, `nightly`, `stable` (on a version's tag only), or `none` to publish nothing"
         type: string
         default: none
 
@@ -118,6 +123,22 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+      # `stable` is a version's tag, and a version's tag is published as
+      # `stable` or not at all.
+      - name: The channel fits the ref
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            case "$CHANNEL" in
+              stable | none) ;;
+              *) echo "a version's tag is published as stable, or with none not at all, never as $CHANNEL" >&2; exit 1 ;;
+            esac
+          elif [ "$CHANNEL" = stable ]; then
+            echo "stable publishes a version's tag: run this on the tag (cut-release.yml makes one)" >&2
+            exit 1
+          fi
       - id: look
         run: |
           echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
