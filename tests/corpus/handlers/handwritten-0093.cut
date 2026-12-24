@@ -85,30 +85,30 @@ def idyll:Main/inner (u_72: unit; k_73: ptr) ! {idyll:Main/Log} =
         <r_75 | resume(5; k_76)>);
     return(x_78: i64; k_79: ptr) =>
       <x_78 | k_79>
-  } in μ b_81.
+  } in μ b_80.
     <cocase {
-      apply(a_83: unit; k_84: ptr) =>
-        idyll:Main/logged(a_83; k_84)
-    } | μ̃ v_82: ptr.
-      idyll:Main/twice(v_82; b_81)>
+      apply(a_82: unit; k_83: ptr) =>
+        idyll:Main/logged(a_82; k_83)
+    } | μ̃ v_81: ptr.
+      idyll:Main/twice(v_81; b_80)>
   ; k_73
 
-def idyll:Prelude/negativeDigits (fuel_85: ptr, n_86: i64; k_87: ptr) ! {} =
-  <fuel_85 | case {
+def idyll:Prelude/negativeDigits (fuel_84: ptr, n_85: i64; k_86: ptr) ! {} =
+  <fuel_84 | case {
     idyll:Prelude/DigitFuel.Spent =>
-      <"" | k_87>;
+      <"" | k_86>;
     idyll:Prelude/DigitFuel.More(fuel_88: ptr) =>
       prim sub(0, 10; μ̃ v_98: i64.
-        prim lt(v_98, n_86; μ̃ v__89: bool.
+        prim lt(v_98, n_85; μ̃ v__89: bool.
           prim if(v__89; μ̃ u_96: unit.
-            prim div(n_86, 10; μ̃ v_94: i64.
+            prim div(n_85, 10; μ̃ v_94: i64.
               idyll:Prelude/negativeDigits(fuel_88, v_94; μ̃ v_90: str.
-                prim mod(n_86, 10; μ̃ v_93: i64.
+                prim mod(n_85, 10; μ̃ v_93: i64.
                   prim sub(0, v_93; μ̃ v_92: i64.
                     idyll:Prelude/digitString(v_92; μ̃ v_91: str.
-                      prim concatStrings([v_90, v_91]; k_87)))))), μ̃ u_97: unit.
-            prim sub(0, n_86; μ̃ v_95: i64.
-              idyll:Prelude/digitString(v_95; k_87)))))
+                      prim concatStrings([v_90, v_91]; k_86)))))), μ̃ u_97: unit.
+            prim sub(0, n_85; μ̃ v_95: i64.
+              idyll:Prelude/digitString(v_95; k_86)))))
   }>
 
 def idyll:Main/"#entry" (; k_99: ptr) =
@@ -118,7 +118,7 @@ def idyll:Main/"#entry" (; k_99: ptr) =
         prim add(n_101, v_104; k_103))>;
     return(x_105: i64; k_106: ptr) =>
       <x_105 | k_106>
-  } in μ b_108.
-    idyll:Main/inner(unit; b_108)
+  } in μ b_107.
+    idyll:Main/inner(unit; b_107)
   ; μ̃ answer_100: i64.
     idyll:Prelude/showInt(answer_100; k_99)

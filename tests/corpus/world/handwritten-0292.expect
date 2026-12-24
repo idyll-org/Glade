@@ -1,0 +1,4 @@
+-- | -- being `main` says what it takes
+-- | main _ = printInt 3
+prints: 3
+exit: 0

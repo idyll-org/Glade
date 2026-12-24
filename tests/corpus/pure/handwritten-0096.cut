@@ -78,60 +78,60 @@ def idyll:Prelude/negativeDigits (fuel_61: ptr, n_62: i64; k_63: ptr) ! {} =
   <fuel_61 | case {
     idyll:Prelude/DigitFuel.Spent =>
       <"" | k_63>;
-    idyll:Prelude/DigitFuel.More(fuel_64: ptr) =>
-      prim sub(0, 10; μ̃ v_74: i64.
-        prim lt(v_74, n_62; μ̃ v__65: bool.
-          prim if(v__65; μ̃ u_72: unit.
-            prim div(n_62, 10; μ̃ v_70: i64.
-              idyll:Prelude/negativeDigits(fuel_64, v_70; μ̃ v_66: str.
-                prim mod(n_62, 10; μ̃ v_69: i64.
-                  prim sub(0, v_69; μ̃ v_68: i64.
-                    idyll:Prelude/digitString(v_68; μ̃ v_67: str.
-                      prim concatStrings([v_66, v_67]; k_63)))))), μ̃ u_73: unit.
-            prim sub(0, n_62; μ̃ v_71: i64.
-              idyll:Prelude/digitString(v_71; k_63)))))
+    idyll:Prelude/DigitFuel.More(fuel_65: ptr) =>
+      prim sub(0, 10; μ̃ v_75: i64.
+        prim lt(v_75, n_62; μ̃ v__66: bool.
+          prim if(v__66; μ̃ u_73: unit.
+            prim div(n_62, 10; μ̃ v_71: i64.
+              idyll:Prelude/negativeDigits(fuel_65, v_71; μ̃ v_67: str.
+                prim mod(n_62, 10; μ̃ v_70: i64.
+                  prim sub(0, v_70; μ̃ v_69: i64.
+                    idyll:Prelude/digitString(v_69; μ̃ v_68: str.
+                      prim concatStrings([v_67, v_68]; k_63)))))), μ̃ u_74: unit.
+            prim sub(0, n_62; μ̃ v_72: i64.
+              idyll:Prelude/digitString(v_72; k_63)))))
   }>
 
-def idyll:Main/total (x_75: ptr; k_76: ptr) ! {} =
-  <x_75 | case {
+def idyll:Main/total (x_76: ptr; k_77: ptr) ! {} =
+  <x_76 | case {
     idyll:Main/Vec.VNil =>
-      <0 | k_76>;
-    idyll:Main/Vec.VCons(x_77: i64, xs_78: ptr) =>
-      idyll:Main/total(xs_78; μ̃ v_79: i64.
-        prim add(x_77, v_79; k_76))
+      <0 | k_77>;
+    idyll:Main/Vec.VCons(x_79: i64, xs_81: ptr) =>
+      idyll:Main/total(xs_81; μ̃ v_82: i64.
+        prim add(x_79, v_82; k_77))
   }>
 
-def idyll:Main/second (xs_81: ptr; k_82: ptr) ! {} =
-  <xs_81 | case {
+def idyll:Main/second (xs_84: ptr; k_85: ptr) ! {} =
+  <xs_84 | case {
     idyll:Prelude/List.Nil =>
-      <0 | k_82>;
-    idyll:Prelude/List."::"(x_83: i64, x_84: ptr) =>
-      <x_84 | case {
+      <0 | k_85>;
+    idyll:Prelude/List."::"(x_87: i64, x_89: ptr) =>
+      <x_89 | case {
         idyll:Prelude/List.Nil =>
-          <0 | k_82>;
-        idyll:Prelude/List."::"(x_85: i64, x_86: ptr) =>
-          <x_86 | case {
+          <0 | k_85>;
+        idyll:Prelude/List."::"(x_91: i64, x_93: ptr) =>
+          <x_93 | case {
             idyll:Prelude/List.Nil =>
-              <x_85 | k_82>;
-            idyll:Prelude/List."::"(x_87: i64, x_88: ptr) =>
-              <0 | k_82>
+              <x_91 | k_85>;
+            idyll:Prelude/List."::"(x_95: i64, x_97: ptr) =>
+              <0 | k_85>
           }>
       }>
   }>
 
-def idyll:Main/"#entry" (; k_89: ptr) =
-  <idyll:Main/Vec.VNil | μ̃ v_104: ptr.
-    <idyll:Main/Vec.VCons(3, v_104) | μ̃ v_103: ptr.
-      <idyll:Main/Vec.VCons(2, v_103) | μ̃ v_102: ptr.
-        <idyll:Main/Vec.VCons(1, v_102) | μ̃ v_101: ptr.
-          idyll:Main/total(v_101; μ̃ v_96: i64.
-            <idyll:Prelude/List.Nil | μ̃ v_100: ptr.
-              <idyll:Prelude/List."::"(20, v_100) | μ̃ v_99: ptr.
-                <idyll:Prelude/List."::"(10, v_99) | μ̃ v_98: ptr.
-                  idyll:Main/second(v_98; μ̃ v_97: i64.
-                    prim add(v_96, v_97; μ̃ v_91: i64.
-                      <idyll:Prelude/List.Nil | μ̃ v_95: ptr.
-                        <idyll:Prelude/List."::"(5, v_95) | μ̃ v_94: ptr.
-                          idyll:Main/second(v_94; μ̃ v_92: i64.
-                            prim add(v_91, v_92; μ̃ answer_90: i64.
-                              idyll:Prelude/showInt(answer_90; k_89)))>>))>>>)>>>>
+def idyll:Main/"#entry" (; k_98: ptr) =
+  <idyll:Main/Vec.VNil | μ̃ v_113: ptr.
+    <idyll:Main/Vec.VCons(3, v_113) | μ̃ v_112: ptr.
+      <idyll:Main/Vec.VCons(2, v_112) | μ̃ v_111: ptr.
+        <idyll:Main/Vec.VCons(1, v_111) | μ̃ v_110: ptr.
+          idyll:Main/total(v_110; μ̃ v_105: i64.
+            <idyll:Prelude/List.Nil | μ̃ v_109: ptr.
+              <idyll:Prelude/List."::"(20, v_109) | μ̃ v_108: ptr.
+                <idyll:Prelude/List."::"(10, v_108) | μ̃ v_107: ptr.
+                  idyll:Main/second(v_107; μ̃ v_106: i64.
+                    prim add(v_105, v_106; μ̃ v_100: i64.
+                      <idyll:Prelude/List.Nil | μ̃ v_104: ptr.
+                        <idyll:Prelude/List."::"(5, v_104) | μ̃ v_103: ptr.
+                          idyll:Main/second(v_103; μ̃ v_101: i64.
+                            prim add(v_100, v_101; μ̃ answer_99: i64.
+                              idyll:Prelude/showInt(answer_99; k_98)))>>))>>>)>>>>

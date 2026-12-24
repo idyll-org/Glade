@@ -1,0 +1,27 @@
+-- | data Eq : {a : Type} -> a -> a -> Type where
+-- |   Refl : Eq x x
+-- | 
+-- | use Eq.*
+-- | 
+-- | -- the type of `x` and `y`, which nothing says, is bound in front of them
+-- | sym : Eq x y -> Eq y x
+-- | sym Refl = Refl
+-- | 
+-- | trans : Eq x y -> Eq y z -> Eq x z
+-- | trans Refl Refl = Refl
+-- | 
+-- | -- (named so as not to be `a` or `b`)
+-- | swapped : Eq a b -> Eq b a
+-- | swapped p = sym p
+-- | 
+-- | data NonEmpty : {a : Type} -> List a -> Type where
+-- |   IsNonEmpty : NonEmpty (x :: xs)
+-- | 
+-- | use NonEmpty.*
+-- | 
+-- | first : (xs : List a) -> NonEmpty xs -> a
+-- | first (x :: _) IsNonEmpty = x
+-- | 
+-- | (trans (sym (Refl : Eq True True)) Refl, first (5 :: Nil) IsNonEmpty)
+answer: (Refl, 5)
+exit: 0

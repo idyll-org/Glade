@@ -84,46 +84,46 @@ def idyll:Prelude/negativeDigits (fuel_64: ptr, n_65: i64; k_66: ptr) ! {} =
   <fuel_64 | case {
     idyll:Prelude/DigitFuel.Spent =>
       <"" | k_66>;
-    idyll:Prelude/DigitFuel.More(fuel_67: ptr) =>
-      prim sub(0, 10; μ̃ v_77: i64.
-        prim lt(v_77, n_65; μ̃ v__68: bool.
-          prim if(v__68; μ̃ u_75: unit.
-            prim div(n_65, 10; μ̃ v_73: i64.
-              idyll:Prelude/negativeDigits(fuel_67, v_73; μ̃ v_69: str.
-                prim mod(n_65, 10; μ̃ v_72: i64.
-                  prim sub(0, v_72; μ̃ v_71: i64.
-                    idyll:Prelude/digitString(v_71; μ̃ v_70: str.
-                      prim concatStrings([v_69, v_70]; k_66)))))), μ̃ u_76: unit.
-            prim sub(0, n_65; μ̃ v_74: i64.
-              idyll:Prelude/digitString(v_74; k_66)))))
+    idyll:Prelude/DigitFuel.More(fuel_68: ptr) =>
+      prim sub(0, 10; μ̃ v_78: i64.
+        prim lt(v_78, n_65; μ̃ v__69: bool.
+          prim if(v__69; μ̃ u_76: unit.
+            prim div(n_65, 10; μ̃ v_74: i64.
+              idyll:Prelude/negativeDigits(fuel_68, v_74; μ̃ v_70: str.
+                prim mod(n_65, 10; μ̃ v_73: i64.
+                  prim sub(0, v_73; μ̃ v_72: i64.
+                    idyll:Prelude/digitString(v_72; μ̃ v_71: str.
+                      prim concatStrings([v_70, v_71]; k_66)))))), μ̃ u_77: unit.
+            prim sub(0, n_65; μ̃ v_75: i64.
+              idyll:Prelude/digitString(v_75; k_66)))))
   }>
 
-def idyll:Main/"#show List Int" (x_84: ptr; k_85: ptr) ! {} =
-  <x_84 | case {
+def idyll:Main/"#show List Int" (x_85: ptr; k_86: ptr) ! {} =
+  <x_85 | case {
     idyll:Prelude/List.Nil =>
-      <"Nil" | k_85>;
-    idyll:Prelude/List."::"(f_86: i64, f_87: ptr) =>
-      idyll:Prelude/showInt(f_86; μ̃ s_88: str.
-        idyll:Main/"#show List Int"(f_87; μ̃ s_89: str.
-          prim concatStrings([s_88, " :: ", s_89]; k_85)))
+      <"Nil" | k_86>;
+    idyll:Prelude/List."::"(f_87: i64, f_88: ptr) =>
+      idyll:Prelude/showInt(f_87; μ̃ s_89: str.
+        idyll:Main/"#show List Int"(f_88; μ̃ s_90: str.
+          prim concatStrings([s_89, " :: ", s_90]; k_86)))
   }>
 
-def idyll:Main/"#atom List Int" (x_90: ptr; k_91: ptr) ! {} =
-  <x_90 | case {
+def idyll:Main/"#atom List Int" (x_91: ptr; k_92: ptr) ! {} =
+  <x_91 | case {
     idyll:Prelude/List.Nil =>
-      idyll:Main/"#show List Int"(x_90; k_91);
-    idyll:Prelude/List."::"(f_92: i64, f_93: ptr) =>
-      idyll:Main/"#show List Int"(x_90; μ̃ s_94: str.
-        prim concatStrings(["(", s_94, ")"]; k_91))
+      idyll:Main/"#show List Int"(x_91; k_92);
+    idyll:Prelude/List."::"(f_93: i64, f_94: ptr) =>
+      idyll:Main/"#show List Int"(x_91; μ̃ s_95: str.
+        prim concatStrings(["(", s_95, ")"]; k_92))
   }>
 
-def idyll:Main/"#show Sorted Int (instance Ord Int)" (x_80: ptr; k_81: ptr) ! {} =
-  <x_80 | case {
-    idyll:Main/Sorted.Sorted(f_82: ptr) =>
-      idyll:Main/"#atom List Int"(f_82; μ̃ s_83: str.
-        prim concatStrings(["Sorted", " ", s_83]; k_81))
+def idyll:Main/"#show Sorted Int (instance Ord Int)" (x_81: ptr; k_82: ptr) ! {} =
+  <x_81 | case {
+    idyll:Main/Sorted.Sorted(f_83: ptr) =>
+      idyll:Main/"#atom List Int"(f_83; μ̃ s_84: str.
+        prim concatStrings(["Sorted", " ", s_84]; k_82))
   }>
 
-def idyll:Main/"#entry" (; k_78: ptr) =
-  <idyll:Main/s | μ̃ answer_79: ptr.
-    idyll:Main/"#show Sorted Int (instance Ord Int)"(answer_79; k_78)>
+def idyll:Main/"#entry" (; k_79: ptr) =
+  <idyll:Main/s | μ̃ answer_80: ptr.
+    idyll:Main/"#show Sorted Int (instance Ord Int)"(answer_80; k_79)>

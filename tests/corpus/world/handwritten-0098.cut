@@ -10,11 +10,19 @@ native {
 
 effect idyll:Prelude/Console { putStr(str) -> unit; putErr(str) -> unit; readLine(unit) -> ptr }
 
-effect idyll:Prelude/Fs { readToString(str) -> ptr; writeString(str, str) -> ptr; appendString(str, str) -> ptr; removeFile(str) -> ptr; createDir(str) -> ptr; createDirAll(str) -> ptr; removeDir(str) -> ptr; removeDirAll(str) -> ptr; rename(str, str) -> ptr; copy(str, str) -> ptr; listDir(str) -> ptr; exists(str) -> bool; isFile(str) -> bool; isDir(str) -> bool }
+effect idyll:Prelude/Terminal { rawMode(bool) -> bool; readKey(unit) -> ptr; terminalSize(unit) -> ptr }
 
-effect idyll:Prelude/Process { exit(i64) -> unit; currentPid(unit) -> i64; argv(unit) -> ptr; getEnv(str) -> ptr; setEnv(str, str) -> unit; removeEnv(str) -> unit; isTerminal(i64) -> bool }
+effect idyll:Prelude/Stdin { readExact(i64) -> ptr }
+
+effect idyll:Prelude/Fs { readToString(str) -> ptr; readBytes(str) -> ptr; writeString(str, str) -> ptr; writeBytes(str, ptr) -> ptr; appendString(str, str) -> ptr; removeFile(str) -> ptr; createDir(str) -> ptr; createDirAll(str) -> ptr; removeDir(str) -> ptr; removeDirAll(str) -> ptr; rename(str, str) -> ptr; copy(str, str) -> ptr; listDir(str) -> ptr; exists(str) -> bool; isFile(str) -> bool; isDir(str) -> bool; metadata(str) -> ptr }
+
+effect idyll:Prelude/Process { exit(i64) -> unit; currentPid(unit) -> i64; currentExe(unit) -> str; currentDir(unit) -> str; argv(unit) -> ptr; getEnv(str) -> ptr; setEnv(str, str) -> unit; removeEnv(str) -> unit; isTerminal(i64) -> bool; ffiOpen(str) -> ptr; ffiSymbol(i64, str) -> ptr; ffiAlloc(i64) -> i64; ffiFree(i64) -> unit; ffiWriteInts(i64, i64, ptr) -> ptr; ffiReadInts(i64, i64, bool, i64) -> ptr; ffiWriteFloats(i64, i64, ptr) -> ptr; ffiReadFloats(i64, i64, i64) -> ptr; ffiReadText(i64, i64) -> str; ffiFailure(unit) -> str; ffiCall(i64, i64, ptr) -> ptr; spawnCaptured(str, ptr, ptr, ptr) -> ptr; spawnInherited(str, ptr, ptr, ptr) -> ptr }
+
+effect idyll:Prelude/Net { tcpListen(str, i64) -> ptr; tcpAccept(i64) -> ptr; tcpConnect(str, i64) -> ptr; tcpRead(i64, i64) -> ptr; tcpWrite(i64, ptr) -> ptr; tcpClose(i64) -> unit; tcpTimeout(i64, i64) -> ptr; tcpLocalPort(i64) -> ptr; netResolve(str) -> ptr; tlsConnect(i64, str, str) -> ptr; tlsAccept(i64, str, str) -> ptr }
 
 effect idyll:Prelude/Random { nextInt(unit) -> i64; intBetween(i64, i64) -> i64; nextSeed(unit) -> i64 }
+
+effect idyll:Prelude/Entropy { secureBytes(i64) -> ptr }
 
 effect idyll:Prelude/Time { now(unit) -> i64; monotonic(unit) -> i64; sleep(i64) -> unit }
 
@@ -97,31 +105,31 @@ def idyll:Prelude/negativeDigits (fuel_69: ptr, n_70: i64; k_71: ptr) ! {} =
   <fuel_69 | case {
     idyll:Prelude/DigitFuel.Spent =>
       <"" | k_71>;
-    idyll:Prelude/DigitFuel.More(fuel_72: ptr) =>
-      prim sub(0, 10; μ̃ v_82: i64.
-        prim lt(v_82, n_70; μ̃ v__73: bool.
-          prim if(v__73; μ̃ u_80: unit.
-            prim div(n_70, 10; μ̃ v_78: i64.
-              idyll:Prelude/negativeDigits(fuel_72, v_78; μ̃ v_74: str.
-                prim mod(n_70, 10; μ̃ v_77: i64.
-                  prim sub(0, v_77; μ̃ v_76: i64.
-                    idyll:Prelude/digitString(v_76; μ̃ v_75: str.
-                      prim concatStrings([v_74, v_75]; k_71)))))), μ̃ u_81: unit.
-            prim sub(0, n_70; μ̃ v_79: i64.
-              idyll:Prelude/digitString(v_79; k_71)))))
+    idyll:Prelude/DigitFuel.More(fuel_73: ptr) =>
+      prim sub(0, 10; μ̃ v_83: i64.
+        prim lt(v_83, n_70; μ̃ v__74: bool.
+          prim if(v__74; μ̃ u_81: unit.
+            prim div(n_70, 10; μ̃ v_79: i64.
+              idyll:Prelude/negativeDigits(fuel_73, v_79; μ̃ v_75: str.
+                prim mod(n_70, 10; μ̃ v_78: i64.
+                  prim sub(0, v_78; μ̃ v_77: i64.
+                    idyll:Prelude/digitString(v_77; μ̃ v_76: str.
+                      prim concatStrings([v_75, v_76]; k_71)))))), μ̃ u_82: unit.
+            prim sub(0, n_70; μ̃ v_80: i64.
+              idyll:Prelude/digitString(v_80; k_71)))))
   }>
 
-def idyll:Main/count (n_83: i64; k_84: ptr) =
-  prim eq(n_83, 0; μ̃ v__85: bool.
-    prim if(v__85; μ̃ u_89: unit.
-      idyll:Prelude/printInt(n_83; μ̃ u_86: unit.
-        prim sub(n_83, 1; μ̃ v_88: i64.
-          idyll:Main/count(v_88; k_84))), μ̃ u_90: unit.
-      idyll:Prelude/putStrLn("liftoff"; k_84)))
+def idyll:Main/count (n_84: i64; k_85: ptr) =
+  prim eq(n_84, 0; μ̃ v__86: bool.
+    prim if(v__86; μ̃ u_90: unit.
+      idyll:Prelude/printInt(n_84; μ̃ u_87: unit.
+        prim sub(n_84, 1; μ̃ v_89: i64.
+          idyll:Main/count(v_89; k_85))), μ̃ u_91: unit.
+      idyll:Prelude/putStrLn("liftoff"; k_85)))
 
-def idyll:Main/main (x_91: unit; k_92: ptr) =
-  perform idyll:Prelude/Console.putStr("counting: "; μ̃ u_93: unit.
-    idyll:Main/count(3; k_92))
+def idyll:Main/main (x_92: unit; k_93: ptr) =
+  perform idyll:Prelude/Console.putStr("counting: "; μ̃ u_94: unit.
+    idyll:Main/count(3; k_93))
 
-def idyll:Main/"#entry" (; k_94: ptr) =
-  idyll:Main/main(unit; k_94)
+def idyll:Main/"#entry" (; k_95: ptr) =
+  idyll:Main/main(unit; k_95)

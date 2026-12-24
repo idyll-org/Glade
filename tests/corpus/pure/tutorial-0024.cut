@@ -72,22 +72,22 @@ def idyll:Prelude/negativeDigits (fuel_68: ptr, n_69: i64; k_70: ptr) ! {} =
   <fuel_68 | case {
     idyll:Prelude/DigitFuel.Spent =>
       <"" | k_70>;
-    idyll:Prelude/DigitFuel.More(fuel_71: ptr) =>
-      prim sub(0, 10; μ̃ v_81: i64.
-        prim lt(v_81, n_69; μ̃ v__72: bool.
-          prim if(v__72; μ̃ u_79: unit.
-            prim div(n_69, 10; μ̃ v_77: i64.
-              idyll:Prelude/negativeDigits(fuel_71, v_77; μ̃ v_73: str.
-                prim mod(n_69, 10; μ̃ v_76: i64.
-                  prim sub(0, v_76; μ̃ v_75: i64.
-                    idyll:Prelude/digitString(v_75; μ̃ v_74: str.
-                      prim concatStrings([v_73, v_74]; k_70)))))), μ̃ u_80: unit.
-            prim sub(0, n_69; μ̃ v_78: i64.
-              idyll:Prelude/digitString(v_78; k_70)))))
+    idyll:Prelude/DigitFuel.More(fuel_72: ptr) =>
+      prim sub(0, 10; μ̃ v_82: i64.
+        prim lt(v_82, n_69; μ̃ v__73: bool.
+          prim if(v__73; μ̃ u_80: unit.
+            prim div(n_69, 10; μ̃ v_78: i64.
+              idyll:Prelude/negativeDigits(fuel_72, v_78; μ̃ v_74: str.
+                prim mod(n_69, 10; μ̃ v_77: i64.
+                  prim sub(0, v_77; μ̃ v_76: i64.
+                    idyll:Prelude/digitString(v_76; μ̃ v_75: str.
+                      prim concatStrings([v_74, v_75]; k_70)))))), μ̃ u_81: unit.
+            prim sub(0, n_69; μ̃ v_79: i64.
+              idyll:Prelude/digitString(v_79; k_70)))))
   }>
 
-def idyll:Main/"#entry" (; k_82: ptr) =
-  idyll:Main/id(desc(bool), true; μ̃ answer_83: bool.
-    prim if(answer_83; μ̃ u_84: unit.
-      <"False" | k_82>, μ̃ u_85: unit.
-      <"True" | k_82>))
+def idyll:Main/"#entry" (; k_83: ptr) =
+  idyll:Main/id(desc(bool), true; μ̃ answer_84: bool.
+    prim if(answer_84; μ̃ u_85: unit.
+      <"False" | k_83>, μ̃ u_86: unit.
+      <"True" | k_83>))

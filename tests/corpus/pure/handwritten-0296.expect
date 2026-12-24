@@ -1,0 +1,22 @@
+-- | -- a local definition of a catch-all equation, another for each constructor: each ends by what it calls round
+-- | data T = A | B | C Int Bool | D (List Int)
+-- | use T.*
+-- | data Nat = Z | S Nat
+-- | use Nat.*
+-- | data Same : {a : Type} -> a -> a -> Type where
+-- |   Refl : {a : Type} -> {x : a} -> Same x x
+-- | use Same.*
+-- | num : T -> Int
+-- | num A = 1
+-- | num B = 2
+-- | num (C n b) = n
+-- | num (D xs) = 4
+-- | f : T -> (n : Nat) -> (x : [] Int) -> Int
+-- | f A n x = x
+-- | f t n x = h n
+-- |   where h : Nat -> Int
+-- |         h Z = num t
+-- |         h (S m) = f A m (x + 1) + f t m x
+-- | (f A (S Z) 10, f B (S (S Z)) 10, f (C 7 True) (S Z) 10, f (D Nil) (S Z) 20)
+answer: (10, 24, 18, 25)
+exit: 0

@@ -1,6 +1,6 @@
 cut 0
 entry idyll:Main/"#entry"
-answer none
+answer str
 
 data idyll:Prelude/DigitFuel { Spent; More(ptr) }
 
@@ -65,36 +65,63 @@ def idyll:Prelude/showInt (n_52: i64; k_53: ptr) ! {} =
       idyll:Prelude/negativeDigits(idyll:Prelude/digitFuel, n_52; μ̃ v_58: str.
         prim concatStrings(["-", v_58]; k_53))))
 
-def idyll:Main/id <'a_65 = d_a_64> (d_a_64: desc, x_66: 'a_65; k_67: ptr) ! {} =
-  <x_66 | k_67>
+def idyll:Main/"#marrayNew" <'a_71 = d_70> (d_70: desc, n_73: i64, x_74: 'a_71; k_72: ptr) ! {} =
+  prim stNewArray(n_73, x_74; k_72)
 
-def idyll:Prelude/negativeDigits (fuel_68: ptr, n_69: i64; k_70: ptr) ! {} =
-  <fuel_68 | case {
+def idyll:Std/Collections.MArray.new <'a_66 = d_a_65> (d_a_65: desc, n_67: i64, x_68: 'a_66; k_69: ptr) ! {} =
+  idyll:Main/"#marrayNew"(d_a_65, n_67, x_68; k_69)
+
+def idyll:Main/"#marraySet" <'a_87 = d_86> (d_86: desc, m_89: ptr, i_90: i64, x_91: 'a_87; k_88: ptr) ! {} =
+  prim stSetArray(m_89, i_90, x_91; μ̃ u_92: unit.
+    <m_89 | k_88>)
+
+def idyll:Std/Collections.MArray.write <'a_81 = d_a_80> (d_a_80: desc, m_82: ptr, i_83: i64, x_84: 'a_81; k_85: ptr) ! {} =
+  idyll:Main/"#marraySet"(d_a_80, m_82, i_83, x_84; k_85)
+
+def idyll:Main/"#marrayFreeze" <'a_101 = d_100> (d_100: desc, m_103: ptr; k_102: ptr) ! {} =
+  prim stFreeze(m_103; k_102)
+
+def idyll:Std/Collections.MArray.freeze <'a_97 = d_a_96> (d_a_96: desc, m_98: ptr; k_99: ptr) ! {} =
+  idyll:Main/"#marrayFreeze"(d_a_96, m_98; k_99)
+
+def idyll:Prelude/negativeDigits (fuel_104: ptr, n_105: i64; k_106: ptr) ! {} =
+  <fuel_104 | case {
     idyll:Prelude/DigitFuel.Spent =>
-      <"" | k_70>;
-    idyll:Prelude/DigitFuel.More(fuel_71: ptr) =>
-      prim sub(0, 10; μ̃ v_81: i64.
-        prim lt(v_81, n_69; μ̃ v__72: bool.
-          prim if(v__72; μ̃ u_79: unit.
-            prim div(n_69, 10; μ̃ v_77: i64.
-              idyll:Prelude/negativeDigits(fuel_71, v_77; μ̃ v_73: str.
-                prim mod(n_69, 10; μ̃ v_76: i64.
-                  prim sub(0, v_76; μ̃ v_75: i64.
-                    idyll:Prelude/digitString(v_75; μ̃ v_74: str.
-                      prim concatStrings([v_73, v_74]; k_70)))))), μ̃ u_80: unit.
-            prim sub(0, n_69; μ̃ v_78: i64.
-              idyll:Prelude/digitString(v_78; k_70)))))
+      <"" | k_106>;
+    idyll:Prelude/DigitFuel.More(fuel_108: ptr) =>
+      prim sub(0, 10; μ̃ v_118: i64.
+        prim lt(v_118, n_105; μ̃ v__109: bool.
+          prim if(v__109; μ̃ u_116: unit.
+            prim div(n_105, 10; μ̃ v_114: i64.
+              idyll:Prelude/negativeDigits(fuel_108, v_114; μ̃ v_110: str.
+                prim mod(n_105, 10; μ̃ v_113: i64.
+                  prim sub(0, v_113; μ̃ v_112: i64.
+                    idyll:Prelude/digitString(v_112; μ̃ v_111: str.
+                      prim concatStrings([v_110, v_111]; k_106)))))), μ̃ u_117: unit.
+            prim sub(0, n_105; μ̃ v_115: i64.
+              idyll:Prelude/digitString(v_115; k_106)))))
   }>
 
-def idyll:Main/"#entry" (; k_82: ptr) =
-  <cocase {
-    apply(a_87: desc; k_90: ptr) ! {} =>
-      <cocase {
-        apply(a_88: any; k_89: ptr) =>
-          idyll:Main/id(a_87, a_88; k_89)
-      } | k_90>
-  } | μ̃ v_86: ptr.
-    <cocase {
-      apply(f_84: ptr; k_85: ptr) ! {} =>
-        <f_84 | k_85>
-    } | apply(v_86; k_82)>>
+def idyll:Main/"#items Array Int" (xs_121: ptr, i_122: i64, n_123: i64; k_124: ptr) ! {} =
+  prim arrayGet(xs_121, i_122; μ̃ e_125: i64.
+    idyll:Prelude/showInt(e_125; μ̃ s_126: str.
+      prim add(i_122, 1; μ̃ j_127: i64.
+        prim eq(j_127, n_123; μ̃ u_129: unit.
+          idyll:Main/"#items Array Int"(xs_121, j_127, n_123; μ̃ s_128: str.
+            prim concatStrings([s_126, "; ", s_128]; k_124)), μ̃ u_130: unit.
+          <s_126 | k_124>))))
+
+def idyll:Main/"#show Array Int" (xs_131: ptr; k_133: ptr) ! {} =
+  prim arrayLen(xs_131; μ̃ n_132: i64.
+    prim eq(n_132, 0; μ̃ u_137: unit.
+      idyll:Main/"#items Array Int"(xs_131, 0, n_132; μ̃ s_134: str.
+        prim eq(n_132, 1; μ̃ u_135: unit.
+          prim concatStrings(["#[", s_134, "]"]; k_133), μ̃ u_136: unit.
+          prim concatStrings(["#[", s_134, ";]"]; k_133))), μ̃ u_138: unit.
+      <"#[;]" | k_133>))
+
+def idyll:Main/"#entry" (; k_119: ptr) =
+  idyll:Std/Collections.MArray.new(desc(i64), 2, 0; μ̃ v_140: ptr.
+    idyll:Std/Collections.MArray.write(desc(i64), v_140, 0, 1; μ̃ v_139: ptr.
+      idyll:Std/Collections.MArray.freeze(desc(i64), v_139; μ̃ answer_120: ptr.
+        idyll:Main/"#show Array Int"(answer_120; k_119))))

@@ -1,0 +1,5 @@
+-- | sumTo : Array Int -> Int
+-- | sumTo xs = arrayLen xs + arrayGetOr 0 xs 0
+-- | sumTo #[40; 2]
+answer: 42
+exit: 0

@@ -1,0 +1,50 @@
+-- | -- and they compute in types, each by what it is under
+-- | data T = A | B | C | D
+-- | use T.*
+-- | data Nat = Z | S Nat
+-- | use Nat.*
+-- | data Same : {a : Type} -> a -> a -> Type where
+-- |   Refl : {a : Type} -> {x : a} -> Same x x
+-- | use Same.*
+-- | num : T -> Int
+-- | num A = 1
+-- | num B = 2
+-- | num C = 3
+-- | num D = 4
+-- | toInt' : Nat -> Int
+-- | toInt' Z = 0
+-- | toInt' (S n) = 1 + toInt' n
+-- | size : T -> Nat
+-- | size A = Z
+-- | size B = S Z
+-- | size C = S (S Z)
+-- | size D = Z
+-- | at : T
+-- | at = C
+-- | other : T
+-- | other = D
+-- | pair : (Int, Int)
+-- | pair = (case at of
+-- |     A -> 0
+-- |     t ->
+-- |       let add : Nat -> Nat -> Nat
+-- |           add Z m = m
+-- |           add (S k) m = S (add k m)
+-- |           p : Same (add (S Z) (S Z)) (S (S Z))
+-- |           p = Refl
+-- |       in case p of Refl -> toInt' (add (S Z) (S Z)) * 10 + num t,
+-- |   case other of
+-- |     A -> 0
+-- |     t ->
+-- |       let grow : Nat -> Nat
+-- |           grow Z = case t of { B -> S Z; C -> S (S Z); _ -> Z }
+-- |           grow (S k) = S (S (grow k))
+-- |           q : Same (grow Z) (size t)
+-- |           q = Refl
+-- |           r : Same (grow (S Z)) (S (S (size t)))
+-- |           r = Refl
+-- |       in case q of Refl -> toInt' (grow (S Z)))
+-- | 
+-- | pair
+answer: (23, 2)
+exit: 0

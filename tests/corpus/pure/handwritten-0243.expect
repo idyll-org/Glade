@@ -1,0 +1,13 @@
+-- | -- what is called with something to free where its parameter is erased frees it
+-- | zs : (x : [0] String) -> Int
+-- | zs x = 1
+-- | 
+-- | ap : (f : String -> Int) -> String -> Int
+-- | ap f s = f (s ++ s)
+-- | 
+-- | gen : {a : Type} -> (h : (x : [0] a) -> Int) -> (x : [0] a) -> Int
+-- | gen h x = h x
+-- | 
+-- | (ap zs "ab", gen zs "c", gen (\(x : [0] Float) -> 2) 1.5)
+answer: (1, 1, 2)
+exit: 0

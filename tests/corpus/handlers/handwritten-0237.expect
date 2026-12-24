@@ -1,0 +1,25 @@
+-- | -- an operation with an erased argument: performed, given part of what it takes, and handled
+-- | effect Ask where
+-- |   ask : (p : [0] Int) -> (n : Int) -> Int
+-- |   say : {a : Type} -> (x : a) -> (q : [0] Int) -> ()
+-- | 
+-- | ap : (h : (p : [0] Int) -> (n : Int) -> Int ! {Ask | e}) -> Int ! {Ask | e}
+-- | ap h = h 1 20
+-- | 
+-- | ap1 : (h : (n : Int) -> Int ! {Ask | e}) -> Int ! {Ask | e}
+-- | ap1 h = h 5
+-- | 
+-- | sayIt : (h : (q : [0] Int) -> () ! {Ask | e}) -> () ! {Ask | e}
+-- | sayIt h = h 3
+-- | 
+-- | run : (b : () -> Int ! {Ask, Console}) -> Int ! Console
+-- | run b = handle b () with
+-- |   return x -> x
+-- |   ask p n k -> k (n + 1)
+-- |   say x q k -> let u = putStr "said " in k ()
+-- | 
+-- | run (\(u : ()) -> let a = ap ask in let b = ap1 (ask 2) in let c = sayIt (say "x") in let d = sayIt (say 7) in a * 100 + b)
+prints: said said 
+unterminated
+answer: 2106
+exit: 0

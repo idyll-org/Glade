@@ -1,0 +1,21 @@
+-- | -- the same of a family
+-- | data Nat = Z | S Nat
+-- | use Nat.*
+-- | 
+-- | data V : Nat -> Type where
+-- |   V0 : V Z
+-- |   V1 : V n -> V (S n)
+-- | data Sg : (a : Type) -> (a -> Type) -> Type where
+-- |   MkSg : {a : Type} -> {b : a -> Type} -> (x : a) -> b x -> Sg a b
+-- | data PS : {a : Type} -> {b : a -> Type} -> Sg a b -> Type where
+-- |   MkPS : {a : Type} -> {b : a -> Type} -> {s : Sg a b} -> PS s
+-- | 
+-- | f : PS s -> Int
+-- | f p = 1
+-- | 
+-- | g : PS s -> PS t -> Int
+-- | g p q = f p + f q
+-- | 
+-- | g (PS.MkPS {Nat} {\n -> V n} {Sg.MkSg Z V.V0}) (PS.MkPS {Nat} {\n -> V n} {Sg.MkSg Z V.V0})
+answer: 2
+exit: 0

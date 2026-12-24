@@ -1,0 +1,5 @@
+-- | use Std.Collections.Vector (Vector)
+-- | use Std.Collections.Vector as V
+-- | V.toList (#[1, 2, 3] : Vector Int)
+answer: 1 :: 2 :: 3 :: Nil
+exit: 0

@@ -1,0 +1,8 @@
+-- | effect Sink where
+-- |   put : (x : [1] Int) -> Int
+-- |   say : (s : [] String) -> ()
+-- | handle put 20 + put 1 with
+-- |   put (x : [1] Int) k -> k (x * 2)
+-- |   say (_ : [] String) k -> k ()
+answer: 42
+exit: 0

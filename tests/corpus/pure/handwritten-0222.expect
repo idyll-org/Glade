@@ -1,0 +1,9 @@
+-- | data P1 : {a : Type 1} -> a -> Type where
+-- |   MkP1 : P1 x
+-- | 
+-- | a : P1 Int
+-- | a = P1.MkP1
+-- | 
+-- | 1
+answer: 1
+exit: 0

@@ -1,0 +1,40 @@
+-- | -- a function of an erased argument is one wherever it goes: between others, where the result may be a function, a constructor with an erased field, a function whose result is made after its first argument
+-- | data Ix (n : Int) : Type where
+-- |   Ix : (i : Int) -> (ok : [0] So (intLt i n)) -> Ix n
+-- | 
+-- | mk : (n : Int) -> (i : Int) -> (ok : [0] So (intLt i n)) -> Ix n
+-- | mk n i = Ix.Ix i
+-- | 
+-- | got : (n : Int) -> (i : Int) -> Int
+-- | got n i = case holds (intLt i n) of
+-- |   Just ok -> (case mk n i ok of
+-- |     Ix.Ix j k -> j)
+-- |   Nothing -> 0 - 1
+-- | 
+-- | two : (p : [0] Int) -> (x : Int) -> (q : [0] Int) -> Int
+-- | two p x q = x * 2
+-- | 
+-- | ap2 : (h : (p : [0] Int) -> (x : Int) -> (q : [0] Int) -> Int) -> Int
+-- | ap2 h = h 1 21 2
+-- | 
+-- | fn : (k : Int) -> (p : [0] Int) -> Int -> Int
+-- | fn k p = if k == 0 then intAdd 1 else intMul k
+-- | 
+-- | gen : {b : Type} -> (h : (p : [0] Int) -> b) -> b
+-- | gen h = h 7
+-- | 
+-- | pick : Int -> Int -> Int
+-- | pick x = if x == 0 then intAdd 1 else intMul x
+-- | 
+-- | use2 : (h : Int -> Int -> Int) -> Int
+-- | use2 h = h 3 4
+-- | 
+-- | once : (h : Int -> Int) -> Int
+-- | once h = h 1
+-- | 
+-- | never : (x : [0] Int) -> Int
+-- | never x = 5
+-- | 
+-- | (got 5 3, got 5 7, ap2 two, ap2 (\(p : [0] Int) (x : Int) (q : [0] Int) -> x + 1), gen (fn 0) 5 + gen (fn 3) 5, use2 pick, once never)
+answer: (3, -1, 42, 22, 21, 12, 5)
+exit: 0

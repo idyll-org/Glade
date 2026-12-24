@@ -1,0 +1,13 @@
+-- | -- an array read with a default, below the array as past it, and given all but the index
+-- | xs : Array Int
+-- | xs = #[4; 5]
+-- | 
+-- | f : Int -> Int
+-- | f i = arrayGetOr 9 xs i
+-- | 
+-- | g : (h : Int -> Int) -> Int
+-- | g h = h 0 * 100 + h (0 - 1) * 10 + h 1
+-- | 
+-- | (f 0, f 1, f 2, f (0 - 1), f (0 - 9223372036854775807 - 1), g (arrayGetOr 9 xs), arrayGetOr 7 xs 1, arrayGetOr 7 xs 2)
+answer: (4, 5, 9, 9, 9, 495, 5, 7)
+exit: 0

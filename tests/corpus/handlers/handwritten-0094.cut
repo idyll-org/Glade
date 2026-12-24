@@ -74,31 +74,31 @@ def idyll:Prelude/negativeDigits (fuel_65: ptr, n_66: i64; k_67: ptr) ! {} =
   <fuel_65 | case {
     idyll:Prelude/DigitFuel.Spent =>
       <"" | k_67>;
-    idyll:Prelude/DigitFuel.More(fuel_68: ptr) =>
-      prim sub(0, 10; μ̃ v_78: i64.
-        prim lt(v_78, n_66; μ̃ v__69: bool.
-          prim if(v__69; μ̃ u_76: unit.
-            prim div(n_66, 10; μ̃ v_74: i64.
-              idyll:Prelude/negativeDigits(fuel_68, v_74; μ̃ v_70: str.
-                prim mod(n_66, 10; μ̃ v_73: i64.
-                  prim sub(0, v_73; μ̃ v_72: i64.
-                    idyll:Prelude/digitString(v_72; μ̃ v_71: str.
-                      prim concatStrings([v_70, v_71]; k_67)))))), μ̃ u_77: unit.
-            prim sub(0, n_66; μ̃ v_75: i64.
-              idyll:Prelude/digitString(v_75; k_67)))))
+    idyll:Prelude/DigitFuel.More(fuel_69: ptr) =>
+      prim sub(0, 10; μ̃ v_79: i64.
+        prim lt(v_79, n_66; μ̃ v__70: bool.
+          prim if(v__70; μ̃ u_77: unit.
+            prim div(n_66, 10; μ̃ v_75: i64.
+              idyll:Prelude/negativeDigits(fuel_69, v_75; μ̃ v_71: str.
+                prim mod(n_66, 10; μ̃ v_74: i64.
+                  prim sub(0, v_74; μ̃ v_73: i64.
+                    idyll:Prelude/digitString(v_73; μ̃ v_72: str.
+                      prim concatStrings([v_71, v_72]; k_67)))))), μ̃ u_78: unit.
+            prim sub(0, n_66; μ̃ v_76: i64.
+              idyll:Prelude/digitString(v_76; k_67)))))
   }>
 
-def idyll:Main/"#entry" (; k_79: ptr) =
+def idyll:Main/"#entry" (; k_80: ptr) =
   handle {
-    idyll:Main/Log.log(n_81: i64; r_82: ptr, k_83: ptr) =>
-      <n_81 | k_83>;
-    return(u_84: unit; k_85: ptr) =>
-      <0 | k_85>
+    idyll:Main/Log.log(n_82: i64; r_83: ptr, k_84: ptr) =>
+      <n_82 | k_84>;
+    return(u_85: unit; k_86: ptr) =>
+      <0 | k_86>
   } in μ b_87.
     <cocase {
       apply(a_89: i64; k_90: ptr) =>
         perform idyll:Main/Log.log(a_89; k_90)
     } | μ̃ v_88: ptr.
       idyll:Main/applyTo(v_88; b_87)>
-  ; μ̃ answer_80: i64.
-    idyll:Prelude/showInt(answer_80; k_79)
+  ; μ̃ answer_81: i64.
+    idyll:Prelude/showInt(answer_81; k_80)

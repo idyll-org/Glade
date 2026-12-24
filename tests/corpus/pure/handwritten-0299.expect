@@ -1,0 +1,25 @@
+-- | -- and two that call each other
+-- | data T = A | B | C Int Bool | D (List Int)
+-- | use T.*
+-- | data Nat = Z | S Nat
+-- | use Nat.*
+-- | data Same : {a : Type} -> a -> a -> Type where
+-- |   Refl : {a : Type} -> {x : a} -> Same x x
+-- | use Same.*
+-- | num : T -> Int
+-- | num A = 1
+-- | num B = 2
+-- | num (C n b) = n
+-- | num (D xs) = 4
+-- | f : T -> (n : Nat) -> (x : [] Int) -> Int
+-- | f A n x = x
+-- | f t n x = even n
+-- |   where even : Nat -> Int
+-- |         even Z = num t
+-- |         even (S m) = odd m + x
+-- |         odd : Nat -> Int
+-- |         odd Z = 0 - num t
+-- |         odd (S m) = even m
+-- | (f A Z 1, f B (S (S Z)) 10, f (C 7 True) (S Z) 10, f (D Nil) (S (S (S Z))) 10)
+answer: (1, 12, 3, 16)
+exit: 0

@@ -1,0 +1,7 @@
+-- | -- NaN: every ordered comparison with it is false, and only != is true; through PartialOrd's defaults too
+-- | nan : Float
+-- | nan = 0.0 / 0.0
+-- | 
+-- | (nan < 1.0, nan <= 1.0, nan > 1.0, nan >= 1.0, 1.0 <= nan, nan == nan, nan != nan, toFloat32 nan <= 1.0, Just nan <= Just 1.0, 1.0 <= 1.0, Just 2.0 >= Just 1.0)
+answer: (False, False, False, False, False, False, True, False, False, True, True)
+exit: 0

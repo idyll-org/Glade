@@ -1,0 +1,13 @@
+-- | -- a `let` in a type is put in order
+-- | data Nat = Z | S Nat
+-- | use Nat.*
+-- | data P : Nat -> Type where
+-- |   MkP : P (let { g : Nat -> Nat; g n = f n; f : Nat -> Nat; f n = n } in g Z)
+-- | data Eq : Nat -> Nat -> Type where
+-- |   Refl : {x : Nat} -> Eq x x
+-- | got : P Z
+-- | got = P.MkP
+-- | 
+-- | 1
+answer: 1
+exit: 0

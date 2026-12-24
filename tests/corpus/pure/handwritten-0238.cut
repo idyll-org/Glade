@@ -1,0 +1,229 @@
+cut 0
+entry idyll:Main/"#entry"
+answer str
+
+data idyll:Prelude/List <'a0> { Nil; "::"('a0, ptr) }
+
+data idyll:Prelude/Pair <'a0, 'a1> { Pair('a0, 'a1) }
+
+data idyll:Prelude/DigitFuel { Spent; More(ptr) }
+
+data idyll:Main/G { G(ptr, str) }
+
+roles {
+  nil = idyll:Prelude/List.Nil
+  cons = idyll:Prelude/List."::"
+}
+
+val idyll:Prelude/digitFuel : ptr =
+  <idyll:Prelude/DigitFuel.Spent | μ̃ v_20: ptr.
+    <idyll:Prelude/DigitFuel.More(v_20) | μ̃ v_19: ptr.
+      <idyll:Prelude/DigitFuel.More(v_19) | μ̃ v_18: ptr.
+        <idyll:Prelude/DigitFuel.More(v_18) | μ̃ v_17: ptr.
+          <idyll:Prelude/DigitFuel.More(v_17) | μ̃ v_16: ptr.
+            <idyll:Prelude/DigitFuel.More(v_16) | μ̃ v_15: ptr.
+              <idyll:Prelude/DigitFuel.More(v_15) | μ̃ v_14: ptr.
+                <idyll:Prelude/DigitFuel.More(v_14) | μ̃ v_13: ptr.
+                  <idyll:Prelude/DigitFuel.More(v_13) | μ̃ v_12: ptr.
+                    <idyll:Prelude/DigitFuel.More(v_12) | μ̃ v_11: ptr.
+                      <idyll:Prelude/DigitFuel.More(v_11) | μ̃ v_10: ptr.
+                        <idyll:Prelude/DigitFuel.More(v_10) | μ̃ v_9: ptr.
+                          <idyll:Prelude/DigitFuel.More(v_9) | μ̃ v_8: ptr.
+                            <idyll:Prelude/DigitFuel.More(v_8) | μ̃ v_7: ptr.
+                              <idyll:Prelude/DigitFuel.More(v_7) | μ̃ v_6: ptr.
+                                <idyll:Prelude/DigitFuel.More(v_6) | μ̃ v_5: ptr.
+                                  <idyll:Prelude/DigitFuel.More(v_5) | μ̃ v_4: ptr.
+                                    <idyll:Prelude/DigitFuel.More(v_4) | μ̃ v_3: ptr.
+                                      <idyll:Prelude/DigitFuel.More(v_3) | μ̃ v_2: ptr.
+                                        <idyll:Prelude/DigitFuel.More(v_2) | μ̃ v_1: ptr.
+                                          <idyll:Prelude/DigitFuel.More(v_1) | halt>>>>>>>>>>>>>>>>>>>>>
+
+def idyll:Prelude/digitString (d_22: i64; k_23: ptr) ! {} =
+  prim eq(d_22, 0; μ̃ v__24: bool.
+    prim if(v__24; μ̃ u_49: unit.
+      prim eq(d_22, 1; μ̃ v__25: bool.
+        prim if(v__25; μ̃ u_47: unit.
+          prim eq(d_22, 2; μ̃ v__26: bool.
+            prim if(v__26; μ̃ u_45: unit.
+              prim eq(d_22, 3; μ̃ v__27: bool.
+                prim if(v__27; μ̃ u_43: unit.
+                  prim eq(d_22, 4; μ̃ v__28: bool.
+                    prim if(v__28; μ̃ u_41: unit.
+                      prim eq(d_22, 5; μ̃ v__29: bool.
+                        prim if(v__29; μ̃ u_39: unit.
+                          prim eq(d_22, 6; μ̃ v__30: bool.
+                            prim if(v__30; μ̃ u_37: unit.
+                              prim eq(d_22, 7; μ̃ v__31: bool.
+                                prim if(v__31; μ̃ u_35: unit.
+                                  prim eq(d_22, 8; μ̃ v__32: bool.
+                                    prim if(v__32; μ̃ u_33: unit.
+                                      <"9" | k_23>, μ̃ u_34: unit.
+                                      <"8" | k_23>)), μ̃ u_36: unit.
+                                  <"7" | k_23>)), μ̃ u_38: unit.
+                              <"6" | k_23>)), μ̃ u_40: unit.
+                          <"5" | k_23>)), μ̃ u_42: unit.
+                      <"4" | k_23>)), μ̃ u_44: unit.
+                  <"3" | k_23>)), μ̃ u_46: unit.
+              <"2" | k_23>)), μ̃ u_48: unit.
+          <"1" | k_23>)), μ̃ u_50: unit.
+      <"0" | k_23>))
+
+def idyll:Prelude/showInt (n_52: i64; k_53: ptr) ! {} =
+  prim lt(n_52, 0; μ̃ v__54: bool.
+    prim if(v__54; μ̃ u_59: unit.
+      prim sub(0, n_52; μ̃ v_57: i64.
+        idyll:Prelude/negativeDigits(idyll:Prelude/digitFuel, v_57; k_53)), μ̃ u_60: unit.
+      idyll:Prelude/negativeDigits(idyll:Prelude/digitFuel, n_52; μ̃ v_58: str.
+        prim concatStrings(["-", v_58]; k_53))))
+
+def idyll:Main/fnk <'k_65 = d_k_64> (d_k_64: desc, n_66: i64; k_67: ptr) ! {} =
+  <n_66 | k_67>
+
+def idyll:Main/ap (h_69: ptr; k_70: ptr) ! {} =
+  <h_69 | apply(desc(i64); μ̃ g_71: ptr.
+    <g_71 | apply(12; k_70)>)>
+
+def idyll:Main/mkg (h_73: ptr; k_74: ptr) ! {} =
+  <h_73 | apply(desc(i64); μ̃ g_79: ptr.
+    <idyll:Prelude/List.Nil | μ̃ v_83: ptr.
+      <idyll:Prelude/List."::"(2, v_83) | μ̃ v_82: ptr.
+        <idyll:Prelude/List."::"(1, v_82) | μ̃ v_80: ptr.
+          <g_79 | apply(v_80; μ̃ g_81: ptr.
+            <g_81 | apply("hello"; μ̃ v_78: ptr.
+              idyll:Main/q(desc(unit), v_78; k_74))>)>>>>)>
+
+def idyll:Prelude/negativeDigits (fuel_84: ptr, n_85: i64; k_86: ptr) ! {} =
+  <fuel_84 | case {
+    idyll:Prelude/DigitFuel.Spent =>
+      <"" | k_86>;
+    idyll:Prelude/DigitFuel.More(fuel_88: ptr) =>
+      prim sub(0, 10; μ̃ v_98: i64.
+        prim lt(v_98, n_85; μ̃ v__89: bool.
+          prim if(v__89; μ̃ u_96: unit.
+            prim div(n_85, 10; μ̃ v_94: i64.
+              idyll:Prelude/negativeDigits(fuel_88, v_94; μ̃ v_90: str.
+                prim mod(n_85, 10; μ̃ v_93: i64.
+                  prim sub(0, v_93; μ̃ v_92: i64.
+                    idyll:Prelude/digitString(v_92; μ̃ v_91: str.
+                      prim concatStrings([v_90, v_91]; k_86)))))), μ̃ u_97: unit.
+            prim sub(0, n_85; μ̃ v_95: i64.
+              idyll:Prelude/digitString(v_95; k_86)))))
+  }>
+
+def idyll:Main/sum (x_99: ptr; k_100: ptr) ! {} =
+  <x_99 | case {
+    idyll:Prelude/List.Nil =>
+      <0 | k_100>;
+    idyll:Prelude/List."::"(x_102: i64, r_104: ptr) =>
+      idyll:Main/sum(r_104; μ̃ v_105: i64.
+        prim add(x_102, v_105; k_100))
+  }>
+
+def idyll:Main/q <'k_108 = d_k_107> (d_k_107: desc, x_109: ptr; k_110: ptr) ! {} =
+  <x_109 | case {
+    idyll:Main/G.G(n_112: ptr, s_114: str) =>
+      idyll:Main/sum(n_112; μ̃ v_115: i64.
+        <idyll:Prelude/Pair.Pair(v_115, s_114) | k_110>)
+  }>
+
+def idyll:Main/"#escape" (s_128: str; k_130: ptr) ! {} =
+  prim stringByteLength(s_128; μ̃ n_129: i64.
+    idyll:Main/"#escape".go(s_128, 0, 0, n_129, ""; k_130))
+
+def idyll:Main/"#escape".go (s_131: str, start_132: i64, i_133: i64, n_134: i64, acc_135: str; k_136: ptr) ! {} =
+  prim eq(i_133, n_134; μ̃ u_147: unit.
+    prim stringByteAt(s_131, i_133; μ̃ u_146: u8.
+      prim toInt(u_146; μ̃ b_137: i64.
+        idyll:Main/"#escape".byte(b_137; μ̃ e_138: str.
+          prim add(i_133, 1; μ̃ j_140: i64.
+            prim stringByteLength(e_138; μ̃ len_139: i64.
+              prim eq(len_139, 0; μ̃ u_144: unit.
+                prim stringSlice(s_131, start_132, i_133; μ̃ run_141: str.
+                  prim concatStrings([acc_135, run_141, e_138]; μ̃ acc_142: str.
+                    idyll:Main/"#escape".go(s_131, j_140, j_140, n_134, acc_142; k_136))), μ̃ u_145: unit.
+                idyll:Main/"#escape".go(s_131, start_132, j_140, n_134, acc_135; k_136))))))), μ̃ u_148: unit.
+    prim stringSlice(s_131, start_132, n_134; μ̃ run_143: str.
+      prim concatStrings([acc_135, run_143]; k_136)))
+
+def idyll:Main/"#escape".byte (b_149: i64; k_150: ptr) ! {} =
+  prim eq(b_149, 34; μ̃ u_173: unit.
+    prim eq(b_149, 92; μ̃ u_171: unit.
+      prim eq(b_149, 10; μ̃ u_169: unit.
+        prim eq(b_149, 9; μ̃ u_167: unit.
+          prim eq(b_149, 13; μ̃ u_165: unit.
+            prim eq(b_149, 0; μ̃ u_163: unit.
+              prim eq(b_149, 127; μ̃ u_161: unit.
+                prim lt(b_149, 32; μ̃ u_159: unit.
+                  <"" | k_150>, μ̃ u_160: unit.
+                  prim div(b_149, 16; μ̃ hi_151: i64.
+                    prim mod(b_149, 16; μ̃ lo_152: i64.
+                      prim add(hi_151, 1; μ̃ hi_153: i64.
+                        prim add(lo_152, 1; μ̃ lo_154: i64.
+                          prim stringSlice("0123456789abcdef", hi_151, hi_153; μ̃ d_155: str.
+                            prim stringSlice("0123456789abcdef", lo_152, lo_154; μ̃ d_156: str.
+                              prim eq(hi_151, 0; μ̃ u_157: unit.
+                                prim concatStrings(["\\u{", d_155, d_156, "}"]; k_150), μ̃ u_158: unit.
+                                prim concatStrings(["\\u{", d_156, "}"]; k_150))))))))), μ̃ u_162: unit.
+                prim div(b_149, 16; μ̃ hi_151: i64.
+                  prim mod(b_149, 16; μ̃ lo_152: i64.
+                    prim add(hi_151, 1; μ̃ hi_153: i64.
+                      prim add(lo_152, 1; μ̃ lo_154: i64.
+                        prim stringSlice("0123456789abcdef", hi_151, hi_153; μ̃ d_155: str.
+                          prim stringSlice("0123456789abcdef", lo_152, lo_154; μ̃ d_156: str.
+                            prim eq(hi_151, 0; μ̃ u_157: unit.
+                              prim concatStrings(["\\u{", d_155, d_156, "}"]; k_150), μ̃ u_158: unit.
+                              prim concatStrings(["\\u{", d_156, "}"]; k_150))))))))), μ̃ u_164: unit.
+              <"\\0" | k_150>), μ̃ u_166: unit.
+            <"\\r" | k_150>), μ̃ u_168: unit.
+          <"\\t" | k_150>), μ̃ u_170: unit.
+        <"\\n" | k_150>), μ̃ u_172: unit.
+      <"\\\\" | k_150>), μ̃ u_174: unit.
+    <"\\\"" | k_150>)
+
+def idyll:Main/"#items (Int, String)" (x_122: ptr; k_123: ptr) ! {} =
+  <x_122 | case {
+    idyll:Prelude/Pair.Pair(f_124: i64, f_125: str) =>
+      idyll:Prelude/showInt(f_124; μ̃ s_126: str.
+        idyll:Main/"#escape"(f_125; μ̃ e_175: str.
+          prim concatStrings(["\"", e_175, "\""]; μ̃ s_127: str.
+            prim concatStrings([s_126, ", ", s_127]; k_123))))
+  }>
+
+def idyll:Main/"#show (Int, String)" (x_176: ptr; k_177: ptr) ! {} =
+  idyll:Main/"#items (Int, String)"(x_176; μ̃ s_178: str.
+    prim concatStrings(["(", s_178, ")"]; k_177))
+
+def idyll:Main/"#items (Int, Int, String)" (x_118: ptr; k_119: ptr) ! {} =
+  <x_118 | case {
+    idyll:Prelude/Pair.Pair(f_120: i64, f_121: ptr) =>
+      idyll:Prelude/showInt(f_120; μ̃ s_179: str.
+        idyll:Main/"#items (Int, String)"(f_121; μ̃ s_180: str.
+          prim concatStrings([s_179, ", ", s_180]; k_119)))
+  }>
+
+def idyll:Main/"#show (Int, Int, String)" (x_181: ptr; k_182: ptr) ! {} =
+  idyll:Main/"#items (Int, Int, String)"(x_181; μ̃ s_183: str.
+    prim concatStrings(["(", s_183, ")"]; k_182))
+
+def idyll:Main/"#entry" (; k_116: ptr) =
+  <cocase {
+    apply(a_194: desc; k_197: ptr) ! {} =>
+      <cocase {
+        apply(a_195: i64; k_196: ptr) =>
+          idyll:Main/fnk(desc(unit), a_195; k_196)
+      } | k_197>
+  } | μ̃ v_193: ptr.
+    idyll:Main/ap(v_193; μ̃ v_184: i64.
+      <cocase {
+        apply(a_187: desc; k_192: ptr) ! {} =>
+          <cocase {
+            apply(a_188: ptr; k_191: ptr) ! {} =>
+              <cocase {
+                apply(a_189: str; k_190: ptr) ! {} =>
+                  <idyll:Main/G.G(a_188, a_189) | k_190>
+              } | k_191>
+          } | k_192>
+      } | μ̃ v_186: ptr.
+        idyll:Main/mkg(v_186; μ̃ v_185: ptr.
+          <idyll:Prelude/Pair.Pair(v_184, v_185) | μ̃ answer_117: ptr.
+            idyll:Main/"#show (Int, Int, String)"(answer_117; k_116)>)>)>

@@ -1,0 +1,16 @@
+-- | -- a local definition with a type argument solved to an associated type, judged with it
+-- | ap : {a b : Type} -> (a -> b) -> a -> b
+-- | ap f x = f x
+-- | trait Sz (a : Type) where
+-- |   K : Type
+-- |   key : a -> K
+-- | instance Sz Int where
+-- |   K = Int
+-- |   key n = n + 1
+-- | g1 : {a : Type} -> {auto d : [] Sz a} -> (x : [] a) -> Int -> List (K a)
+-- | g1 {a} x n = hh n
+-- |   where hh : Int -> List (K a)
+-- |         hh m = if m <= 0 then Nil else (ap (\y -> key y) x) :: hh (m - 1)
+-- | g1 3 2
+answer: 4 :: 4 :: Nil
+exit: 0

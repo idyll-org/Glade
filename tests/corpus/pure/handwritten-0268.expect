@@ -1,0 +1,20 @@
+-- | -- types with functions that have effects, none of them its own
+-- | effect Log where
+-- |   log : String -> ()
+-- | record Runner = { run : () -> Int ! Log, next : Int -> Int ! Div }
+-- | data Stream = Cons Int (() -> Stream ! Div)
+-- | data Prog (a : Type) = Ret a | Act (() -> Prog a ! Log)
+-- | data Tree = Leaf | Grow (Int -> Tree ! {Log, Div})
+-- | 
+-- | from : Int -> Stream
+-- | from n = if n >= 3 then Stream.Cons n (\u -> loop ()) else Stream.Cons n (\u -> from (n + 1))
+-- |   where
+-- |     loop : () -> Stream ! Div
+-- |     loop u = loop u
+-- | 
+-- | take : Int -> Stream -> List Int ! Div
+-- | take n (Stream.Cons x more) = if n <= 0 then Nil else x :: take (n - 1) (more ())
+-- | 
+-- | take 2 (from 0)
+answer: 0 :: 1 :: Nil
+exit: 0

@@ -1,0 +1,7 @@
+-- | -- a value with an erased field, alone
+-- | data T : Type where
+-- |   B : (p : [0] String) -> (n : Int) -> (q : [0] Int) -> T
+-- | 
+-- | T.B "gone" 5 6
+answer: B _ 5 _
+exit: 0

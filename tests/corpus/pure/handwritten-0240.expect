@@ -1,0 +1,12 @@
+-- | -- an erased field is shown as `_`, and the others are shown
+-- | data T : Type where
+-- |   A : (n : Int) -> T
+-- |   B : (p : [0] Int) -> (n : Int) -> T
+-- |   C : (p : [0] Int) -> T
+-- | 
+-- | m : Maybe T
+-- | m = Nothing
+-- | 
+-- | (T.A 3, T.B 4 5 :: T.C 6 :: Nil, Just (T.B 1 2), (m, 3, (Nil : List T)), #[T.C 1; T.A 2])
+answer: (A 3, (B _ 5) :: (C _) :: Nil, Just (B _ 2), (Nothing, 3, Nil), #[C _; A 2])
+exit: 0

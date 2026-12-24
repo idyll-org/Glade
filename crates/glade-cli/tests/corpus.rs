@@ -22,9 +22,14 @@ fn expect(text: &str) -> Expect {
     let mut answer = String::new();
     let mut status = 0;
     let mut nondeterministic = false;
+    let mut unterminated = false;
     for line in text.lines() {
         if line.trim() == "nondeterministic" {
             nondeterministic = true;
+        }
+        // no newline ends the last line printed: the answer follows it
+        if line.trim() == "unterminated" {
+            unterminated = true;
         }
         if let Some(rest) = line.strip_prefix("prints:") {
             prints.push_str(rest.strip_prefix(' ').unwrap_or(rest));
@@ -34,6 +39,9 @@ fn expect(text: &str) -> Expect {
         } else if let Some(rest) = line.strip_prefix("exit:") {
             status = rest.trim().parse().unwrap_or(-1);
         }
+    }
+    if unterminated {
+        prints.pop();
     }
     Expect {
         output: prints + &answer,

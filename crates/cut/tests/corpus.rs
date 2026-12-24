@@ -20,57 +20,22 @@ use std::path::{Path, PathBuf};
 /// with why. A program listed here that agrees fails the test, as one that
 /// is not in the corpus does, so that the list is only ever what is wrong
 /// today.
-const KNOWN_FAILURES: &[(&str, &str)] = &[("pure/handwritten-0115", STRAY_FIELD)];
+const KNOWN_FAILURES: &[(&str, &str)] = &[];
 
 /// The same for the AxCut machine, held to the answers the `.expect` files
 /// give.
 const MACHINE_KNOWN_FAILURES: &[(&str, &str)] = &[
-    ("handlers/handwritten-0148", BYTE_AT_I64),
-    ("handlers/handwritten-0156", BYTE_AT_I64),
-    ("handlers/tutorial-md-3434", BYTE_AT_I64),
-    ("pure/handwritten-0043", BYTE_AT_I64),
-    ("pure/handwritten-0087", BYTE_AT_I64),
-    ("pure/handwritten-0110", BYTE_AT_I64),
-    ("pure/handwritten-0111", BYTE_AT_I64),
-    ("pure/handwritten-0114", BYTE_AT_I64),
-    ("pure/handwritten-0115", STRAY_FIELD),
-    ("pure/handwritten-0116", BYTE_AT_I64),
-    ("pure/handwritten-0117", BYTE_AT_I64),
-    ("pure/handwritten-0119", BYTE_AT_I64),
-    ("pure/handwritten-0122", BYTE_AT_I64),
-    ("pure/handwritten-0124", BYTE_AT_I64),
-    ("pure/handwritten-0126", BYTE_AT_I64),
-    ("pure/handwritten-0128", BYTE_AT_I64),
-    ("pure/handwritten-0132", BYTE_AT_I64),
-    ("pure/handwritten-0133", BYTE_AT_I64),
-    ("pure/handwritten-0135", BYTE_AT_I64),
-    ("pure/handwritten-0138", BYTE_AT_I64),
-    ("pure/handwritten-0142", BYTE_AT_I64),
-    ("pure/handwritten-0147", BYTE_AT_I64),
-    ("pure/tutorial-0005", BYTE_AT_I64),
-    ("pure/tutorial-0006", BYTE_AT_I64),
-    ("pure/tutorial-0044", BYTE_AT_I64),
-    ("pure/tutorial-md-0380", BYTE_AT_I64),
-    ("pure/tutorial-md-0397", BYTE_AT_I64),
-    ("pure/tutorial-md-0409", BYTE_AT_I64),
-    ("pure/tutorial-md-0411", BYTE_AT_I64),
-    ("pure/tutorial-md-0421", BYTE_AT_I64),
-    ("pure/tutorial-md-0423", BYTE_AT_I64),
-    ("pure/tutorial-md-0437", BYTE_AT_I64),
-    ("pure/tutorial-md-0441", BYTE_AT_I64),
-    ("pure/tutorial-md-0456", BYTE_AT_I64),
-    ("pure/tutorial-md-0458", BYTE_AT_I64),
-    ("pure/tutorial-md-0475", BYTE_AT_I64),
-    ("pure/tutorial-md-1596", BYTE_AT_I64),
-    ("pure/tutorial-md-1807", BYTE_AT_I64),
-    ("pure/tutorial-md-2001", BYTE_AT_I64),
+    ("pure/handwritten-0216", ERASED_AS_TYPED),
+    ("pure/handwritten-0230", ERASED_AS_TYPED),
+    ("pure/handwritten-0231", ERASED_AS_TYPED),
+    ("pure/handwritten-0243", ERASED_AS_TYPED),
+    ("pure/handwritten-0269", ERASED_AS_TYPED),
+    ("pure/tutorial-md-5131", ERASED_AS_TYPED),
 ];
 
-const STRAY_FIELD: &str =
-    "Idyll's lowering builds `List.Nil` with a stray field, which a case then binds none of";
-
-const BYTE_AT_I64: &str = "Idyll binds what `stringByteAt` answers, a `u8`, at `i64`, \
-     which the machine's check of representations refuses";
+const ERASED_AS_TYPED: &str = "Idyll binds an erased parameter of a function that is a value \
+     at its type's representation, and its callers give it `()`, which the machine's check of \
+     representations refuses";
 
 struct Expect {
     /// The `prints:` lines, each with its newline.
@@ -94,9 +59,14 @@ fn expect(text: &str) -> Expect {
     let mut answer = String::new();
     let mut status = 0;
     let mut nondeterministic = false;
+    let mut unterminated = false;
     for line in text.lines() {
         if line.trim() == "nondeterministic" {
             nondeterministic = true;
+        }
+        // no newline ends the last line printed: the answer follows it
+        if line.trim() == "unterminated" {
+            unterminated = true;
         }
         if let Some(rest) = line.strip_prefix("prints:") {
             prints.push_str(rest.strip_prefix(' ').unwrap_or(rest));
@@ -106,6 +76,9 @@ fn expect(text: &str) -> Expect {
         } else if let Some(rest) = line.strip_prefix("exit:") {
             status = rest.trim().parse().unwrap_or(-1);
         }
+    }
+    if unterminated {
+        prints.pop();
     }
     Expect {
         prints,

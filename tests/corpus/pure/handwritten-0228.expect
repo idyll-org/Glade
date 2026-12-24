@@ -1,0 +1,21 @@
+-- | data Nat = Z | S Nat
+-- | use Nat.*
+-- | data Vec : Nat -> Type -> Type where
+-- |   Nil : Vec Z a
+-- |   Cons : a -> Vec n a -> Vec (S n) a
+-- | data Q : {n : Nat} -> {a : Type} -> Vec n a -> Type where
+-- |   MkQ : {n : Nat} -> {a : Type} -> {v : Vec n a} -> Q v
+-- | use Q.*
+-- | 
+-- | f : Q v -> Int
+-- | f q = 1
+-- | 
+-- | g : Q (Vec.Cons x v) -> Q v
+-- | g q = MkQ
+-- | 
+-- | h : (b : Q v) -> Q v -> Int
+-- | h b q = f b + f q
+-- | 
+-- | f (MkQ {Z} {Int} {Vec.Nil}) + f (MkQ {S Z} {Nat} {Vec.Cons Z Vec.Nil}) + f {Int} {Z} {Vec.Nil} MkQ
+answer: 3
+exit: 0

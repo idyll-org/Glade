@@ -1,0 +1,12 @@
+-- | -- and that calls what it is in
+-- | data Nat = Z | S Nat
+-- | f : Nat -> Int
+-- | f n = 1 + go n 0
+-- |   where
+-- |     go : Nat -> (best : [] Int) -> Int
+-- |     go Nat.Z best = best
+-- |     go (Nat.S m) best = let d = f m in if best < d then d else best
+-- | 
+-- | (f (Nat.S (Nat.S Nat.Z)))
+answer: 3
+exit: 0

@@ -1,0 +1,4 @@
+-- | half = if 1 == 1 then 2 else (abort "odd" : Int)
+-- | half + half
+answer: 4
+exit: 0

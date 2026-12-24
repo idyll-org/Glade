@@ -1,0 +1,12 @@
+-- | -- a vector drained from the front, through the tree and out of the last buffer
+-- | use Std.Collections.Vector as V
+-- | use Std.Collections.Vector (Vector)
+-- | 
+-- | drain : (v : Vector Int) -> (acc : Int) -> Int ! Div
+-- | drain v acc = case V.get v 0 of
+-- |   Nothing -> acc
+-- |   Just x -> drain (V.popFront v) (acc * 7 + x)
+-- | 
+-- | (drain (V.range 0 33) 0, drain (V.range 0 70) 0, drain (V.range 0 100) 0)
+answer: (6824747087661470352, 2569103545647587555, -7582575239304383886)
+exit: 0
