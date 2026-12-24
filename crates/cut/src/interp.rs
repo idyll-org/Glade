@@ -1397,7 +1397,7 @@ impl<'p> Machine<'p> {
                 (Value::Char(x), Value::Char(y)) if x == y => {}
                 (Value::Unit, Value::Unit) => {}
                 (Value::Str(x), Value::Str(y)) if x == y => {}
-                (Value::Desc(x), Value::Desc(y)) if x == y => {}
+                (Value::Desc(x), Value::Desc(y)) if held_alike(x) == held_alike(y) => {}
                 (Value::Data(x), Value::Data(y)) => {
                     if Rc::ptr_eq(x, y) {
                         continue;
@@ -2125,4 +2125,17 @@ fn compact_into<'p>(region: &RefCell<Region<'p>>, v: &Value<'p>) -> R<()> {
     r.slots += slots;
     r.roots.push(v.clone());
     Ok(())
+}
+
+/// What a descriptor says of a value: how it is held. A string is an object
+/// on the heap, held as every other pointer is, and what is boxed as `any`
+/// is too, so `desc(str)`, `desc(ptr)` and `desc(any)` are one descriptor at
+/// run time (`cut_rt::desc::REF`), and equal here. A front end that tests a
+/// descriptor against `desc(ptr)`, to know whether a value it holds as `any`
+/// is boxed, relies on it.
+fn held_alike(r: &Rep) -> &Rep {
+    match r {
+        Rep::Str | Rep::Any => &Rep::Ptr,
+        r => r,
+    }
 }
