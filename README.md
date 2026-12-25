@@ -26,8 +26,8 @@ own -- an abort, a division by zero -- is said on standard error with status
 ## Installing
 
 Idyll's install script installs `glade` beside `idyll`, from this
-repository's releases: `edge` is `main` as of its last push, and a version's
-tag is a stable release.
+repository's releases: `edge` is `main` as of its last push, `nightly` is
+`main` once a day, and a version's tag is a stable release.
 
 Every release lists the SHA-256 of its archives in `SHA256SUMS`, which the
 install script and idyllup check a download against, and each archive has a
@@ -57,6 +57,7 @@ uses from here:
 | `axcut`      | AxCut, the machine-level IR every runtime compiles, and its abstract machine |
 | `cut-rt`     | what the runtimes agree on: primitives, descriptors, the numeric tower, text and hashing, the operating system's services |
 | `cut-intern`, `cut-span` | interned names, and places in a source |
+| `scratch`    | directories for tests, removed when a test is over                        |
 
 Glade's own:
 
@@ -109,7 +110,9 @@ cargo test --workspace
 
 `tests/corpus` is Idyll's Cut corpus: every program of Idyll's test corpora
 and tutorial, with what Idyll's reference interpreter says running it gives.
-`crates/glade-cli/tests/corpus.rs` runs each on `glade` and holds it to that.
+`crates/glade-cli/tests/corpus.rs` runs each on `glade` and holds it to that,
+and `crates/cut/tests/corpus.rs` does the same with Cut's reference
+interpreter and the AxCut machine.
 `scripts/corpus.sh` copies a newer one from Idyll.
 
 ## AI disclosure

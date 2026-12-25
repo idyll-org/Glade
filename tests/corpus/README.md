@@ -21,13 +21,16 @@ Each program is two files:
   - `answer:` with its answer as the REPL writes it, which the Cut computes
     and prints as its `answer str` (absent for `answer none`);
   - `exit:` with its exit status;
+  - `unterminated`, if no newline ends the last line it prints, when the
+    answer follows that line's text directly;
   - `nondeterministic`, if it uses random numbers or the clock, when what
     it prints cannot be expected again and only its exit status is checked.
 
 So a program's whole standard output is its `prints:` lines, each followed
-by a newline, then its `answer:` text with no newline after it; and its exit
-status is `exit:`. That is what `glade run` gives: what the program wrote, then the
-`answer str` exactly as it is.
+by a newline (but the last, if `unterminated` is there), then its `answer:`
+text with no newline after it; and its exit status is `exit:`. That is what
+`glade run` gives: what the program wrote, then the `answer str` exactly as it
+is.
 
 The answers are Idyll's reference interpreter's, its specification
 (`idyll-eval/` in Idyll), so that no runtime is checked against itself.
@@ -47,6 +50,9 @@ root:
 
 ```sh
 cargo test -p glade-cli --test corpus
+cargo test -p cut --test corpus
 ```
 
-`crates/glade-cli/tests/corpus.rs` does the running, on `glade`.
+The first (`crates/glade-cli/tests/corpus.rs`) runs them on `glade`, and the
+second (`crates/cut/tests/corpus.rs`) on Cut's reference interpreter and on
+the AxCut machine.
