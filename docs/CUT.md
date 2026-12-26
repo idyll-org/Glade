@@ -1,8 +1,9 @@
 # The cut IRs: what a front end hands the back end
 
-**Status: draft v0, second revision, for review.** Nothing here is frozen.
-Idyll's front end reviews it from its side before it becomes v0. Where a
-choice is still open it says so, under [Open questions](#open-questions).
+**Status: version 0, built and in use.** Every program Idyll runs or builds
+is handed to Glade or Silo as this text. It is not frozen: a choice that is
+still open is under [Open questions](#open-questions), and an `any` that holds
+a number or another word is the one thing described here that is not built.
 
 This is the contract between Idyll's front end and the back end that its
 runtimes, Glade and Silo, share: the IRs a front end produces, as text, and
@@ -38,14 +39,13 @@ does reach it is described here, and nothing else is.
   to Stock Hardware_, OOPSLA 2025). It keeps only machine-level passes, and the
   runtimes compile it: Glade to bytecode, Silo to LLVM.
 
-A front end produces Cut only. AxCut's text form exists for the back end's own
-tests and for debugging: what Cut lowered to, written down. A front end may
-emit it while Cut is being built, but must not depend on it afterwards.
+A front end produces Cut only. AxCut is printed and never read: its text is
+what Cut lowered to, written down for a person to look at.
 
 | crate    | holds                                                                                                   |
 | -------- | ------------------------------------------------------------------------------------------------------- |
 | `cut-rt` | the runtime interface: primitives, descriptors, the numeric tower, text and hash rules, roles, evidence |
-| `axcut`  | AxCut, its abstract machine, and (to come) its text format                                              |
+| `axcut`  | AxCut, its abstract machine, and its printer                                                            |
 | `cut`    | Cut, its text format, its reference interpreter, and its lowering to AxCut                              |
 
 None of them depends on any front end. They live in `crates/` beside Glade's
@@ -79,7 +79,7 @@ definitions are inlined and its twins made (see
 [Tail recursion modulo context](#tail-recursion-modulo-context)), and
 `glade emit` prints `bytecode`, `asm` and `image` too, to the file `-o`
 names. They are for a front end's tools to show the back end's lowering
-beside its own. Like AxCut's text form, what they print is not a contract.
+beside its own. What they print is not a contract.
 
 ## Representations
 
@@ -132,8 +132,10 @@ reaches the IR at all.
 
 `any` is for a value whose representation depends on data the front end
 erased, such as a type computed from a proof. Such a value is boxed, and a
-runtime reads what it is from the value. It is part of v0's grammar but not yet
-implemented: a lowering that meets one reports it as unsupported.
+runtime reads what it is from the value. There is no box for a word yet, so an
+`any` holds what is a box already, a `ptr` or a `str`, and a program that can
+be seen to give one an `i64`, a `bool` or any other word is refused
+(`crates/cut/src/any.rs`).
 
 ## Names and symbols
 
@@ -175,10 +177,10 @@ A constructor is named after its type, as a segment of the type's path:
 `idyll:Prelude/Maybe.Just`. Within one program, constructors also have tags,
 which the back end gives them. A front end writes symbols, never tags.
 
-**Exported symbols.** A definition its language makes public is _exported_.
-Its symbol is visible to every program it is linked into, with its signature
-(see [Exports and imports](#exports-and-imports)). Other definitions are local
-to their package, and the back end may rename them.
+**A program is whole.** What a symbol names is declared or defined in the same
+text: the back end links nothing, and a front end that compiles its packages
+apart puts their texts together. Only what C calls is
+[exported](#exports-to-c), by a name of its own.
 
 ## A program
 
@@ -205,12 +207,12 @@ continuation. `answer` says what becomes of its result:
 
 - `answer none`: nothing is printed. A program `idyll run` runs is this.
 - `answer str`: the result is a string, and is printed. A REPL's trailing
-  expression is this: the front end wraps it in its own to-string first, since
-  the runtimes turn no value but a string into text (see
+  expression is this: the front end wraps it in its own to-string first (see
   [Primitives](#primitives)).
 
-A program with no `entry` is a library: it is linked into others, and runs
-nothing of its own.
+A program with no `entry` is a library of what it
+[exports to C](#exports-to-c). One that exports nothing either has nothing to
+run, and is refused.
 
 ### Top-level values
 
@@ -247,9 +249,10 @@ data idyll:Prelude/Maybe <'a> { None; Just('a) }
 
 A constructor's symbol is its type's followed by its name:
 `idyll:Prelude/List."::"`. The back end gives the constructors tags in the
-order declared, and knows from this which constructors a `case` must cover to
-be exhaustive. A field of a type's representation variable has that variable's
-representation, with the descriptor whatever the value was built with.
+order declared. A `case` need not cover them all: one given a constructor it
+has no arm for stops the program. A field of a type's representation variable
+has that variable's representation, with the descriptor whatever the value was
+built with.
 
 The names are for diagnostics: a run-time error that has to say what it was
 given names the constructor. How a language prints its values, such as
@@ -316,9 +319,10 @@ native {
 ```
 
 The payload and answer must have the representations the runtime operation
-takes and gives, from the table below. **Native also means unhandled:** an
-operation that is not bound here, and that no handler answers, is an error
-when the program is lowered, not when it runs.
+takes and gives, from the table below. An operation that is not bound here,
+and that no handler answers, stops the program where it is performed
+(`unhandled effect idyll:App/Ask.ask`). It is not refused before then, since a
+function that performs it may never be called.
 
 The runtime's operations, as Glade and Silo perform them today. An operation
 takes one value: one that takes several takes them as a tuple (`(str, str)`).
@@ -334,6 +338,9 @@ a `str` error.
 | `Console.writeError`                               | `str`                        | `unit`: to standard error, after standard output is flushed |
 | `Console.readLine`                                 | `unit`                       | optional `str`                                              |
 | `Console.readExact`                                | `i64`, a byte count          | optional `str`                                              |
+| `Console.rawMode`                                  | `bool`, on or off            | `bool`: whether it could; not on Windows                    |
+| `Console.readKey`                                  | `unit`                       | `(i64, str, i64)`: a key's code, its text, its modifiers (`cut_rt::terminal`) |
+| `Console.terminalSize`                             | `unit`                       | `(i64, i64)`, columns and rows                              |
 | `Fs.readToString`                                  | `str`, a path                | fallible `str`                                              |
 | `Fs.readBytes`                                     | `str`                        | fallible array of `u8`                                      |
 | `Fs.writeString`, `Fs.appendString`                | `(str, str)`                 | fallible `unit`                                             |
@@ -345,7 +352,8 @@ a `str` error.
 | `Fs.readDir`                                       | `str`                        | fallible sequence of `str`, the entries' names              |
 | `Fs.metadata`                                      | `str`                        | fallible `file-meta`                                        |
 | `Fs.exists`, `Fs.isFile`, `Fs.isDir`               | `str`                        | `bool`                                                      |
-| `Process.spawn`, `Process.status`                  | a command: see `Std.Process` | fallible result                                             |
+| `Process.spawn`                                    | a command: see below         | fallible `(i64, str, str)`: status, output, error output    |
+| `Process.status`                                   | a command                    | fallible `i64`, its status; it writes to this program's own output |
 | `Process.exit`                                     | `i64`                        | does not return                                             |
 | `Process.currentPid`                               | `unit`                       | `i64`                                                       |
 | `Process.currentExe`                               | `unit`                       | `str`                                                       |
@@ -355,6 +363,8 @@ a `str` error.
 | `Process.getEnv`                                   | `str`                        | optional `str`                                              |
 | `Process.setEnv`                                   | `(str, str)`                 | `unit`                                                      |
 | `Process.removeEnv`                                | `str`                        | `unit`                                                      |
+| `Process.covered`                                  | `bool`                       | `i64`: how much of the program has been reached, for a fuzzer; 0 on Silo |
+| `Process.ffiOpen` and the other `Process.ffi`_X_   | see `Std.Ffi`                | calls into C, and its memory (`cut_rt::ffi`)                |
 | `Random.nextInt`, `Random.nextSeed`                | `unit`                       | `i64`                                                       |
 | `Random.nextFloat`                                 | `unit`                       | `f64`, in `[0, 1)`                                          |
 | `Random.intBetween`                                | `(i64, i64)`                 | `i64`                                                       |
@@ -374,6 +384,10 @@ a `str` error.
 | `Net.tlsConnect`, `Net.tlsAccept`                  | `(i64, str, str)`: see `Std.Tls` | fallible `i64`, the session that takes the stream's place |
 | `Entropy.secureBytes`                              | `i64`, how many              | array of `u8` from the OS's secure generator; a count below 0 or past 2^20 stops the program |
 
+A command is `(str, ptr, ptr, ptr)`: the program, a sequence of its
+arguments, an optional directory to run it in, and a sequence of `(str, str)`
+to set in its environment.
+
 A sequence a runtime makes -- `Process.argv`'s, and any other an operation
 answers as a sequence -- is a vector if the program declares the vector roles,
 and a plain array of its elements if it does not. So a language without
@@ -386,33 +400,23 @@ its code over those two. `Test.fail` is for a failed assertion, which a test
 runner reads. The IR's `error` takes only a literal, and is for the back end's
 own use.
 
-This table is checked against the runtimes before v0 is frozen. A
-language's `println` and similar conveniences are its own code over these; a
-language binds the operation it means to the runtime's that does it.
+The reference interpreter performs most of these: not the sockets, the
+terminal, calls into C, running another program, `Console.readExact` or
+`Fs.metadata`. A language's `println` and similar conveniences are its own
+code over these; a language binds the operation it means to the runtime's that
+does it.
 
-### Exports and imports
+### Exports to C
 
 ```text
-export idyll:Json@1.2.0/Value.parse : (str; ptr) -> ptr ! { }
-import idyll:Prelude/List.map : <'a = da, 'b = db; e: Effect> (da: desc, db: desc, f: ptr, xs: ptr; k: ptr) ! { e }
+export "json_depth" = idyll:Json@1.2.0/depth -> i64
 ```
 
-A signature gives, in order:
-
-- the representation variables, each bound to the descriptor parameter that
-  carries it;
-- the effect variables, each with its kind;
-- the parameters with their representations;
-- the operations the definition may perform, and the effect variables it
-  passes on, after `!`.
-
-The effect part is what lets an importer's lowering check that every operation
-is handled or native, and pass evidence. An import is checked against the
-export it names when programs are linked.
-
-Values cross between languages as representations only. A value of a type the
-other language does not declare crosses as a `ptr`, opaque to it. Roles are
-per language, so one language's list is not the other's.
+An export gives the name C calls a definition by, the definition, and the
+representation of what it answers. The definition has one continuation and no
+representation variables, and takes and answers what C has a type for: an
+integer, `f64`, `f32`, `bool`, `char`, and `unit` for nothing. A program with
+an export is built as a shared library of them.
 
 ## Cut: the upper IR
 
@@ -437,12 +441,14 @@ p ::= x                                     a variable
                                             codata: an object with methods
     | record { l = p, ... }                 a record
     | [p, ...]                              an array
+    | #tuple(p, ...)                        a tuple
 
 c ::= k                                     a continuation variable
     | halt                                  the end: a val's value, the entry's answer
     | μ̃ x: rep. s                           bind the value to x, then s
     | case { K(x: rep, ...) => s; ...; _ => s }
-                                            take data apart
+                                            take data apart; `#tuple(x: rep, ...)`
+                                            is a pattern too
     | m(p, ...; c, ...)                     call method m, with arguments and continuations
 
 s ::= <p | c>                               the cut: give p to c
@@ -452,6 +458,12 @@ s ::= <p | c>                               the cut: give p to c
     | handle ... | perform ...              effects: see Effects
     | error "message"
 ```
+
+The parser, `crates/cut/src/parse.rs`, is the exact syntax. A string or a
+character is written with the escapes `\n`, `\t`, `\r`, `\0`, `\"`, `\'`,
+`\\` and `\u{1F600}`, and a float with a digit on each side of its point.
+Examples here write a constructor by its last segment, to be short; a program
+writes its whole symbol, `idyll:Prelude/List.Nil`.
 
 Every binder carries a representation, a continuation's included (`k: ptr`):
 `μ̃ x: i64. s`, `case { "::"(h: 'a, t: ptr) => ... }`, `cocase { apply(x: i64;
@@ -478,11 +490,13 @@ lifted to the top level by the front end, with what it closes over as extra
 parameters.
 
 **Reserved hints.** A binder may carry hints the back end may use and must not
-need, written after its representation with `@`: `x: ptr @once`,
-`x: ptr @0..1`. Idyll's grades are the intended source, for Silo's
-linearisation to skip uniqueness checks or place drops. v0 parses and ignores
-them. One hint is read: `@"name" "type"`, what the source calls the binder,
-for a debugger (see [Positions and names](#positions-and-names-a-program-to-debug)).
+need, written after its representation with `@`: `x: ptr @once`, `x: ptr
+@0..1`. Idyll's grades are the intended source, for Silo's linearisation to
+skip uniqueness checks or place drops. v0 parses them on a parameter, a field
+or a `let` and ignores them; on a `μ̃`'s binder the parser does not see where
+one ends yet. One hint is read: `@"name" "type"`, what the source calls the
+binder, for a debugger (see [Positions and
+names](#positions-and-names-a-program-to-debug)).
 
 A statement may be written at a position, `@S:a-b s`, which does nothing but
 say where `s` came from: see the same section.
@@ -494,7 +508,8 @@ AxCut machine, Glade and Silo must all agree with it.
 
 ## Primitives
 
-`prim op(args; continuations)` runs a primitive of `cut_rt::Prim`. Most
+`prim op(args; continuations)` runs a primitive of `cut_rt::Prim`, by its name
+there with a small first letter: `Prim::ArrayLen` is `arrayLen`. Most
 take one continuation, which receives the result. A test takes two, false
 first:
 
@@ -533,6 +548,9 @@ the reference interpreter agree on:
 - `div` or `mod` by zero is a run-time error, "division by zero" or "modulo by
   zero". It is never undefined.
 
+Floats have primitives of their own: `addF`, `subF`, `mulF` and `divF`, and
+the tests `ltF`, `gtF`, `leF` and `geF`.
+
 A record is built by `record { l = p, ... }` and taken apart a field at a
 time, by its label -- written as a string literal, since it is a name the back
 end is given and not a value the program computes:
@@ -554,17 +572,20 @@ status 1, as a run-time error does; in a thread other than the first it fails
 that thread. It never answers, so its continuation may take any
 representation, and it is no effect: no handler sees it.
 
-**The runtimes turn no value into text but a string.** There is no generic
-`show`: a language converts its values to strings in its own code, an
-integer's digits included (`/`, `%`, digit literals and `concatStrings`), and
-prints the string with `Console.writeOutput`. What a value looks like as text
-is the language's to decide, and is the same on every runtime because it is
-ordinary code.
+**What a value looks like as text is the language's to decide.** A language
+converts its values to strings in its own code, which is the same on every
+runtime because it is ordinary code, and prints the string with
+`Console.writeOutput`. Two primitives write a value as a runtime sees it:
+`display`, a string as itself, and `show`, a string in quotes. Idyll's front
+end gives `display` its numbers and nothing else: data comes out as the
+runtime writes it, `S(Z)`, and not as Idyll does.
 
 The sized integers do the same at their width. A conversion to one is named
-for its type, as it is in source: `toUInt8`, `toInt32`. The full list of primitives,
-with what each takes and answers, is `cut_rt::Prim`. The spec will quote it
-as a table before v0 is frozen.
+for its type, as it is in source: `toUInt8`, `toInt32`. The full list of
+primitives, with what each takes and answers, is `cut_rt::Prim`: it has the
+bitwise ones, `Ref`s and mutable arrays, compact regions, threads, channels
+and transactions besides those here. The reference interpreter runs no thread,
+channel or transaction.
 
 One primitive is the back end's own: `prim setField(dst, i, v; k)` writes `v`
 into field `i` of the constructor `dst` and answers `unit`. Data is immutable
@@ -888,8 +909,8 @@ A program to run is lowered through `lower::optimized`, which runs
 back end is rewritten, with nothing written in the front end's language.
 `cut`'s own tests check that the rewritten program answers what the written
 one does (`crates/cut/tests/trmc.rs`, every program of
-`crates/cut/tests/programs.rs`, and Idyll's corpus where `CUT_CORPUS` names
-it: 248 of its programs, 15 of them rewritten).
+`crates/cut/tests/programs.rs`, and Idyll's corpus in
+`crates/cut/tests/corpus.rs`).
 
 ### Measurements
 
@@ -897,7 +918,9 @@ On the Windows desktop (x86-64), shared with other work, so a few percent
 either way is noise: wall time, the shortest of five runs (or of seven, taken
 alternately, for the trees), and the process's peak working set. Programs
 compiled to Cut by a front end, then by the back end with the rewrite and
-with `IDYLL_CUT_TRMC=0`; Glade's are ahead-of-time executables.
+with `IDYLL_CUT_TRMC=0`; Glade's are ahead-of-time executables. They were taken
+when the rewrite was made, with programs that are not kept here: read them as
+one column against the other, not as today's times.
 
 | program                                       | Glade, with      | Glade, without    | Silo, with      | Silo, without         |
 | --------------------------------------------- | ---------------- | ----------------- | --------------- | --------------------- |
@@ -994,21 +1017,31 @@ also name one definition and give its arguments as Cut, to debug it alone
 ## AxCut: the lower IR
 
 AxCut's statements are listed in `axcut` (`Statement`, `Extern`), and
-its abstract machine is `axcut::machine`. The text form is what
-`Program::pretty` prints, with representations on every binder and a version
-line:
+its abstract machine is `axcut::machine`. This is what `glade emit axcut`
+prints of a definition `double` and a `main` that calls it, with
+`IDYLL_CUT_INLINE=0` so that the call is still there:
 
 ```text
-axcut 0
-roles { none = idyll:Prelude/Maybe.None, some = idyll:Prelude/Maybe.Just, ... }
-tags  { idyll:Prelude/Maybe.None = 0, idyll:Prelude/Maybe.Just = 1, ... }
-
-def #0 (v1: ptr)  (entry)
-  extern lit 41() -> (v1: ptr, v2: i64);
-  extern Add .. 1(v2) -> (v1: ptr, v2: i64, v3: i64);
-  substitute [v3, v1] in (v3: i64, v1: ptr)
+-- idyll:App/double (L0)
+(v0, v1, v2) =>
+  extern Add(v0, v0) -> (v3, v0, v1, v2);
+  substitute [v1, v3] in (v1, v3)
     invoke v1#0
+
+-- idyll:App/main (L1)
+(v4, v5) =>
+  extern lit Int(21)() -> (v6, v4, v5);
+  new v9 [v4, v5] {
+    #0 (v4, v5, v7) =>
+      extern lit Unit() -> (v8, v4, v5, v7);
+      substitute [v4, v8] in (v4, v8)
+        invoke v4#0
+  };
+  substitute [v6, v9, v5] in (v6, v9, v5)
+    jump #0
 ```
+
+The last parameter of each is the [evidence](#evidence).
 
 | statement                                                | what it does                                    |
 | -------------------------------------------------------- | ----------------------------------------------- |
@@ -1049,37 +1082,31 @@ thread starts with the empty evidence.
 the evidence to the first entry with its key. If none has it, the runtime
 performs the operation the `native` table binds it to.
 
-A front end that produces Cut never builds evidence; the lowering does. This
-section is for the back end's implementers, and for a front end emitting AxCut
-directly in the meantime, which must build exactly these constructors.
+A front end never builds evidence; the lowering does. This section is for the
+back end's implementers.
 
 ## Versions
 
-The first line of either IR's text is its name and version: `cut 0`,
-`axcut 0`. A reader refuses a version it does not know rather than guessing,
-and says which it found. Adding a primitive or a runtime operation does not
-change the version, since an old reader refuses the unknown name. Changing a
-statement, a representation, or what the table means does. Positions,
-`source` and shown names are still `cut 0`: a reader that does not know them
-refuses a program that has them, and one with none is the program it was.
+The first line of a program is `cut 0`: the IR's name and version. The reader
+refuses a version it does not know rather than guessing, and says which it
+found. Adding a primitive or a runtime operation does not change the version,
+since an old reader refuses the unknown name. Changing a statement, a
+representation, or what the table means does.
 
 ## Open questions
 
 1. **Vectors.** The vector roles describe one tree vector, and a runtime
    answers a sequence as a plain array to a program that does not declare them.
-   A language whose own vectors are flat, as Idyll's planned `Array n a` is,
-   may later want a flat-vector role, so that it gets its own type rather than
-   a bare array. Not needed for v0.
-2. **`any`.** A boxed self-describing value is new to both runtimes, which
-   today rely on descriptors for every value whose representation is not known
-   statically. It needs a box with a descriptor in it, and primitives that
-   accept one where they accept a `'a`. In v0's grammar, implemented later.
-3. **Cut's concrete syntax.** The grammar above is for reading. The parser will
-   settle exact rules for binders, literals and separators, and this document
-   will quote them before v0 is frozen, since front ends emit the text.
-4. **The primitive and operation tables.** Both are to be generated from
-   `cut-rt` and checked against the runtimes before v0 is frozen, so the
-   document cannot drift from what runs.
-5. **Multi-shot on Glade.** Glade could copy its heap frame chunks to resume a
+   A language whose own vectors are flat may later want a flat-vector role, so
+   that it gets its own type rather than a bare array. Not needed for v0.
+2. **`any`.** Both runtimes rely on descriptors for every value whose
+   representation is not known statically. An `any` that can hold a word needs
+   a box with a descriptor in it, and primitives that accept one where they
+   accept a `'a`.
+3. **The primitive and operation tables.** The operations' table is kept by
+   hand, and the primitives have none. Both are to be generated from `cut-rt`
+   and checked against the runtimes before v0 is frozen, so that the document
+   cannot drift from what runs.
+4. **Multi-shot on Glade.** Glade could copy its heap frame chunks to resume a
    continuation twice. That is acceptable as an optimisation, as long as Cut's
    meaning does not change and both runtimes agree on the shared corpus.
