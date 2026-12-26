@@ -159,10 +159,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # On the oldest Ubuntu there is a runner for: a program linked
+          # against a newer glibc than a system has says so each time it
+          # starts there, or does not start. When GitHub retires these
+          # runners, build in a container of an old enough system instead.
           - target: x86_64-unknown-linux-gnu
-            os: ubuntu-latest
+            os: ubuntu-22.04
           - target: aarch64-unknown-linux-gnu
-            os: ubuntu-24.04-arm
+            os: ubuntu-22.04-arm
           - target: x86_64-apple-darwin
             os: macos-15-intel
           # Built on the Intel Mac, for Apple silicon: GitHub has had no free
