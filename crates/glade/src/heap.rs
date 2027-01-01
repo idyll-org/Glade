@@ -112,7 +112,7 @@ use std::time::{Duration, Instant};
 
 use crate::evacuate::Evacuation;
 use crate::mark;
-use crate::object::{self, Head, forward, forwarded, write_header};
+use crate::object::{self, Head, forward, forwarded, points, write_header};
 use crate::old::{self, OLD_BASE, Old};
 use crate::region::{Block, Region};
 use crate::value::{Addr, Value, Word};
@@ -1391,11 +1391,12 @@ impl Heap {
         }
         debug_assert!(a < REGION_BASE, "a region is immutable");
         let _held = self.marking.is_some().then(|| lock(&self.mutation));
-        if self.marking.is_some() && was == desc::REF {
-            let x = self.old.get(s) as Addr;
-            if x >= OLD_BASE {
-                self.satb.push(x);
-            }
+        if self.marking.is_some()
+            && was == desc::REF
+            && let Some(x) = crate::value::ref_addr(self.old.get(s))
+            && x >= OLD_BASE
+        {
+            self.satb.push(x);
         }
         self.old.put_field(s, v.bits(), v.addr().is_some());
         if was != v.desc() {
@@ -1581,7 +1582,9 @@ impl Heap {
         // black, and one put back is live -- neither needs the marker to look.
         let slots = frame_slots(&self.old, self.fcur, self.fsp, &self.detached);
         for slot in slots {
-            let x = self.old.get(slot) as Addr;
+            let Some(x) = crate::value::ref_addr(self.old.get(slot)) else {
+                continue;
+            };
             if x >= REGION_BASE {
                 self.mark_region_at(x);
             } else if x >= OLD_BASE {
@@ -1747,7 +1750,9 @@ impl Heap {
             let mut slots = Vec::new();
             chunk_slots(gc.old, chunk, end, &mut slots);
             for slot in slots {
-                let x = gc.old.get(slot) as Addr;
+                let Some(x) = crate::value::ref_addr(gc.old.get(slot)) else {
+                    continue;
+                };
                 // Into the nursery: moved with what it points at. Into a
                 // region: what keeps the region alive, when this collection
                 // is the whole.
@@ -1784,8 +1789,9 @@ impl Heap {
             // A remembered field may be in an object the marker is reading.
             let _held = gc.black.then(|| lock(&self.mutation));
             for s in std::mem::take(&mut self.remembered) {
-                let x = gc.old.get(s) as Addr;
-                if gc.old.is_pointer(s) && x < OLD_BASE {
+                let w = gc.old.get(s);
+                let x = w as Addr;
+                if gc.old.is_pointer(s) && !crate::value::is_small(w) && x < OLD_BASE {
                     let n = gc.forward(x);
                     gc.old.put_field(s, n as Word, true);
                     if n < OLD_BASE {
@@ -1807,7 +1813,7 @@ impl Heap {
                 let base = scan + h.header();
                 if h.may_point() {
                     for i in 0..h.len as usize {
-                        if h.desc(i, |k| gc.to[scan + k]) == desc::REF {
+                        if points(h.desc(i, |k| gc.to[scan + k]), gc.to[base + i]) {
                             let n = gc.forward(gc.to[base + i] as Addr);
                             gc.to[base + i] = n as Word;
                         }
@@ -1832,7 +1838,7 @@ impl Heap {
                 let header = h.header();
                 let base = p + header as Addr;
                 for i in 0..h.len as usize {
-                    if h.desc(i, word) != desc::REF {
+                    if !points(h.desc(i, word), word(header + i)) {
                         continue;
                     }
                     let s = base + i as Addr;
@@ -2062,8 +2068,8 @@ impl Heap {
         while scan < parcel.slots.len() {
             let h = Head::read(parcel.slots[scan], parcel.slots[scan + 1]);
             for f in 0..h.len as usize {
-                if h.desc(f, |k| parcel.slots[scan + k]) == desc::REF {
-                    let at = scan + h.header() + f;
+                let at = scan + h.header() + f;
+                if points(h.desc(f, |k| parcel.slots[scan + k]), parcel.slots[at]) {
                     let to =
                         self.export_object(parcel.slots[at] as Addr, &mut parcel, &mut copies)?;
                     parcel.slots[at] = to as Word;
@@ -2138,8 +2144,8 @@ impl Heap {
         while at < into.len() {
             let h = Head::read(into[at], into[at + 1]);
             for f in 0..h.len as usize {
-                if h.desc(f, |k| into[at + k]) == desc::REF {
-                    let s = at + h.header() + f;
+                let s = at + h.header() + f;
+                if points(h.desc(f, |k| into[at + k]), into[s]) {
                     into[s] = rebase(into[s] as Addr) as Word;
                 }
             }
@@ -2176,7 +2182,7 @@ impl Heap {
                     let d = h.desc(f, |k| p.slots[i + k]);
                     let w = p.slots[i + h.header() + f];
                     // Not yet an address in this heap: nothing to trace.
-                    if d == desc::REF {
+                    if points(d, w) {
                         Value::Obj(0)
                     } else {
                         Value::from_bits(w, d)
@@ -2192,10 +2198,11 @@ impl Heap {
         for &(i, h) in &heads {
             let header = h.header() as Addr;
             for f in 0..h.len as usize {
-                if h.desc(f, |k| p.slots[i + k]) != desc::REF {
+                let w = p.slots[i + h.header() + f];
+                if !points(h.desc(f, |k| p.slots[i + k]), w) {
                     continue;
                 }
-                let v = rebase(Value::Obj(p.slots[i + h.header() + f] as Addr));
+                let v = rebase(Value::Obj(w as Addr));
                 let s = at[i] + header + f as Addr;
                 if s < OLD_BASE {
                     self.space[s as usize] = v.bits();
@@ -2304,8 +2311,9 @@ impl Heap {
         while let Some((at, h)) = contents.next(&mut cursor) {
             let block = contents.block_of(at).expect("an appended object").clone();
             for f in 0..h.len as usize {
-                if h.desc(f, |k| block.get(at + k as Addr)) == desc::REF {
-                    let a = block.get(at + (h.header() + f) as Addr) as Addr;
+                let w = block.get(at + (h.header() + f) as Addr);
+                if points(h.desc(f, |k| block.get(at + k as Addr)), w) {
+                    let a = w as Addr;
                     let to = self.copy_object(contents, id, a, &mut copies)?;
                     contents.set_field(at, f, Value::Obj(to));
                 }
@@ -2423,8 +2431,9 @@ fn chunk_slots(old: &Old, chunk: Addr, end: Addr, out: &mut Vec<Addr>) {
         debug_assert_eq!(h.kind, Kind::Frame, "a frame stack holds frames");
         let header = h.header();
         for i in 0..h.len as usize {
-            if h.desc(i, |k| old.get(a + k as Addr)) == desc::REF {
-                out.push(a + (header + i) as Addr);
+            let s = a + (header + i) as Addr;
+            if points(h.desc(i, |k| old.get(a + k as Addr)), old.get(s)) {
+                out.push(s);
             }
         }
         a += h.size() as Addr;
@@ -2709,8 +2718,9 @@ impl Minor<'_> {
         let at = if promote {
             let at = self.old.alloc(size, self.black);
             let words = &self.from[a..a + size];
-            self.old.put_object(at, words, h.header(), |i| {
-                h.desc(i, |k| words[k]) == desc::REF
+            let header = h.header();
+            self.old.put_object(at, words, header, |i| {
+                points(h.desc(i, |k| words[k]), words[header + i])
             });
             self.promoted.push(at);
             self.promoted_slots += size;
@@ -3783,6 +3793,206 @@ mod tests {
         assert!(
             during.iter().all(|&s| s > 0 && s <= 16_000),
             "allocated while each cycle marked: {during:?}"
+        );
+    }
+
+    // --- small BigInts ---------------------------------------------------------------
+
+    /// A small `BigInt` whose word reads, cut to its low 32 bits, as an
+    /// address: in the nursery, in the old generation or in a region, as `k`
+    /// goes round. A collector that took one for an address would follow it
+    /// somewhere real.
+    fn small_like(k: i64) -> Value {
+        let v = match k % 4 {
+            0 => k,
+            1 => OLD_BASE as i64 + k,
+            2 => REGION_BASE as i64 + k,
+            _ => -(k + 1),
+        };
+        Value::small_big(v).expect("small enough")
+    }
+
+    /// [`sparse`], with a small `BigInt` in every cell's first field -- a
+    /// field described as a reference -- rather than an `Int`.
+    fn sparse_small(h: &mut Heap, cells: i64) -> Vec<Value> {
+        let mut roots = vec![Value::Unit; 8];
+        for j in 0..8 {
+            roots[j] = alloc_rooted(h, &mut roots, Kind::Data, 0, &[]);
+        }
+        for k in 0..cells {
+            for j in 0..8 {
+                roots.push(small_like(k));
+                let at = roots.len() - 1;
+                let cell = alloc_rooted(h, &mut roots, Kind::Data, 1, &[at, j]);
+                roots.pop();
+                roots[j] = cell;
+            }
+        }
+        roots.truncate(1);
+        roots
+    }
+
+    /// Is `v` a whole chain of [`sparse_small`]'s, counting down from `n - 1`?
+    fn well_formed_small(h: &Heap, mut v: Value, n: i64) -> bool {
+        let mut expect = n - 1;
+        while let Value::Obj(a) = v {
+            if h.len(a) == 0 {
+                return expect == -1;
+            }
+            let d = h.desc(a, &h.head(a), 0);
+            if d != desc::REF || h.field(a, 0) != small_like(expect) {
+                return false;
+            }
+            expect -= 1;
+            v = h.field(a, 1);
+        }
+        false
+    }
+
+    #[test]
+    fn the_copying_collector_follows_no_small_bigint() {
+        let mut h = heap();
+        let mut roots = sparse_small(&mut h, 20_000);
+        for _ in 0..3 {
+            h.collect(&mut roots);
+        }
+        assert!(well_formed_small(&h, roots[0], 20_000));
+    }
+
+    #[test]
+    fn small_bigints_come_through_promotion_marking_and_evacuation() {
+        // Sparse blocks, so that evacuation has blocks to move and rewrites
+        // every field pointing into them: a small BigInt's must be left be.
+        let mut h = generational(1024, usize::MAX, 0);
+        let mut roots = sparse_small(&mut h, 40_000);
+        h.collect_all(&mut roots);
+        for _ in 0..8 {
+            h.collect_all(&mut roots);
+            h.old.release(usize::MAX);
+        }
+        assert!(h.evacuated_blocks > 0, "nothing was evacuated");
+        assert!(well_formed_small(&h, roots[0], 40_000));
+        churn(&mut h, &mut roots, 100_000);
+        assert!(well_formed_small(&h, roots[0], 40_000));
+    }
+
+    #[test]
+    fn small_bigints_come_through_marking_a_slice_at_a_time_on_threads() {
+        let mut h = generational(1024, 16, 2);
+        let mut roots = sparse_small(&mut h, 10_000);
+        for _ in 0..4 {
+            churn(&mut h, &mut roots, 50_000);
+            h.collect_all(&mut roots);
+        }
+        assert!(well_formed_small(&h, roots[0], 10_000));
+    }
+
+    #[test]
+    fn an_old_ref_rewritten_between_objects_and_small_bigints_while_marking() {
+        // What a `Ref` held before a write is logged while a cycle marks, if
+        // it was a reference: a small BigInt is described as one, and must
+        // not be logged as an address.
+        let mut h = generational(1024, 8, 0);
+        let refs = 16;
+        let mut roots = vec![Value::Unit; refs];
+        for i in 0..refs {
+            roots[i] = alloc_rooted(&mut h, &mut roots, Kind::Ref, 0, &[refs - 1]);
+            h.set_field(roots[i].addr().unwrap(), 0, small_like(i as i64));
+        }
+        h.collect_all(&mut roots);
+        let mut lens: Vec<Option<i64>> = vec![None; refs];
+        for step in 0..4_000i64 {
+            let a = (step * 7 % refs as i64) as usize;
+            if step % 3 == 0 {
+                let n = step % 50;
+                let c = rooted_chain(&mut h, &mut roots, n);
+                h.set_field(roots[a].addr().unwrap(), 0, c);
+                lens[a] = Some(n);
+            } else {
+                h.set_field(roots[a].addr().unwrap(), 0, small_like(step));
+                lens[a] = None;
+            }
+            churn(&mut h, &mut roots, 40);
+        }
+        h.collect_all(&mut roots);
+        for (i, len) in lens.iter().enumerate() {
+            let v = h.field(roots[i].addr().unwrap(), 0);
+            match len {
+                Some(n) => assert!(well_formed(&h, v, *n), "ref {i}"),
+                None => assert!(matches!(v, Value::SmallBig(_)), "ref {i} holds {v:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn a_frame_holding_a_small_bigint_is_not_followed() {
+        let mut h = generational(1024, usize::MAX, 0);
+        let mut roots = sparse(&mut h, 5_000);
+        let held = small_like(1);
+        let word = held.bits();
+        let frame = h.push_frame(0, 1, |_| word, |_| desc::REF);
+        for _ in 0..4 {
+            churn(&mut h, &mut roots, 20_000);
+            h.collect_all(&mut roots);
+        }
+        assert_eq!(h.field(frame, 0), held);
+        assert!(well_formed(&h, roots[0], 5_000));
+    }
+
+    #[test]
+    fn small_bigints_cross_to_another_heap_and_into_a_region_as_they_are() {
+        let mut a = heap();
+        let inner = a.alloc(Kind::Data, 3, &[Value::Int(9)]);
+        let fields = [
+            small_like(1),
+            Value::Obj(inner),
+            small_like(2),
+            small_like(3),
+            Value::SmallBig(crate::value::SMALL_MIN),
+            Value::SmallBig(crate::value::SMALL_MAX),
+        ];
+        let outer = Value::Obj(a.alloc(Kind::Data, 4, &fields));
+        let check = |h: &Heap, v: Value| {
+            let o = v.addr().unwrap();
+            for (i, want) in fields.iter().enumerate() {
+                match want {
+                    Value::Obj(_) => {
+                        let x = h.field(o, i).addr().expect("still an object");
+                        assert_eq!((h.meta(x), h.field(x, 0)), (3, Value::Int(9)));
+                    }
+                    w => assert_eq!(h.field(o, i), *w, "field {i}"),
+                }
+            }
+        };
+
+        // Exported, and imported whole into a heap with room.
+        let parcel = a.export(outer).unwrap();
+        let mut b = heap();
+        b.reserve(parcel.len());
+        let got = b.import(&parcel);
+        check(&b, got);
+        // And an object at a time, into one without.
+        let mut c = generational(1024, usize::MAX, 0);
+        let mut roots = Vec::new();
+        churn(&mut c, &mut roots, 1024);
+        while c.room_for(parcel.len()) {
+            c.alloc(Kind::Data, 0, &[Value::Int(0)]);
+        }
+        let got = c.import(&parcel);
+        check(&c, got);
+        // A small BigInt sent on its own is no parcel at all.
+        let alone = a.export(small_like(2)).unwrap();
+        assert_eq!(alone.len(), 0);
+        assert_eq!(b.import(&alone), small_like(2));
+
+        // Into a compact region.
+        let region = a.new_region();
+        let root = a.compact_into(region, outer).unwrap();
+        assert!(a.in_region(root.addr().unwrap()));
+        check(&a, root);
+        assert_eq!(
+            a.compact_into(region, small_like(3)).unwrap(),
+            small_like(3)
         );
     }
 }

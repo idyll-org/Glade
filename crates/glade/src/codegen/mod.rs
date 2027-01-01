@@ -1620,9 +1620,11 @@ fn typed_int<E: Emit>(asm: &mut E, book: &mut Book, op: IntOp, i: Instr, c: Oper
 }
 
 /// A constant as the word a register holds, if it is the same word in every
-/// process: not an interned string, and not a `BigInt`, which is made.
+/// process: not an interned string, and not a `BigInt` too big to be held
+/// small, which is made.
 fn immediate(program: &Program, k: u32) -> Option<u64> {
     let v = match program.consts.get(k as usize)? {
+        Const::BigInt(n) => Value::small_big(*n)?,
         Const::Unit => Value::Unit,
         Const::Bool(b) => Value::Bool(*b),
         Const::Int(n) => Value::Int(*n),
@@ -1631,7 +1633,7 @@ fn immediate(program: &Program, k: u32) -> Option<u64> {
         Const::Float32(x) => Value::Float32(*x),
         Const::Char(c) => Value::Char(*c),
         // Interned, and a key only in this process; or made on the heap.
-        Const::Str(_) | Const::BigInt(_) | Const::Text(_) => return None,
+        Const::Str(_) | Const::Text(_) => return None,
     };
     Some(v.bits())
 }

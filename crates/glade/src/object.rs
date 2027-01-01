@@ -29,6 +29,16 @@ use crate::value::{Addr, Word};
 use cut_rt::compact::{DESCS_PER_WORD, INLINE_DESCS, header_slots};
 use cut_rt::desc::{self, Desc};
 
+/// Does a field described as `d`, whose word is `w`, hold an address? A
+/// reference's word does -- unless it is a small `BigInt`, which is described
+/// as a reference but held in the word itself (see
+/// [`crate::value::SMALL_BIAS`]). What every collector and copier asks of a
+/// field before following it.
+#[inline(always)]
+pub fn points(d: Desc, w: Word) -> bool {
+    d == desc::REF && !crate::value::is_small(w)
+}
+
 /// The kind byte of a first word left behind by a copy.
 pub const FORWARD: u8 = 0xFF;
 

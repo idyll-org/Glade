@@ -162,6 +162,9 @@ impl Vm<'_> {
     }
 
     pub(crate) fn bigint_at(&self, v: Value) -> Option<BigInt> {
+        if let Value::SmallBig(n) = v {
+            return Some(BigInt::from(n));
+        }
         let a = v.addr()?;
         if self.heap.kind(a) != Kind::BigInt {
             return None;
@@ -230,6 +233,9 @@ impl Vm<'_> {
                 let _ = write!(out, "{c:?}");
             }
             Value::Unit => out.push_str("()"),
+            Value::SmallBig(n) => {
+                let _ = write!(out, "{n}");
+            }
             Value::Obj(a) => match self.heap.kind(a) {
                 Kind::BigInt => {
                     let _ = write!(out, "{}", self.bigint_at(v).expect("a bigint"));
@@ -373,6 +379,8 @@ impl Vm<'_> {
             Value::Char(c) => h.char(c),
             Value::Str(s) => h.str(&s),
             Value::Unit => h.unit(),
+            // As the `BigInt` object of the same value would hash.
+            Value::SmallBig(n) => cut_rt::num::hash_into(h, &cut_rt::num::Num::Big(n.into())),
             Value::Obj(a) => {
                 return match self.heap.kind(a) {
                     Kind::Str => {
@@ -459,6 +467,10 @@ impl Vm<'_> {
                 }
                 Value::Unit => {
                     h.unit();
+                    continue;
+                }
+                Value::SmallBig(n) => {
+                    cut_rt::num::hash_into(&mut h, &cut_rt::num::Num::Big(n.into()));
                     continue;
                 }
                 Value::Obj(a) => a,
@@ -560,6 +572,7 @@ impl Vm<'_> {
             match (a, b) {
                 (Value::Int(x), Value::Int(y)) if x == y => {}
                 (Value::Float(x), Value::Float(y)) if x == y => {}
+                (Value::SmallBig(x), Value::SmallBig(y)) if x == y => {}
                 // Numbers by value, so a literal in generic code equals the
                 // value it stands beside -- see `cut_rt::num`.
                 (x, y) if is_number(x) || is_number(y) => {
@@ -675,6 +688,6 @@ impl Vm<'_> {
 fn is_number(v: Value) -> bool {
     matches!(
         v,
-        Value::Int(_) | Value::Word(..) | Value::Float(_) | Value::Float32(_)
+        Value::Int(_) | Value::Word(..) | Value::Float(_) | Value::Float32(_) | Value::SmallBig(_)
     )
 }

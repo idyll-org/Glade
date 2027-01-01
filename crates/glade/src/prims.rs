@@ -58,6 +58,31 @@ fn bits(p: Prim) -> num::Bits {
     }
 }
 
+/// `p` of two integers, one of them a small `BigInt` and the other another or
+/// an `Int`, where the answer is a small `BigInt` too: what a `BigInt` does,
+/// on the words. `None` for anything else -- other operands, an answer too big
+/// to be held small, a zero divisor, whose error the general path words --
+/// which the general path handles.
+///
+/// `/` and `%` truncate, as `num_bigint`'s do.
+#[inline]
+fn small_arith(p: Prim, a: Value, b: Value) -> Option<Value> {
+    let (x, y) = match (a, b) {
+        (Value::SmallBig(x), Value::SmallBig(y) | Value::Int(y))
+        | (Value::Int(x), Value::SmallBig(y)) => (x, y),
+        _ => return None,
+    };
+    let r = match p {
+        Prim::Add => x.checked_add(y)?,
+        Prim::Sub => x.checked_sub(y)?,
+        Prim::Mul => x.checked_mul(y)?,
+        Prim::Div if y != 0 => x.checked_div(y)?,
+        Prim::Mod if y != 0 => x.checked_rem(y)?,
+        _ => return None,
+    };
+    Value::small_big(r)
+}
+
 /// What a transaction says on a machine that has no scheduler behind it.
 pub(crate) const NO_WORLD: &str =
     "transactions need the scheduler; this machine is running on its own";
@@ -92,8 +117,25 @@ impl Vm<'_> {
     /// words.
     ///
     /// Makes its own room. The limbs are Rust memory, so nothing can move them.
+    ///
+    /// A number that fits a small `BigInt` is answered as one, and nothing is
+    /// allocated: that is the one representation such a number has (see
+    /// [`crate::value::SMALL_BIAS`]), and every `BigInt` is made here.
     pub(crate) fn alloc_limbs(&mut self, meta: u32, limbs: &[u64]) -> Value {
         debug_assert!(limbs.last() != Some(&0), "a BigInt with a zero top limb");
+        match limbs {
+            [] => return Value::SmallBig(0),
+            [m] if *m <= crate::value::SMALL_MAX as u64 => {
+                let m = *m as i64;
+                return Value::SmallBig(if meta == big::MINUS { -m } else { m });
+            }
+            // -2^62, the one number whose magnitude does not fit but whose
+            // value does.
+            [m] if meta == big::MINUS && *m == crate::value::SMALL_MIN.unsigned_abs() => {
+                return Value::SmallBig(crate::value::SMALL_MIN);
+            }
+            _ => {}
+        }
         let meta = if limbs.is_empty() { big::ZERO } else { meta };
         self.ensure(Heap::size_of(Kind::BigInt, limbs.len()));
         Value::Obj(self.heap.alloc_described(
@@ -111,8 +153,10 @@ impl Vm<'_> {
     fn limbs_of(&self, v: Value) -> Option<(i8, std::borrow::Cow<'_, [u64]>)> {
         use std::borrow::Cow;
         match v {
-            Value::Int(0) => Some((0, Cow::Borrowed(&[]))),
-            Value::Int(x) => Some((x.signum() as i8, Cow::Owned(vec![x.unsigned_abs()]))),
+            Value::Int(0) | Value::SmallBig(0) => Some((0, Cow::Borrowed(&[]))),
+            Value::Int(x) | Value::SmallBig(x) => {
+                Some((x.signum() as i8, Cow::Owned(vec![x.unsigned_abs()])))
+            }
             Value::Obj(a) if self.heap.kind(a) == Kind::BigInt => {
                 let sign = match self.heap.meta(a) {
                     big::ZERO => 0,
@@ -138,7 +182,10 @@ impl Vm<'_> {
     /// back -- and on a loop adding 70,000-bit numbers that conversion was 80%
     /// of the run and the addition 9%.
     fn big_add_sub(&mut self, subtract: bool, a: Value, b: Value) -> Option<Value> {
-        if !matches!((a, b), (Value::Obj(_), _) | (_, Value::Obj(_))) {
+        if !matches!(
+            (a, b),
+            (Value::Obj(_) | Value::SmallBig(_), _) | (_, Value::Obj(_) | Value::SmallBig(_))
+        ) {
             return None;
         }
         let (sign, limbs) = {
@@ -156,7 +203,10 @@ impl Vm<'_> {
     /// `a` against `b`, for an integer comparison with a `BigInt` on either
     /// side. Reads and never allocates, as a fused comparison must not.
     fn big_cmp(&self, a: Value, b: Value) -> Option<std::cmp::Ordering> {
-        if !matches!((a, b), (Value::Obj(_), _) | (_, Value::Obj(_))) {
+        if !matches!(
+            (a, b),
+            (Value::Obj(_) | Value::SmallBig(_), _) | (_, Value::Obj(_) | Value::SmallBig(_))
+        ) {
             return None;
         }
         let (sa, la) = self.limbs_of(a)?;
@@ -388,6 +438,9 @@ impl Vm<'_> {
                         x.wrapping_pow(e)
                     }
                 }),
+                // A small `BigInt`, and another or an `Int` beside it: on the
+                // words, allocating nothing unless the answer outgrows them.
+                (a, b) if let Some(v) = small_arith(p, a, b) => v,
                 (a, b) => match p {
                     Add | Sub if let Some(v) = self.big_add_sub(p == Sub, a, b) => v,
                     _ => {
@@ -399,7 +452,9 @@ impl Vm<'_> {
             // A fused comparison may not allocate (`Prim::compares`), and none
             // of these does: a `BigInt` is read, not built.
             Lt | Gt | Le | Ge => match (arg(self, 0), arg(self, 1)) {
-                (Value::Int(x), Value::Int(y)) => Value::Bool(match p {
+                (Value::Int(x), Value::Int(y))
+                | (Value::SmallBig(x), Value::SmallBig(y) | Value::Int(y))
+                | (Value::Int(x), Value::SmallBig(y)) => Value::Bool(match p {
                     Lt => x < y,
                     Gt => x > y,
                     Le => x <= y,
@@ -418,6 +473,7 @@ impl Vm<'_> {
             },
             Neg => match arg(self, 0) {
                 Value::Int(x) => Value::Int(x.wrapping_neg()),
+                Value::SmallBig(x) if let Some(v) = Value::small_big(-x) => v,
                 other => {
                     let r = num::int_neg(self.num(other)?);
                     self.from_num(r.map_err(|msg| Error { msg })?)
@@ -446,6 +502,13 @@ impl Vm<'_> {
                 num::to_float32(self.num(arg(self, 0))?).map_err(|msg| Error { msg })?,
             ),
             Floor => Value::Int(num::floor(self.num(arg(self, 0))?).map_err(|msg| Error { msg })?),
+            ToBig
+                if let Value::Int(x) = arg(self, 0)
+                    && let Some(v) = Value::small_big(x) =>
+            {
+                v
+            }
+            ToInt if let Value::SmallBig(x) = arg(self, 0) => Value::Int(x),
             ToBig | ToInt | ToWord(_) => {
                 let target = match p {
                     ToBig => num::IntTarget::Big,
@@ -458,8 +521,14 @@ impl Vm<'_> {
             }
 
             // --- structural ----------------------------------------------
-            Eq => Value::Bool(self.value_eq(arg(self, 0), arg(self, 1))),
-            Ne => Value::Bool(!self.value_eq(arg(self, 0), arg(self, 1))),
+            Eq | Ne => {
+                let equal = match (arg(self, 0), arg(self, 1)) {
+                    (Value::SmallBig(x), Value::SmallBig(y) | Value::Int(y))
+                    | (Value::Int(x), Value::SmallBig(y)) => x == y,
+                    (a, b) => self.value_eq(a, b),
+                };
+                Value::Bool(equal == (p == Eq))
+            }
             Show => {
                 let text = self.show(arg(self, 0));
                 self.new_text(text.as_bytes())

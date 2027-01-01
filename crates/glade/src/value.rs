@@ -34,6 +34,88 @@ pub type Word = u64;
 /// objects, and every live `Addr` is rewritten when it does.
 pub type Addr = u32;
 
+/// # Small `BigInt`s
+///
+/// A big integer -- a value of representation `ptr` that the numeric
+/// primitives treat as unbounded -- whose value fits 63 bits is not an object:
+/// its word is the value itself, biased by [`SMALL_BIAS`]. Every word that is
+/// an address is below 2^32, so a word with its top bit set is never one, and
+/// the value `v` of such a word is exactly the one with `v + SMALL_BIAS` as
+/// its bits, for `v` in [`SMALL_MIN`]`..=`[`SMALL_MAX`]:
+///
+/// ```text
+///   word  = v + 0xC000_0000_0000_0000 (wrapping)      v in -2^62 .. 2^62
+///         in 0x8000_0000_0000_0000 ..= 0xFFFF_FFFF_FFFF_FFFF
+/// ```
+///
+/// So a `BigInt` needs no allocation until it outgrows 63 bits, and every
+/// number has exactly one representation: a value that fits is always held
+/// small, and a `BigInt` object always holds one that does not. Equality of
+/// two small ones is equality of their words, and order is the order of their
+/// words -- unsigned, or signed, since they all have the top bit set -- which
+/// is what lets native code compare them with one instruction.
+///
+/// The bias makes the arithmetic cheap too. `wa + wb - SMALL_BIAS` is the
+/// word of `va + vb`, and it is a small `BigInt`'s word -- top bit set --
+/// exactly when the sum fits: one that does not lands below 2^63. See
+/// [`small_add`].
+///
+/// A small `BigInt` is still a `ptr` as far as descriptors go, so anything
+/// that reads a word described as a reference and wants the address in it
+/// asks [`ref_addr`] first: the collector, the compactor, the parcels threads
+/// pass. As a [`Value`] it is [`Value::SmallBig`], never a [`Value::Obj`].
+pub const SMALL_BIAS: Word = 0xC000_0000_0000_0000;
+/// The smallest value a small `BigInt` holds: -2^62.
+pub const SMALL_MIN: i64 = -(1 << 62);
+/// The largest: 2^62 - 1.
+pub const SMALL_MAX: i64 = (1 << 62) - 1;
+/// The top bit, which every small `BigInt`'s word has and no address does.
+pub const SMALL_TAG: Word = 1 << 63;
+
+/// Is a word described as a reference a small `BigInt` rather than an address?
+#[inline(always)]
+pub const fn is_small(w: Word) -> bool {
+    w >= SMALL_TAG
+}
+
+/// The address a word described as a reference holds, or `None` if it is a
+/// small `BigInt`.
+#[inline(always)]
+pub const fn ref_addr(w: Word) -> Option<Addr> {
+    if is_small(w) { None } else { Some(w as Addr) }
+}
+
+/// The word of the small `BigInt` `v`, if `v` is small enough to be one.
+#[inline(always)]
+pub const fn small_word(v: i64) -> Option<Word> {
+    if v >= SMALL_MIN && v <= SMALL_MAX {
+        Some((v as Word).wrapping_add(SMALL_BIAS))
+    } else {
+        None
+    }
+}
+
+/// The value of a small `BigInt`'s word.
+#[inline(always)]
+pub const fn small_value(w: Word) -> i64 {
+    debug_assert!(is_small(w));
+    w.wrapping_sub(SMALL_BIAS) as i64
+}
+
+/// `a + b` for two small `BigInt`s' words, if the sum is small too.
+#[inline(always)]
+pub const fn small_add(a: Word, b: Word) -> Option<Word> {
+    let w = a.wrapping_add(b).wrapping_sub(SMALL_BIAS);
+    if is_small(w) { Some(w) } else { None }
+}
+
+/// `a - b` for two small `BigInt`s' words, if the difference is small too.
+#[inline(always)]
+pub const fn small_sub(a: Word, b: Word) -> Option<Word> {
+    let w = a.wrapping_sub(b).wrapping_add(SMALL_BIAS);
+    if is_small(w) { Some(w) } else { None }
+}
+
 /// # Layout
 ///
 /// Fixed, for native code that is handed one: `repr(u8)` makes the variant's
@@ -59,6 +141,12 @@ pub enum Value {
     /// costs nothing that grows.
     Str(InternedString) = layout::STR,
     Obj(Addr) = layout::OBJ,
+    /// A `BigInt` whose value fits 63 bits, held in its word rather than as an
+    /// object -- see [`SMALL_BIAS`]. Its descriptor is a reference's, since
+    /// that is its representation, but it is no address. The value is always
+    /// in [`SMALL_MIN`]`..=`[`SMALL_MAX`]; one outside that range is a
+    /// `BigInt` object.
+    SmallBig(i64) = layout::SMALL_BIG,
 }
 
 /// Where a [`Value`]'s parts are, for code that reads them as bytes.
@@ -74,11 +162,13 @@ pub mod layout {
     pub const CHAR: u8 = 6;
     pub const STR: u8 = 7;
     pub const OBJ: u8 = 8;
+    pub const SMALL_BIG: u8 = 9;
     /// A `Bool`'s byte, and a `Word`'s width.
     pub const BYTE: usize = 1;
     /// A `Float32`, a `Char`, a `Str`'s key and an `Obj`'s address: 32 bits.
     pub const HALF: usize = 4;
-    /// An `Int`, a `Float`, and a `Word`'s bits: 64 bits.
+    /// An `Int`, a `Float`, a `Word`'s bits and a small `BigInt`'s value: 64
+    /// bits.
     pub const WIDE: usize = 8;
     pub const SIZE: usize = 16;
 }
@@ -105,8 +195,15 @@ impl Value {
             Value::Float32(_) => desc::FLOAT32,
             Value::Char(_) => desc::CHAR,
             Value::Str(_) => desc::STR,
-            Value::Obj(_) => desc::REF,
+            Value::Obj(_) | Value::SmallBig(_) => desc::REF,
         }
+    }
+
+    /// The `BigInt` `v`, held small: `None` if it does not fit, and has to be
+    /// an object.
+    #[inline]
+    pub fn small_big(v: i64) -> Option<Value> {
+        small_word(v).map(|_| Value::SmallBig(v))
     }
 
     /// The value as one word, with what it is left to its descriptor.
@@ -122,6 +219,13 @@ impl Value {
             Value::Char(c) => c as Word,
             Value::Str(s) => s.to_raw() as Word,
             Value::Obj(a) => a as Word,
+            Value::SmallBig(v) => {
+                debug_assert!(
+                    (SMALL_MIN..=SMALL_MAX).contains(&v),
+                    "a small BigInt of {v}"
+                );
+                (v as Word).wrapping_add(SMALL_BIAS)
+            }
         }
     }
 
@@ -130,6 +234,7 @@ impl Value {
     pub fn from_bits(w: Word, d: Desc) -> Value {
         use cut_rt::desc;
         match d {
+            desc::REF if is_small(w) => Value::SmallBig(small_value(w)),
             desc::REF => Value::Obj(w as Addr),
             desc::INT => Value::Int(w as i64),
             desc::FLOAT => Value::Float(f64::from_bits(w)),
@@ -159,6 +264,7 @@ impl Value {
             Value::Char(_) => "Char",
             Value::Str(_) => "String",
             Value::Obj(_) => "object",
+            Value::SmallBig(_) => "BigInt",
         }
     }
 }
@@ -179,8 +285,86 @@ mod words {
             Value::Char('λ'),
             Value::Str("hello".into()),
             Value::Obj(1234),
+            Value::SmallBig(0),
+            Value::SmallBig(-1),
+            Value::SmallBig(SMALL_MIN),
+            Value::SmallBig(SMALL_MAX),
         ] {
             assert_eq!(Value::from_bits(v.bits(), v.desc()), v);
+        }
+    }
+
+    /// No address is ever taken for a small `BigInt`, and no small `BigInt`
+    /// for an address: the highest address there is stays below the top bit.
+    #[test]
+    fn a_small_bigint_is_never_an_address() {
+        assert_eq!(ref_addr(u32::MAX as Word), Some(u32::MAX));
+        for v in [0, 1, -1, SMALL_MIN, SMALL_MAX, 12345, -(1 << 40)] {
+            let w = small_word(v).unwrap();
+            assert!(is_small(w));
+            assert_eq!(ref_addr(w), None);
+            assert_eq!(small_value(w), v);
+            assert_eq!(Value::from_bits(w, cut_rt::desc::REF), Value::SmallBig(v));
+            assert_eq!(Value::SmallBig(v).addr(), None);
+        }
+        assert_eq!(small_word(SMALL_MAX + 1), None);
+        assert_eq!(small_word(SMALL_MIN - 1), None);
+        assert_eq!(small_word(i64::MAX), None);
+        assert_eq!(small_word(i64::MIN), None);
+    }
+
+    /// Order of small `BigInt`s is the order of their words, unsigned and
+    /// signed alike.
+    #[test]
+    fn small_bigints_order_as_their_words() {
+        let vs = [
+            SMALL_MIN,
+            SMALL_MIN + 1,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            SMALL_MAX - 1,
+            SMALL_MAX,
+        ];
+        for &a in &vs {
+            for &b in &vs {
+                let (wa, wb) = (small_word(a).unwrap(), small_word(b).unwrap());
+                assert_eq!(a.cmp(&b), wa.cmp(&wb), "{a} against {b}");
+                assert_eq!(a.cmp(&b), (wa as i64).cmp(&(wb as i64)), "{a} against {b}");
+            }
+        }
+    }
+
+    /// The biased sum and difference are right wherever they fit, and say so
+    /// exactly when they do not -- at either end, and far past it.
+    #[test]
+    fn small_arithmetic_is_checked_at_both_ends() {
+        let vs = [
+            SMALL_MIN,
+            SMALL_MIN + 1,
+            SMALL_MIN / 2,
+            SMALL_MIN / 2 - 1,
+            -3,
+            -1,
+            0,
+            1,
+            3,
+            SMALL_MAX / 2,
+            SMALL_MAX / 2 + 1,
+            SMALL_MAX - 1,
+            SMALL_MAX,
+        ];
+        for &a in &vs {
+            for &b in &vs {
+                let (wa, wb) = (small_word(a).unwrap(), small_word(b).unwrap());
+                assert_eq!(small_add(wa, wb), small_word(a + b), "{a} + {b}");
+                assert_eq!(small_sub(wa, wb), small_word(a - b), "{a} - {b}");
+                if let Some(w) = small_add(wa, wb) {
+                    assert_eq!(small_value(w), a + b);
+                }
+            }
         }
     }
 }
@@ -222,5 +406,7 @@ mod size {
         let b = bytes(Value::Obj(77));
         assert_eq!((b[TAG], at4(b)), (OBJ, 77));
         assert_eq!(bytes(Value::Str("x".into()))[TAG], STR);
+        let b = bytes(Value::SmallBig(-7));
+        assert_eq!((b[TAG], at8(b)), (SMALL_BIG, (-7i64) as u64));
     }
 }

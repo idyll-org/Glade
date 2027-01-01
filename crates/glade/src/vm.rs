@@ -1503,7 +1503,9 @@ impl<'p> Vm<'p> {
                 }
                 Held::Any => panic!("pc {}: r{r} holds a value nothing describes", self.at),
             };
-            if pointer {
+            // A small `BigInt` is a reference's representation held in the
+            // word itself, and no address: nothing to trace or to move.
+            if pointer && !crate::value::is_small(self.regs[r]) {
                 roots.push(r);
             }
         }

@@ -153,6 +153,8 @@ impl Vm<'_> {
             Value::Float32(x) => return Owned::Float(f64::from(x)),
             Value::Char(c) => return Owned::Char(c),
             Value::Str(s) => return Owned::Str(s.to_string()),
+            // As a `BigInt` object is copied: see `Kind::BigInt` below.
+            Value::SmallBig(n) => return Owned::Word(n as i128),
             Value::Obj(a) => a,
         };
         match self.heap.kind(a) {

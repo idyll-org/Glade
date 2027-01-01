@@ -49,11 +49,10 @@
 
 use std::time::{Duration, Instant};
 
-use crate::object::Head;
+use crate::object::{Head, points};
 use crate::old::{self, BLOCK, OLD_BASE, Old};
 use crate::region::REGION_BASE;
 use crate::value::{Addr, Value, Word};
-use cut_rt::desc;
 
 /// A block a quarter full or less is worth moving. Moving costs what is in the
 /// block and what points at it, and frees the whole block either way, so the
@@ -206,8 +205,8 @@ impl Evacuation {
                     old.put(n + k as Addr, b.get(off + k));
                 }
                 for i in 0..h.len as usize {
-                    let pointer = h.desc(i, |k| b.get(off + k)) == desc::REF;
                     let k = h.header() + i;
+                    let pointer = points(h.desc(i, |k| b.get(off + k)), b.get(off + k));
                     old.put_field(n + k as Addr, b.get(off + k), pointer);
                 }
                 to[off] = n;
@@ -251,10 +250,10 @@ impl Evacuation {
         for &n in &copies {
             let h = Head::read(old.get(n), old.get(n + 1));
             for i in 0..h.len as usize {
-                if h.desc(i, |k| old.get(n + k as Addr)) != desc::REF {
+                let s = n + (h.header() + i) as Addr;
+                if !points(h.desc(i, |k| old.get(n + k as Addr)), old.get(s)) {
                     continue;
                 }
-                let s = n + (h.header() + i) as Addr;
                 {
                     let x = old.get(s) as Addr;
                     let x = match moving.has(x).then(|| moving.forward(x)).flatten() {
@@ -285,7 +284,9 @@ impl Evacuation {
             }
         }
         for &slot in frames {
-            let x = old.get(slot) as Addr;
+            let Some(x) = crate::value::ref_addr(old.get(slot)) else {
+                continue;
+            };
             if moving.has(x)
                 && let Some(to) = moving.forward(x)
             {
@@ -296,10 +297,10 @@ impl Evacuation {
         while at < nursery.len() {
             let h = Head::read(nursery[at], nursery[at + 1]);
             for i in 0..h.len as usize {
-                if h.desc(i, |k| nursery[at + k]) != desc::REF {
+                let f = at + h.header() + i;
+                if !points(h.desc(i, |k| nursery[at + k]), nursery[f]) {
                     continue;
                 }
-                let f = at + h.header() + i;
                 let x = nursery[f] as Addr;
                 if moving.has(x)
                     && let Some(to) = moving.forward(x)

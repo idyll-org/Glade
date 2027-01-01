@@ -1,0 +1,190 @@
+cut 0
+entry idyll:T/main
+answer str
+
+def idyll:T/main (; k: ptr) =
+  prim toBig(4611686018427387903; μ̃ a: ptr.
+  prim add(a, 1; μ̃ b: ptr.
+  prim sub(b, 1; μ̃ c: ptr.
+  prim toBig(-4611686018427387904; μ̃ d: ptr.
+  prim sub(d, 1; μ̃ e: ptr.
+  prim add(e, 1; μ̃ f: ptr.
+  prim mul(a, a; μ̃ g: ptr.
+  prim div(g, a; μ̃ h: ptr.
+  prim mod(g, b; μ̃ i: ptr.
+  prim mul(b, 4; μ̃ j: ptr.
+  prim sub(j, 1; μ̃ kk: ptr.
+  prim add(j, j; μ̃ l: ptr.
+  prim toBig(9223372036854775807; μ̃ n: ptr.
+  prim add(n, 1; μ̃ o: ptr.
+  prim toBig(-9223372036854775808; μ̃ p: ptr.
+  prim sub(p, 1; μ̃ q: ptr.
+  prim neg(d; μ̃ r: ptr.
+  prim neg(a; μ̃ s: ptr.
+  prim toBig(0; μ̃ zero: ptr.
+  prim sub(zero, b; μ̃ t: ptr.
+  prim add(b, e; μ̃ u: ptr.
+  prim sub(o, n; μ̃ v: ptr.
+  prim add(a, a; μ̃ w: ptr.
+  prim add(d, d; μ̃ x: ptr.
+  prim sub(a, d; μ̃ y: ptr.
+  prim sub(d, a; μ̃ z: ptr.
+  prim lt(a, b; μ̃ lt1: bool.
+  prim lt(b, a; μ̃ lt2: bool.
+  prim le(c, a; μ̃ le1: bool.
+  prim gt(e, d; μ̃ gt1: bool.
+  prim ge(d, e; μ̃ ge1: bool.
+  prim lt(p, d; μ̃ lt3: bool.
+  prim lt(a, 4611686018427387903; μ̃ lt4: bool.
+  prim le(a, 4611686018427387903; μ̃ le2: bool.
+  prim lt(d, -4611686018427387903; μ̃ lt5: bool.
+  prim gt(b, 9223372036854775807; μ̃ gt2: bool.
+  prim lt(e, -4611686018427387904; μ̃ lt6: bool.
+  prim eq(c, a; μ̃ eq1: bool.
+  prim eq(b, c; μ̃ eq2: bool.
+  prim eq(a, 4611686018427387903; μ̃ eq3: bool.
+  prim eq(c, 4611686018427387903; μ̃ eq4: bool.
+  prim eq(u, -1; μ̃ eq5: bool.
+  prim ne(b, a; μ̃ ne1: bool.
+  prim eq(f, d; μ̃ eq6: bool.
+  prim eq(zero, 0; μ̃ eq7: bool.
+  prim eq(v, 1; μ̃ eq8: bool.
+  prim toInt(b; μ̃ ti1: i64.
+  prim toInt(j; μ̃ ti2: i64.
+  prim toInt(kk; μ̃ ti3: i64.
+  prim toInt(a; μ̃ ti4: i64.
+  prim toInt(o; μ̃ ti5: i64.
+  prim toInt(q; μ̃ ti6: i64.
+  prim hash(a; μ̃ h1: i64.
+  prim hash(c; μ̃ h2: i64.
+  prim eq(h1, h2; μ̃ heq: bool.
+  prim hash(b; μ̃ h3: i64.
+  prim hash(o; μ̃ h4: i64.
+  prim hash(v; μ̃ h5: i64.
+  prim div(e, 3; μ̃ dv1: ptr.
+  prim mod(e, -7; μ̃ md1: ptr.
+  prim div(d, -1; μ̃ dv2: ptr.
+  prim mul(d, -1; μ̃ ml1: ptr.
+  prim div(a, -1; μ̃ dv3: ptr.
+  prim mod(d, -1; μ̃ md2: ptr.
+  prim toBig(2147483648; μ̃ p31: ptr.
+  prim toBig(2147483647; μ̃ p31m: ptr.
+  prim mul(p31, p31; μ̃ ml2: ptr.
+  prim mul(p31, p31m; μ̃ ml3: ptr.
+  prim mul(p31m, p31m; μ̃ ml4: ptr.
+  prim toBig(1; μ̃ one: ptr.
+  prim toBig(2; μ̃ two: ptr.
+  prim toBig(-2; μ̃ mtwo: ptr.
+  prim shl(one, 62; μ̃ sh1: ptr.
+  prim shl(one, 61; μ̃ sh2: ptr.
+  prim shr(b, 1; μ̃ sh3: ptr.
+  prim shr(e, 1; μ̃ sh4: ptr.
+  prim shl(d, 1; μ̃ sh5: ptr.
+  prim shr(j, 2; μ̃ sh6: ptr.
+  prim bitAnd(kk, a; μ̃ an1: ptr.
+  prim bitOr(c, b; μ̃ or1: ptr.
+  prim bitXor(b, c; μ̃ xr1: ptr.
+  prim popCount(a; μ̃ pc1: i64.
+  prim popCount(kk; μ̃ pc2: i64.
+  prim pow(two, 62; μ̃ pw1: ptr.
+  prim pow(two, 61; μ̃ pw2: ptr.
+  prim pow(mtwo, 62; μ̃ pw3: ptr.
+  prim pow(mtwo, 63; μ̃ pw4: ptr.
+  prim neg(zero; μ̃ ng1: ptr.
+  prim neg(r; μ̃ ng2: ptr.
+  prim show(a; μ̃ s1: str.
+  prim show(b; μ̃ s2: str.
+  prim show(e; μ̃ s3: str.
+  prim display(a; μ̃ sh_a: str.
+  prim display(b; μ̃ sh_b: str.
+  prim display(c; μ̃ sh_c: str.
+  prim display(d; μ̃ sh_d: str.
+  prim display(e; μ̃ sh_e: str.
+  prim display(f; μ̃ sh_f: str.
+  prim display(g; μ̃ sh_g: str.
+  prim display(h; μ̃ sh_h: str.
+  prim display(i; μ̃ sh_i: str.
+  prim display(j; μ̃ sh_j: str.
+  prim display(kk; μ̃ sh_kk: str.
+  prim display(l; μ̃ sh_l: str.
+  prim display(n; μ̃ sh_n: str.
+  prim display(o; μ̃ sh_o: str.
+  prim display(p; μ̃ sh_p: str.
+  prim display(q; μ̃ sh_q: str.
+  prim display(r; μ̃ sh_r: str.
+  prim display(s; μ̃ sh_s: str.
+  prim display(zero; μ̃ sh_zero: str.
+  prim display(t; μ̃ sh_t: str.
+  prim display(u; μ̃ sh_u: str.
+  prim display(v; μ̃ sh_v: str.
+  prim display(w; μ̃ sh_w: str.
+  prim display(x; μ̃ sh_x: str.
+  prim display(y; μ̃ sh_y: str.
+  prim display(z; μ̃ sh_z: str.
+  prim display(lt1; μ̃ sh_lt1: str.
+  prim display(lt2; μ̃ sh_lt2: str.
+  prim display(le1; μ̃ sh_le1: str.
+  prim display(gt1; μ̃ sh_gt1: str.
+  prim display(ge1; μ̃ sh_ge1: str.
+  prim display(lt3; μ̃ sh_lt3: str.
+  prim display(lt4; μ̃ sh_lt4: str.
+  prim display(le2; μ̃ sh_le2: str.
+  prim display(lt5; μ̃ sh_lt5: str.
+  prim display(gt2; μ̃ sh_gt2: str.
+  prim display(lt6; μ̃ sh_lt6: str.
+  prim display(eq1; μ̃ sh_eq1: str.
+  prim display(eq2; μ̃ sh_eq2: str.
+  prim display(eq3; μ̃ sh_eq3: str.
+  prim display(eq4; μ̃ sh_eq4: str.
+  prim display(eq5; μ̃ sh_eq5: str.
+  prim display(ne1; μ̃ sh_ne1: str.
+  prim display(eq6; μ̃ sh_eq6: str.
+  prim display(eq7; μ̃ sh_eq7: str.
+  prim display(eq8; μ̃ sh_eq8: str.
+  prim display(ti1; μ̃ sh_ti1: str.
+  prim display(ti2; μ̃ sh_ti2: str.
+  prim display(ti3; μ̃ sh_ti3: str.
+  prim display(ti4; μ̃ sh_ti4: str.
+  prim display(ti5; μ̃ sh_ti5: str.
+  prim display(ti6; μ̃ sh_ti6: str.
+  prim display(h1; μ̃ sh_h1: str.
+  prim display(h2; μ̃ sh_h2: str.
+  prim display(heq; μ̃ sh_heq: str.
+  prim display(h3; μ̃ sh_h3: str.
+  prim display(h4; μ̃ sh_h4: str.
+  prim display(h5; μ̃ sh_h5: str.
+  prim display(dv1; μ̃ sh_dv1: str.
+  prim display(md1; μ̃ sh_md1: str.
+  prim display(dv2; μ̃ sh_dv2: str.
+  prim display(ml1; μ̃ sh_ml1: str.
+  prim display(dv3; μ̃ sh_dv3: str.
+  prim display(md2; μ̃ sh_md2: str.
+  prim display(p31; μ̃ sh_p31: str.
+  prim display(p31m; μ̃ sh_p31m: str.
+  prim display(ml2; μ̃ sh_ml2: str.
+  prim display(ml3; μ̃ sh_ml3: str.
+  prim display(ml4; μ̃ sh_ml4: str.
+  prim display(one; μ̃ sh_one: str.
+  prim display(two; μ̃ sh_two: str.
+  prim display(mtwo; μ̃ sh_mtwo: str.
+  prim display(sh1; μ̃ sh_sh1: str.
+  prim display(sh2; μ̃ sh_sh2: str.
+  prim display(sh3; μ̃ sh_sh3: str.
+  prim display(sh4; μ̃ sh_sh4: str.
+  prim display(sh5; μ̃ sh_sh5: str.
+  prim display(sh6; μ̃ sh_sh6: str.
+  prim display(an1; μ̃ sh_an1: str.
+  prim display(or1; μ̃ sh_or1: str.
+  prim display(xr1; μ̃ sh_xr1: str.
+  prim display(pc1; μ̃ sh_pc1: str.
+  prim display(pc2; μ̃ sh_pc2: str.
+  prim display(pw1; μ̃ sh_pw1: str.
+  prim display(pw2; μ̃ sh_pw2: str.
+  prim display(pw3; μ̃ sh_pw3: str.
+  prim display(pw4; μ̃ sh_pw4: str.
+  prim display(ng1; μ̃ sh_ng1: str.
+  prim display(ng2; μ̃ sh_ng2: str.
+  prim display(s1; μ̃ sh_s1: str.
+  prim display(s2; μ̃ sh_s2: str.
+  prim display(s3; μ̃ sh_s3: str.
+  prim concatStrings(["a=", sh_a, "\n", "b=", sh_b, "\n", "c=", sh_c, "\n", "d=", sh_d, "\n", "e=", sh_e, "\n", "f=", sh_f, "\n", "g=", sh_g, "\n", "h=", sh_h, "\n", "i=", sh_i, "\n", "j=", sh_j, "\n", "kk=", sh_kk, "\n", "l=", sh_l, "\n", "n=", sh_n, "\n", "o=", sh_o, "\n", "p=", sh_p, "\n", "q=", sh_q, "\n", "r=", sh_r, "\n", "s=", sh_s, "\n", "zero=", sh_zero, "\n", "t=", sh_t, "\n", "u=", sh_u, "\n", "v=", sh_v, "\n", "w=", sh_w, "\n", "x=", sh_x, "\n", "y=", sh_y, "\n", "z=", sh_z, "\n", "lt1=", sh_lt1, "\n", "lt2=", sh_lt2, "\n", "le1=", sh_le1, "\n", "gt1=", sh_gt1, "\n", "ge1=", sh_ge1, "\n", "lt3=", sh_lt3, "\n", "lt4=", sh_lt4, "\n", "le2=", sh_le2, "\n", "lt5=", sh_lt5, "\n", "gt2=", sh_gt2, "\n", "lt6=", sh_lt6, "\n", "eq1=", sh_eq1, "\n", "eq2=", sh_eq2, "\n", "eq3=", sh_eq3, "\n", "eq4=", sh_eq4, "\n", "eq5=", sh_eq5, "\n", "ne1=", sh_ne1, "\n", "eq6=", sh_eq6, "\n", "eq7=", sh_eq7, "\n", "eq8=", sh_eq8, "\n", "ti1=", sh_ti1, "\n", "ti2=", sh_ti2, "\n", "ti3=", sh_ti3, "\n", "ti4=", sh_ti4, "\n", "ti5=", sh_ti5, "\n", "ti6=", sh_ti6, "\n", "h1=", sh_h1, "\n", "h2=", sh_h2, "\n", "heq=", sh_heq, "\n", "h3=", sh_h3, "\n", "h4=", sh_h4, "\n", "h5=", sh_h5, "\n", "dv1=", sh_dv1, "\n", "md1=", sh_md1, "\n", "dv2=", sh_dv2, "\n", "ml1=", sh_ml1, "\n", "dv3=", sh_dv3, "\n", "md2=", sh_md2, "\n", "p31=", sh_p31, "\n", "p31m=", sh_p31m, "\n", "ml2=", sh_ml2, "\n", "ml3=", sh_ml3, "\n", "ml4=", sh_ml4, "\n", "one=", sh_one, "\n", "two=", sh_two, "\n", "mtwo=", sh_mtwo, "\n", "sh1=", sh_sh1, "\n", "sh2=", sh_sh2, "\n", "sh3=", sh_sh3, "\n", "sh4=", sh_sh4, "\n", "sh5=", sh_sh5, "\n", "sh6=", sh_sh6, "\n", "an1=", sh_an1, "\n", "or1=", sh_or1, "\n", "xr1=", sh_xr1, "\n", "pc1=", sh_pc1, "\n", "pc2=", sh_pc2, "\n", "pw1=", sh_pw1, "\n", "pw2=", sh_pw2, "\n", "pw3=", sh_pw3, "\n", "pw4=", sh_pw4, "\n", "ng1=", sh_ng1, "\n", "ng2=", sh_ng2, "\n", "s1=", sh_s1, "\n", "s2=", sh_s2, "\n", "s3=", sh_s3, "\n"]; k)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
