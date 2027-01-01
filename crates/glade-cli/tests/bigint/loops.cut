@@ -1,0 +1,99 @@
+cut 0
+entry idyll:T/main
+answer str
+
+-- Loops hot enough to be compiled, on BigInts that cross the edges of a
+-- small one (2^62 and -2^62) partway: each step is the fast path until it is
+-- not, and then the general one.
+
+-- Up from `i` to `stop`, a bool branched on, summing what it passes.
+def idyll:T/up (i: ptr, stop: ptr, acc: ptr; k: ptr) =
+  prim lt(i, stop; μ̃ c: bool.
+    prim if(c; μ̃ u: unit. <acc | k>, μ̃ u: unit.
+      prim add(acc, i; μ̃ acc2: ptr.
+        prim add(i, 1; μ̃ i2: ptr. idyll:T/up(i2, stop, acc2; k)))))
+
+-- Down from `i` to `stop`, the comparison branched on itself.
+def idyll:T/down (i: ptr, stop: ptr, acc: ptr; k: ptr) =
+  prim gt(i, stop; μ̃ u: unit. <acc | k>, μ̃ u: unit.
+    prim sub(acc, i; μ̃ acc2: ptr.
+      prim sub(i, 1; μ̃ i2: ptr. idyll:T/down(i2, stop, acc2; k))))
+
+-- Count `n` down to zero by `step`, an `Int` in a register, checking the
+-- count against zero each time; answer how many steps it took.
+def idyll:T/count (n: ptr, step: i64, steps: i64; k: ptr) =
+  prim eq(n, 0; μ̃ u: unit.
+    prim sub(n, step; μ̃ n2: ptr.
+      prim add(steps, 1; μ̃ s2: i64. idyll:T/count(n2, step, s2; k))),
+    μ̃ u: unit. <steps | k>)
+
+-- The same test as a bool, and `le`/`ge` as bools too.
+def idyll:T/walk (i: ptr, stop: ptr, lows: i64, highs: i64, edge: ptr; k: ptr) =
+  prim eq(i, stop; μ̃ done: bool.
+    prim if(done; μ̃ u: unit.
+      prim le(i, edge; μ̃ lo: bool.
+        prim ge(i, edge; μ̃ hi: bool.
+          prim if(lo; μ̃ u1: unit.
+            prim if(hi; μ̃ u2: unit. idyll:T/walk2(i, stop, lows, highs, edge; k),
+              μ̃ u2: unit. prim add(highs, 1; μ̃ h2: i64. idyll:T/walk2(i, stop, lows, h2, edge; k))),
+            μ̃ u1: unit. prim add(lows, 1; μ̃ l2: i64. idyll:T/walk2(i, stop, l2, highs, edge; k))))),
+      μ̃ u: unit.
+      prim display(lows; μ̃ a: str. prim display(highs; μ̃ b: str.
+        prim concatStrings([a, " ", b]; k)))))
+
+def idyll:T/walk2 (i: ptr, stop: ptr, lows: i64, highs: i64, edge: ptr; k: ptr) =
+  prim add(i, 1; μ̃ i2: ptr. idyll:T/walk(i2, stop, lows, highs, edge; k))
+
+-- Fibonacci, naively: small all the way.
+def idyll:T/fib (n: ptr; k: ptr) =
+  prim lt(n, 2; μ̃ c: bool.
+    prim if(c; μ̃ u: unit.
+      prim sub(n, 1; μ̃ a: ptr.
+        idyll:T/fib(a; μ̃ fa: ptr.
+          prim sub(n, 2; μ̃ b: ptr.
+            idyll:T/fib(b; μ̃ fb: ptr. prim add(fa, fb; k))))),
+      μ̃ u: unit. <n | k>))
+
+-- Doubling until past `limit`, then halving by subtraction: products and
+-- sums that leave the small range and come back.
+def idyll:T/grow (x: ptr, limit: ptr, n: i64; k: ptr) =
+  prim lt(x, limit; μ̃ u: unit. <n | k>, μ̃ u: unit.
+    prim mul(x, 3; μ̃ y: ptr. prim add(n, 1; μ̃ n2: i64. idyll:T/grow(y, limit, n2; k))))
+
+-- An addend too big to be held small, as a literal.
+def idyll:T/wide (i: i64, acc: ptr; k: ptr) =
+  prim eq(i, 0; μ̃ u: unit.
+    prim add(acc, 9223372036854775807; μ̃ a2: ptr.
+      prim sub(a2, 9223372036854775806; μ̃ a3: ptr.
+        prim sub(i, 1; μ̃ i2: i64. idyll:T/wide(i2, a3; k)))),
+    μ̃ u: unit. <acc | k>)
+
+def idyll:T/main (; k: ptr) =
+  prim toBig(4611686018427287904; μ̃ lo: ptr.
+  prim toBig(4611686018427487904; μ̃ hi: ptr.
+  prim toBig(0; μ̃ zero: ptr.
+  idyll:T/up(lo, hi, zero; μ̃ r1: ptr.
+  prim toBig(-4611686018427287904; μ̃ dlo: ptr.
+  prim toBig(-4611686018427487904; μ̃ dhi: ptr.
+  idyll:T/down(dlo, dhi, zero; μ̃ r2: ptr.
+  prim toBig(0; μ̃ z2: ptr.
+  prim toBig(200000; μ̃ z3: ptr.
+  idyll:T/up(z2, z3, z2; μ̃ r3: ptr.
+  prim toBig(4611686018427600000; μ̃ c0: ptr.
+  idyll:T/count(c0, 23058430092138, 0; μ̃ r4: i64.
+  prim toBig(4611686018427387904; μ̃ edge: ptr.
+  prim sub(edge, 100000; μ̃ w0: ptr.
+  prim add(edge, 100000; μ̃ w1: ptr.
+  idyll:T/walk(w0, w1, 0, 0, edge; μ̃ r5: str.
+  prim toBig(24; μ̃ f0: ptr.
+  idyll:T/fib(f0; μ̃ r6: ptr.
+  prim toBig(1; μ̃ g0: ptr.
+  prim toBig(2; μ̃ two: ptr. prim pow(two, 127; μ̃ glimit: ptr.
+  idyll:T/grow(g0, glimit, 0; μ̃ r7: i64.
+  prim toBig(-4611686018427387904; μ̃ wd: ptr.
+  idyll:T/wide(100000, wd; μ̃ r8: ptr.
+  prim display(r1; μ̃ s1: str. prim display(r2; μ̃ s2: str. prim display(r3; μ̃ s3: str.
+  prim display(r4; μ̃ s4: str. prim display(r6; μ̃ s6: str. prim display(r7; μ̃ s7: str.
+  prim display(r8; μ̃ s8: str.
+  prim concatStrings(["up ", s1, "\ndown ", s2, "\nsmall ", s3, "\ncount ", s4,
+    "\nwalk ", r5, "\nfib ", s6, "\ngrow ", s7, "\nwide ", s8, "\n"]; k))))))))))))))))))))))))))))))))

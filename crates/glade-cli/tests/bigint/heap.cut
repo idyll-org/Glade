@@ -1,0 +1,92 @@
+cut 0
+entry idyll:T/main
+answer str
+
+-- BigInts, small and not, kept in the heap long enough to be collected,
+-- promoted and moved: in a list, in a `Ref` written over and over, in a
+-- mutable array, and in a compact region.
+
+data idyll:T/List { Nil; Cons(ptr, ptr) }
+
+-- The `i`th element: a small BigInt whose word, cut short, reads as an
+-- address, or one too big to be held small, in turn.
+def idyll:T/elem (i: i64; k: ptr) =
+  prim mod(i, 3; μ̃ r: i64.
+    prim eq(r, 0; μ̃ u: unit.
+      prim eq(r, 1; μ̃ u1: unit.
+        prim toBig(i; μ̃ b: ptr. prim neg(b; k)),
+        μ̃ u1: unit. prim add(i, 1073741824; μ̃ j: i64. prim toBig(j; k))),
+      μ̃ u: unit. prim toBig(4611686018427387903; μ̃ b: ptr. prim add(b, i; k))))
+
+def idyll:T/build (i: i64, acc: ptr; k: ptr) =
+  prim eq(i, 0; μ̃ u: unit.
+    idyll:T/elem(i; μ̃ e: ptr.
+      prim sub(i, 1; μ̃ i2: i64. idyll:T/build(i2, idyll:T/List.Cons(e, acc); k))),
+    μ̃ u: unit. <acc | k>)
+
+def idyll:T/sum (xs: ptr, acc: ptr; k: ptr) =
+  <xs | case {
+    idyll:T/List.Nil => <acc | k>;
+    idyll:T/List.Cons(x: ptr, rest: ptr) =>
+      prim add(acc, x; μ̃ a2: ptr. idyll:T/sum(rest, a2; k))
+  }>
+
+-- Writes `r` `n` times, a value crossing the small edge each time round,
+-- making garbage between.
+def idyll:T/churn (r: ptr, n: i64; k: ptr) =
+  prim eq(n, 0; μ̃ u: unit.
+    prim getRef(r; μ̃ v: ptr.
+      prim add(v, 4611686018427387903; μ̃ w: ptr.
+        prim sub(w, 4611686018427387902; μ̃ x: ptr.
+          idyll:T/elem(n; μ̃ junk: ptr.
+            prim setRef(r, x; μ̃ u2: unit.
+              prim sub(n, 1; μ̃ n2: i64. idyll:T/churn(r, n2; k))))))),
+    μ̃ u: unit. prim getRef(r; k))
+
+-- Element `i % len` of `a` plus the `i`th element, for `n` steps.
+def idyll:T/fill (a: ptr, i: i64, n: i64; k: ptr) =
+  prim eq(i, n; μ̃ u: unit.
+    prim stArrayLen(a; μ̃ len: i64.
+      prim mod(i, len; μ̃ j: i64.
+        prim stGetArray(a, j; μ̃ old: ptr.
+          idyll:T/elem(i; μ̃ e: ptr.
+            prim add(old, e; μ̃ new: ptr.
+              prim stSetArray(a, j, new; μ̃ u2: unit.
+                prim add(i, 1; μ̃ i2: i64. idyll:T/fill(a, i2, n; k)))))))),
+    μ̃ u: unit. <a | k>)
+
+def idyll:T/total (a: ptr, i: i64, acc: ptr; k: ptr) =
+  prim stArrayLen(a; μ̃ len: i64.
+    prim eq(i, len; μ̃ u: unit.
+      prim stGetArray(a, i; μ̃ x: ptr.
+        prim add(acc, x; μ̃ a2: ptr.
+          prim add(i, 1; μ̃ i2: i64. idyll:T/total(a, i2, a2; k)))),
+      μ̃ u: unit. <acc | k>))
+
+def idyll:T/main (; k: ptr) =
+  prim toBig(0; μ̃ zero: ptr.
+  idyll:T/build(300000, idyll:T/List.Nil; μ̃ xs: ptr.
+  idyll:T/build(300000, idyll:T/List.Nil; μ̃ ys: ptr.
+  idyll:T/sum(xs, zero; μ̃ sx: ptr.
+  idyll:T/sum(ys, zero; μ̃ sy: ptr.
+  prim eq(sx, sy; μ̃ same: bool.
+  prim toBig(4611686018427387900; μ̃ start: ptr.
+  prim newRef(start; μ̃ r: ptr.
+  idyll:T/churn(r, 200000; μ̃ rv: ptr.
+  prim stNewArray(1000, zero; μ̃ a: ptr.
+  idyll:T/fill(a, 0, 300000; μ̃ a2: ptr.
+  idyll:T/total(a2, 0, zero; μ̃ ta: ptr.
+  prim compact(xs; μ̃ c: ptr.
+  idyll:T/build(100000, idyll:T/List.Nil; μ̃ zs: ptr.
+  prim getCompact(c; μ̃ cx: ptr.
+  idyll:T/sum(cx, zero; μ̃ sc: ptr.
+  idyll:T/sum(zs, zero; μ̃ sz: ptr.
+  prim hash(xs; μ̃ hx: i64.
+  prim hash(cx; μ̃ hc: i64.
+  prim eq(hx, hc; μ̃ hsame: bool.
+  prim eq(xs, cx; μ̃ esame: bool.
+  prim display(sx; μ̃ s1: str. prim display(same; μ̃ s2: str. prim display(rv; μ̃ s3: str.
+  prim display(ta; μ̃ s4: str. prim display(sc; μ̃ s5: str. prim display(sz; μ̃ s6: str.
+  prim display(hsame; μ̃ s7: str. prim display(esame; μ̃ s8: str.
+  prim concatStrings(["sum ", s1, "\nsame ", s2, "\nref ", s3, "\narray ", s4,
+    "\ncompact ", s5, "\nafter ", s6, "\nhash ", s7, "\nequal ", s8, "\n"]; k))))))))))))))))))))))))))))))

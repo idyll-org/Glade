@@ -1250,7 +1250,7 @@ fn block<E: Emit>(
                 asm.mov(i.a, i.b);
                 book.wrote(i.a);
             }
-            Op::Const => match immediate(program, i.imm) {
+            Op::Const => match loadable(program, i.imm) {
                 Some(w) => {
                     book.step(asm);
                     asm.word(i.a, w);
@@ -1377,6 +1377,38 @@ fn block<E: Emit>(
                 if matches!(i.op, Op::CmpI | Op::CmpIK | Op::CmpF) {
                     book.wrote(i.a);
                 }
+            }
+            // A comparison of small `BigInt`s, branched on: guarded that they
+            // are, then the machine's own compare and branch -- see
+            // `thin::small_branch`. Anything else, the interpreter.
+            Op::JumpUnlessPrim | Op::JumpUnlessPrimK
+                if let Some((p, x, y)) = thin::branch_operands(program, pc, i)
+                    && let Some(cond) = small_cond(p)
+                    && let Some(plan) = thin::small_branch(cond, x, y) =>
+            {
+                let slow = asm.label();
+                book.step(asm);
+                book.sync(asm);
+                let guards = match &plan {
+                    thin::SmallBranch::Words { guards, .. }
+                    | thin::SmallBranch::Test { guards, .. } => guards,
+                };
+                asm.steps(guards, slow);
+                book.entering(asm, loops.get(&(i.imm as usize)).copied());
+                let to = f.target(asm, k, i.imm as usize);
+                match plan {
+                    thin::SmallBranch::Words { a, b, .. } => {
+                        let b = match b {
+                            Ok(r) => Operand::Reg(r),
+                            Err(w) => Operand::Imm(w as i64),
+                        };
+                        asm.branch_int(cond, a, b, to);
+                    }
+                    // A run whose guard fails where the comparison does: to
+                    // the false arm, as the branch would go.
+                    thin::SmallBranch::Test { test, .. } => asm.steps(&test, to),
+                }
+                slows.push((slow, k));
             }
             Op::JumpUnlessTag => {
                 let slow = asm.label();
@@ -1619,8 +1651,35 @@ fn typed_int<E: Emit>(asm: &mut E, book: &mut Book, op: IntOp, i: Instr, c: Oper
     }
 }
 
+/// The comparison primitive `p` makes, as the machine's: what a fused
+/// comparison of two small `BigInt`s branches on.
+fn small_cond(p: cut_rt::Prim) -> Option<Cond> {
+    use cut_rt::Prim;
+    Some(match p {
+        Prim::Eq => Cond::Eq,
+        Prim::Ne => Cond::Ne,
+        Prim::Lt => Cond::Lt,
+        Prim::Le => Cond::Le,
+        Prim::Gt => Cond::Gt,
+        Prim::Ge => Cond::Ge,
+        _ => return None,
+    })
+}
+
 /// A constant as the word a register holds, if it is the same word in every
-/// process: not an interned string, and not a `BigInt`, which is made.
+/// process: [`immediate`], or a `BigInt` small enough to be held in its word
+/// -- one bigger is made, by the interpreter.
+fn loadable(program: &Program, k: u32) -> Option<u64> {
+    match program.consts.get(k as usize)? {
+        Const::BigInt(n) => Value::small_big(*n).map(Value::bits),
+        _ => immediate(program, k),
+    }
+}
+
+/// A number or other immediate constant as the word a register holds, if it
+/// is the same word in every process: not an interned string, and not a
+/// `BigInt`, which is a reference's word -- what a vector loop, which takes
+/// every constant here for an `Int` or a `Float`, must not be given.
 fn immediate(program: &Program, k: u32) -> Option<u64> {
     let v = match program.consts.get(k as usize)? {
         Const::Unit => Value::Unit,

@@ -343,7 +343,7 @@ fn word_of(v: Value) -> Result<u64, String> {
         Value::Float(f) => f.to_bits(),
         Value::Float32(f) => f.to_bits() as u64,
         Value::Char(c) => c as u64,
-        Value::Str(_) | Value::Obj(_) => {
+        Value::Str(_) | Value::Obj(_) | Value::SmallBig(_) => {
             return Err("the call answered what C cannot take".to_string());
         }
     })

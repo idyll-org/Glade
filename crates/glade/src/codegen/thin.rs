@@ -147,11 +147,17 @@ pub fn expand(program: &Program, pc: usize, i: Instr) -> Option<Vec<Step>> {
                     return None;
                 }
                 let from = from as desc::Desc;
+                if from == desc::REF {
+                    return Some(small_to_int(i.a, i.b));
+                }
                 let unsigned = [Width::U8, Width::U16, Width::U32]
                     .iter()
                     .filter_map(|w| Width::ALL.iter().position(|x| x == w))
                     .any(|k| from == desc::WORD + k as desc::Desc);
                 (from == desc::INT || unsigned).then(|| vec![Step::Put(i.a, Src::Reg(i.b))])
+            }
+            Prim::ToBig if operand_is(program, pc, cut_rt::desc::INT) => {
+                Some(small_to_big(i.a, i.b))
             }
             _ => None,
         },
@@ -175,8 +181,21 @@ pub fn expand(program: &Program, pc: usize, i: Instr) -> Option<Vec<Step>> {
             {
                 Some(string_byte(i.a, i.b, i.c))
             }
-            _ => None,
+            // A small `BigInt`'s arithmetic and comparisons, where the
+            // compiler says an operand is a `BigInt` and the other one too or
+            // an `Int`.
+            p => {
+                let x = num(program, pc, 0, i.b)?;
+                let y = num(program, pc, 1, i.c)?;
+                small(i.a, p.untyped(), x, y)
+            }
         },
+        // The same with a literal on the right.
+        glade_bytecode::Op::PrimK => {
+            let p = program.prims.get(i.c as usize)?.untyped();
+            let x = num(program, pc, 0, i.b)?;
+            small(i.a, p, x, literal(program, i.imm)?)
+        }
         // Writing one. Three arguments, so a windowed `Op::Prim` whose
         // registers are `b`, `b + 1`, `b + 2`. A value the compiler knows to
         // be a reference is stored only into a young array; anything else,
@@ -211,6 +230,312 @@ pub fn expand(program: &Program, pc: usize, i: Instr) -> Option<Vec<Step>> {
         },
         _ => None,
     }
+}
+
+// --- small BigInts -----------------------------------------------------------------
+//
+// A `BigInt` that fits 63 bits is its word: `v + SMALL_BIAS`, top bit set,
+// which no address has (`crate::value::SMALL_BIAS`). Three facts about that
+// word make its arithmetic a few steps with no branch but the guards:
+//
+// * it is small exactly when it is at least 2^63, unsigned, so one guard
+//   says so -- of an operand, and of an answer, since
+// * `wa + wb - SMALL_BIAS` is the word of `va + vb`, and when the sum does
+//   not fit it lands below 2^63 (too negative, or wrapped past 2^64 when too
+//   positive); likewise `wa - wb + SMALL_BIAS`, and `wa + c` for an `Int` `c`
+//   of at most 2^62 either way;
+// * small words order as their values do, so `va < vb` is the borrow out of
+//   `wa - wb`: its top bit, all the operands having theirs set.
+//
+// Anything else -- a `BigInt` object, an `Int` too big to stand beside one,
+// an answer that outgrows 63 bits -- fails a guard, and the interpreter does
+// the instruction, allocating as it must.
+
+/// A numeric operand of a small `BigInt`'s expansion: a register the compiler
+/// says holds a `BigInt` or an `Int`, or a literal `Int`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Num {
+    Big(Reg),
+    Int(Reg),
+    Lit(i64),
+}
+
+/// Operand `k` of the instruction at `pc`, in register `r`, as a [`Num`] --
+/// if the compiler says what it is, and it is one.
+fn num(program: &Program, pc: usize, k: usize, r: Reg) -> Option<Num> {
+    let d = *program.operands(pc).get(k)?;
+    match d {
+        _ if d == cut_rt::desc::REF as glade_bytecode::DescSrc => Some(Num::Big(r)),
+        _ if d == cut_rt::desc::INT as glade_bytecode::DescSrc => Some(Num::Int(r)),
+        _ => None,
+    }
+}
+
+/// Constant `k`, if it is an `Int`, or a `BigInt` small enough to be a word.
+fn literal(program: &Program, k: u32) -> Option<Num> {
+    match program.consts.get(k as usize)? {
+        glade_bytecode::Const::Int(n) => Some(Num::Lit(*n)),
+        glade_bytecode::Const::BigInt(n) => {
+            crate::value::small_word(*n).map(|w| Num::Lit(w.wrapping_sub(SMALL_BIAS) as i64))
+        }
+        _ => None,
+    }
+}
+
+use crate::value::{SMALL_BIAS, SMALL_TAG};
+
+/// 2^62: how far an `Int` may be from zero and still be added to a small
+/// `BigInt` in a word; and `-SMALL_BIAS`, wrapping.
+const QUARTER: u64 = 1 << 62;
+
+/// The steps of `p` on `x` and `y` into `r[dst]`, for a `BigInt` operation
+/// whose operands and answer are all small: `add` and `sub`, answering a
+/// `BigInt`, and the comparisons, answering a `Bool`. `None` for any other
+/// primitive, or operands of which neither is a `BigInt` -- two `Int`s are
+/// the `Int` operation, which wraps.
+pub fn small(dst: Reg, p: cut_rt::Prim, x: Num, y: Num) -> Option<Vec<Step>> {
+    use cut_rt::Prim;
+    if !matches!(x, Num::Big(_)) && !matches!(y, Num::Big(_)) {
+        return None;
+    }
+    match p {
+        Prim::Add | Prim::Sub => small_arith(dst, p == Prim::Sub, x, y),
+        Prim::Lt => small_compare(dst, Cond::Lt, x, y),
+        Prim::Le => small_compare(dst, Cond::Le, x, y),
+        Prim::Gt => small_compare(dst, Cond::Gt, x, y),
+        Prim::Ge => small_compare(dst, Cond::Ge, x, y),
+        Prim::Eq => small_compare(dst, Cond::Eq, x, y),
+        Prim::Ne => small_compare(dst, Cond::Ne, x, y),
+        _ => None,
+    }
+}
+
+/// Unless the `BigInt` in `r` is small, abandon the run.
+pub fn guard_small(r: Reg) -> Step {
+    Step::Guard(Cond::Ge, Src::Reg(r), Src::Imm(SMALL_TAG))
+}
+
+/// `r[dst] = x + y` or `x - y`, one or both `BigInt`s, the other an `Int`.
+fn small_arith(dst: Reg, sub: bool, x: Num, y: Num) -> Option<Vec<Step>> {
+    use Src::{Imm, Reg as R, Tmp};
+    let mut run = Vec::new();
+    // An `Int` at most 2^62 from zero, so that the sum cannot go round.
+    let near = |run: &mut Vec<Step>, n: Num| -> Option<Src> {
+        Some(match n {
+            Num::Big(r) => {
+                run.push(guard_small(r));
+                R(r)
+            }
+            Num::Int(r) => {
+                run.push(Step::Add(1, R(r), Imm(QUARTER)));
+                run.push(Step::Guard(Cond::Le, Tmp(1), Imm(SMALL_TAG)));
+                R(r)
+            }
+            Num::Lit(c) if c.unsigned_abs() <= QUARTER => Imm(c as u64),
+            Num::Lit(_) => return None,
+        })
+    };
+    let (a, b) = (near(&mut run, x)?, near(&mut run, y)?);
+    let bigs = matches!(x, Num::Big(_)) as u64 + matches!(y, Num::Big(_)) as u64;
+    if !sub {
+        // Each `BigInt`'s word carries the bias once; the answer carries it
+        // once.
+        run.push(Step::Add(0, a, b));
+        if bigs == 2 {
+            run.push(Step::Add(0, Tmp(0), Imm(QUARTER)));
+        }
+    } else {
+        // `a - b` is `a + !b + 1`; the bias comes in with a `BigInt` on the
+        // left and goes out with one on the right.
+        let bias = match (x, y) {
+            (Num::Big(_), Num::Big(_)) => SMALL_BIAS,
+            (Num::Big(_), _) => 0,
+            // `c - (wb - bias) + bias`: twice the bias, which is 2^63.
+            _ => SMALL_BIAS.wrapping_add(SMALL_BIAS),
+        };
+        match b {
+            Imm(c) => run.push(Step::Add(0, a, Imm(c.wrapping_neg().wrapping_add(bias)))),
+            b => {
+                run.push(Step::Xor(0, b, Imm(!0)));
+                run.push(Step::Add(0, Tmp(0), a));
+                run.push(Step::Add(0, Tmp(0), Imm(bias.wrapping_add(1))));
+            }
+        }
+    }
+    run.push(Step::Guard(Cond::Ge, Tmp(0), Imm(SMALL_TAG)));
+    run.push(Step::Put(dst, Tmp(0)));
+    Some(run)
+}
+
+/// The guards that `n` can be a small `BigInt`'s word: a `BigInt` that is
+/// small, an `Int` that fits one (checked in temporary `t`), a literal that
+/// does -- which has no guard, and no expansion if it does not.
+fn small_guards(run: &mut Vec<Step>, n: Num, t: u8) -> Option<()> {
+    use Src::{Imm, Reg as R, Tmp};
+    match n {
+        Num::Big(r) => run.push(guard_small(r)),
+        // `c + 2^62` below 2^63 is `c` in range.
+        Num::Int(r) => {
+            run.push(Step::Add(t, R(r), Imm(QUARTER)));
+            run.push(Step::Guard(Cond::Lt, Tmp(t), Imm(SMALL_TAG)));
+        }
+        Num::Lit(c) => {
+            crate::value::small_word(c)?;
+        }
+    }
+    Some(())
+}
+
+/// `n`, which [`small_guards`] has let through, as a small `BigInt`'s word:
+/// made in temporary `t` if it has to be.
+fn small_word_of(run: &mut Vec<Step>, n: Num, t: u8) -> Src {
+    use Src::{Imm, Reg as R, Tmp};
+    match n {
+        Num::Big(r) => R(r),
+        Num::Int(r) => {
+            run.push(Step::Add(t, R(r), Imm(SMALL_BIAS)));
+            Tmp(t)
+        }
+        Num::Lit(c) => Imm(crate::value::small_word(c).expect("guarded")),
+    }
+}
+
+/// The steps that leave `x cond y` in temporary 2, as a `Bool`'s word, for
+/// two small `BigInt`s' words -- or an `Int`'s, or a literal's, that fits one.
+fn small_test(run: &mut Vec<Step>, cond: Cond, x: Num, y: Num) {
+    use Src::{Imm, Tmp};
+    let a = small_word_of(run, x, 1);
+    let b = small_word_of(run, y, 3);
+    // `a < b` is the top bit of `a - b`: both have theirs set, so the
+    // difference is between -2^63 and 2^63, and negative exactly when it is.
+    let less = |run: &mut Vec<Step>, a: Src, b: Src| {
+        run.push(Step::Xor(2, b, Imm(!0)));
+        run.push(Step::Add(2, Tmp(2), a));
+        run.push(Step::Add(2, Tmp(2), Imm(1)));
+        run.push(Step::Shr(2, Tmp(2), 63));
+    };
+    let negate = match cond {
+        Cond::Lt => {
+            less(run, a, b);
+            false
+        }
+        Cond::Gt => {
+            less(run, b, a);
+            false
+        }
+        Cond::Ge => {
+            less(run, a, b);
+            true
+        }
+        Cond::Le => {
+            less(run, b, a);
+            true
+        }
+        // Their difference has its top bit clear, both words having it set:
+        // it is not zero exactly when adding 2^63 - 1 carries into it.
+        Cond::Eq | Cond::Ne => {
+            run.push(Step::Xor(2, a, b));
+            run.push(Step::Add(2, Tmp(2), Imm(SMALL_TAG - 1)));
+            run.push(Step::Shr(2, Tmp(2), 63));
+            cond == Cond::Eq
+        }
+    };
+    if negate {
+        run.push(Step::Xor(2, Tmp(2), Imm(1)));
+    }
+}
+
+/// `r[dst] = x cond y`, as a `Bool`.
+fn small_compare(dst: Reg, cond: Cond, x: Num, y: Num) -> Option<Vec<Step>> {
+    let mut run = Vec::new();
+    small_guards(&mut run, x, 1)?;
+    small_guards(&mut run, y, 3)?;
+    small_test(&mut run, cond, x, y);
+    run.push(Step::Put(dst, Src::Tmp(2)));
+    Some(run)
+}
+
+/// `r[dst] = ` the `Int` in `r[src]` as a `BigInt`, where it is small.
+pub fn small_to_big(dst: Reg, src: Reg) -> Vec<Step> {
+    let mut run = Vec::new();
+    small_guards(&mut run, Num::Int(src), 0).expect("a register can be guarded");
+    let w = small_word_of(&mut run, Num::Int(src), 0);
+    run.push(Step::Put(dst, w));
+    run
+}
+
+/// `r[dst] = ` the small `BigInt` in `r[src]` as an `Int`: its value, which
+/// is its word less the bias.
+pub fn small_to_int(dst: Reg, src: Reg) -> Vec<Step> {
+    use Src::{Imm, Reg as R, Tmp};
+    vec![
+        guard_small(src),
+        Step::Add(0, R(src), Imm(QUARTER)),
+        Step::Put(dst, Tmp(0)),
+    ]
+}
+
+/// How a comparison of `x` and `y`, branched on, is made where they are small
+/// `BigInt`s -- or one is, and the other an `Int` or a literal that fits one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SmallBranch {
+    /// After `guards`, the machine's own compare of two words and branch:
+    /// small words order as their values do, signed as the machine compares
+    /// words, and are equal when their values are. The second is a register
+    /// or a word.
+    Words {
+        guards: Vec<Step>,
+        a: Reg,
+        b: Result<Reg, u64>,
+    },
+    /// After `guards`, a second run, `test`, whose last guard holds where the
+    /// comparison does: the branch is where it goes when it does not.
+    Test { guards: Vec<Step>, test: Vec<Step> },
+}
+
+/// What a comparison `cond` of `x` and `y` branched on needs, if one is a
+/// `BigInt`: see [`SmallBranch`].
+pub fn small_branch(cond: Cond, x: Num, y: Num) -> Option<SmallBranch> {
+    if !matches!(x, Num::Big(_)) && !matches!(y, Num::Big(_)) {
+        return None;
+    }
+    let mut guards = Vec::new();
+    small_guards(&mut guards, x, 1)?;
+    small_guards(&mut guards, y, 3)?;
+    match (x, y) {
+        (Num::Big(a), Num::Big(b)) => Some(SmallBranch::Words {
+            guards,
+            a,
+            b: Ok(b),
+        }),
+        (Num::Big(a), Num::Lit(c)) => Some(SmallBranch::Words {
+            guards,
+            a,
+            b: Err(crate::value::small_word(c)?),
+        }),
+        // The `Int` made a word, and the two compared as words -- unsigned,
+        // as a guard compares, which orders small words as their values.
+        _ => {
+            let mut test = Vec::new();
+            let a = small_word_of(&mut test, x, 1);
+            let b = small_word_of(&mut test, y, 3);
+            test.push(Step::Guard(cond, a, b));
+            Some(SmallBranch::Test { guards, test })
+        }
+    }
+}
+
+/// The operands of the fused comparison at `pc` -- `r[i.a]` against `r[i.b]`,
+/// or against constant `i.b` -- as [`Num`]s.
+pub fn branch_operands(program: &Program, pc: usize, i: Instr) -> Option<(cut_rt::Prim, Num, Num)> {
+    let p = program.prims.get(i.c as usize)?.untyped();
+    let x = num(program, pc, 0, i.a)?;
+    let y = match i.op {
+        glade_bytecode::Op::JumpUnlessPrim => num(program, pc, 1, i.b)?,
+        glade_bytecode::Op::JumpUnlessPrimK => literal(program, i.b as u32)?,
+        _ => return None,
+    };
+    Some((p, x, y))
 }
 
 /// Does the compiler say the first operand of the instruction at `pc` is `d`?
@@ -657,6 +982,242 @@ mod tests {
     fn run(heap: &mut Heap, regs: &mut [Word], steps: &[Step], dst: Reg) -> Option<Word> {
         let taken = Machine::new(heap, regs).run(steps);
         taken.then(|| regs[dst as usize])
+    }
+
+    // --- small BigInts ---
+
+    use crate::value::{SMALL_MAX, SMALL_MIN, small_value, small_word};
+
+    /// Values at and around every edge: of a small `BigInt`, of the `Int`s
+    /// that may stand beside one, of an `Int`.
+    const EDGES: [i64; 17] = [
+        i64::MIN,
+        SMALL_MIN - 1,
+        SMALL_MIN,
+        SMALL_MIN + 1,
+        SMALL_MIN / 2,
+        -3,
+        -1,
+        0,
+        1,
+        2,
+        SMALL_MAX / 2,
+        SMALL_MAX / 2 + 1,
+        SMALL_MAX - 1,
+        SMALL_MAX,
+        SMALL_MAX + 1,
+        SMALL_MAX + 2,
+        i64::MAX,
+    ];
+
+    /// A `BigInt` register's word: small where the value fits, and otherwise
+    /// an address, as a `BigInt` object's is.
+    fn big_word(v: i64) -> Word {
+        small_word(v).unwrap_or(1234)
+    }
+
+    /// Every pairing of a `BigInt` with a `BigInt`, an `Int` or a literal,
+    /// either way round: operands as [`Num`]s over registers 1 and 2, their
+    /// values, and the registers.
+    fn pairings() -> Vec<(Num, Num, i64, i64, [Word; 3])> {
+        let mut out = Vec::new();
+        for &x in &EDGES {
+            for &y in &EDGES {
+                let bb = [0, big_word(x), big_word(y)];
+                let bi = [0, big_word(x), y as Word];
+                let ib = [0, x as Word, big_word(y)];
+                out.push((Num::Big(1), Num::Big(2), x, y, bb));
+                out.push((Num::Big(1), Num::Int(2), x, y, bi));
+                out.push((Num::Int(1), Num::Big(2), x, y, ib));
+                out.push((Num::Big(1), Num::Lit(y), x, y, bi));
+                out.push((Num::Lit(x), Num::Big(2), x, y, ib));
+            }
+        }
+        out
+    }
+
+    fn fits(v: i128) -> bool {
+        (SMALL_MIN as i128..=SMALL_MAX as i128).contains(&v)
+    }
+
+    /// Whether the `BigInt` operands of a pairing are small: those the run
+    /// may not abandon for.
+    fn smalls(x: Num, y: Num, a: i64, b: i64) -> bool {
+        let small = |n: Num, v: i64| !matches!(n, Num::Big(_)) || fits(v as i128);
+        small(x, a) && small(y, b)
+    }
+
+    /// `add` and `sub` answer the word of the sum or difference when it is
+    /// small, abandon the run when it is not -- and when an operand is not
+    /// small, or an `Int` beside one is too far from zero to add in a word --
+    /// and never answer a wrong word.
+    #[test]
+    fn small_arithmetic_is_the_bigint_arithmetic() {
+        let mut heap = Heap::new();
+        for (x, y, a, b, regs) in pairings() {
+            for (p, sub) in [(cut_rt::Prim::Add, false), (cut_rt::Prim::Sub, true)] {
+                let Some(steps) = small(0, p, x, y) else {
+                    // Only a literal too far from zero has no expansion.
+                    assert!(matches!((x, y), (Num::Lit(_), _) | (_, Num::Lit(_))));
+                    continue;
+                };
+                let want = if sub {
+                    a as i128 - b as i128
+                } else {
+                    a as i128 + b as i128
+                };
+                let mut regs = regs;
+                let got = run(&mut heap, &mut regs, &steps, 0);
+                let near =
+                    |n: Num, v: i64| matches!(n, Num::Big(_)) || (v as i128).abs() <= 1i128 << 62;
+                let eligible = smalls(x, y, a, b) && near(x, a) && near(y, b);
+                match got {
+                    Some(w) => {
+                        assert!(eligible, "{x:?} {p:?} {y:?} of {a}, {b}");
+                        assert!(crate::value::is_small(w), "{x:?} {p:?} {y:?}: {w:#x}");
+                        assert_eq!(
+                            small_value(w) as i128,
+                            want,
+                            "{x:?} {p:?} {y:?} of {a}, {b}"
+                        );
+                    }
+                    None => assert!(
+                        !eligible || !fits(want),
+                        "{x:?} {p:?} {y:?} of {a}, {b} abandoned"
+                    ),
+                }
+            }
+        }
+    }
+
+    /// The comparisons answer a `Bool`'s word, as the interpreter would, for
+    /// every pairing whose operands are all small; abandon the run for one
+    /// that is not.
+    #[test]
+    fn small_comparisons_are_the_bigint_comparisons() {
+        use cut_rt::Prim;
+        let mut heap = Heap::new();
+        for (x, y, a, b, regs) in pairings() {
+            for p in [Prim::Lt, Prim::Le, Prim::Gt, Prim::Ge, Prim::Eq, Prim::Ne] {
+                let want = match p {
+                    Prim::Lt => a < b,
+                    Prim::Le => a <= b,
+                    Prim::Gt => a > b,
+                    Prim::Ge => a >= b,
+                    Prim::Eq => a == b,
+                    _ => a != b,
+                };
+                let all_small = fits(a as i128) && fits(b as i128);
+                let Some(steps) = small(0, p, x, y) else {
+                    assert!(!all_small, "{x:?} {p:?} {y:?} has no expansion");
+                    continue;
+                };
+                let mut regs = regs;
+                match run(&mut heap, &mut regs, &steps, 0) {
+                    Some(w) => {
+                        assert!(all_small, "{x:?} {p:?} {y:?} of {a}, {b}");
+                        assert_eq!(w, want as Word, "{x:?} {p:?} {y:?} of {a}, {b}");
+                    }
+                    None => assert!(!all_small, "{x:?} {p:?} {y:?} of {a}, {b} abandoned"),
+                }
+            }
+        }
+    }
+
+    /// Two `Int`s are not `BigInt`s: their `add` wraps, and is none of this.
+    #[test]
+    fn two_ints_have_no_small_bigint_expansion() {
+        for p in [cut_rt::Prim::Add, cut_rt::Prim::Sub, cut_rt::Prim::Lt] {
+            assert_eq!(small(0, p, Num::Int(1), Num::Int(2)), None);
+            assert_eq!(small(0, p, Num::Int(1), Num::Lit(2)), None);
+        }
+    }
+
+    /// The conversions: `toBig` of an `Int` that fits, `toInt` of a small
+    /// `BigInt`; anything else to the interpreter.
+    #[test]
+    fn small_conversions_are_exact() {
+        let mut heap = Heap::new();
+        for &v in &EDGES {
+            let mut regs = [0, v as Word];
+            let got = run(&mut heap, &mut regs, &small_to_big(0, 1), 0);
+            assert_eq!(got, small_word(v), "toBig {v}");
+            let mut regs = [0, big_word(v)];
+            let got = run(&mut heap, &mut regs, &small_to_int(0, 1), 0);
+            assert_eq!(got, fits(v as i128).then_some(v as Word), "toInt {v}");
+        }
+    }
+
+    /// A fused comparison compares the words as the machine compares them --
+    /// signed -- after guarding that they are small: the same answer as the
+    /// values'.
+    #[test]
+    fn a_small_branch_compares_words_as_values() {
+        for &a in &EDGES {
+            for &b in &EDGES {
+                let (Some(wa), Some(wb)) = (small_word(a), small_word(b)) else {
+                    continue;
+                };
+                for c in Cond::ALL {
+                    let want = match c {
+                        Cond::Eq => a == b,
+                        Cond::Ne => a != b,
+                        Cond::Lt => a < b,
+                        Cond::Le => a <= b,
+                        Cond::Gt => a > b,
+                        Cond::Ge => a >= b,
+                    };
+                    assert_eq!(c.words(wa, wb), want, "{a} {c:?} {b}");
+                }
+                let Some(SmallBranch::Words { b: lit, .. }) =
+                    small_branch(Cond::Lt, Num::Big(0), Num::Lit(b))
+                else {
+                    panic!("a word to compare with");
+                };
+                assert_eq!(lit, Err(wb));
+            }
+        }
+        assert_eq!(
+            small_branch(Cond::Lt, Num::Big(0), Num::Lit(SMALL_MAX + 1)),
+            None
+        );
+        assert_eq!(small_branch(Cond::Lt, Num::Int(0), Num::Int(1)), None);
+    }
+
+    /// A comparison of a `BigInt` with an `Int` in a register, branched on:
+    /// the guards let through what fits, and the test's one guard holds
+    /// exactly where the comparison does -- the branch taken where it fails.
+    #[test]
+    fn a_small_branch_beside_an_int_tests_the_values() {
+        let mut heap = Heap::new();
+        for (x, y, a, b, regs) in pairings() {
+            if !matches!(
+                (x, y),
+                (Num::Big(_), Num::Int(_)) | (Num::Int(_), Num::Big(_))
+            ) {
+                continue;
+            }
+            for c in Cond::ALL {
+                let want = match c {
+                    Cond::Eq => a == b,
+                    Cond::Ne => a != b,
+                    Cond::Lt => a < b,
+                    Cond::Le => a <= b,
+                    Cond::Gt => a > b,
+                    Cond::Ge => a >= b,
+                };
+                let Some(SmallBranch::Test { guards, test }) = small_branch(c, x, y) else {
+                    panic!("{x:?} {c:?} {y:?}: no test");
+                };
+                let mut regs = regs;
+                let through = Machine::new(&mut heap, &mut regs).run(&guards);
+                assert_eq!(through, fits(a as i128) && fits(b as i128), "{a} {c:?} {b}");
+                if through {
+                    let held = Machine::new(&mut heap, &mut regs).run(&test);
+                    assert_eq!(held, want, "{a} {c:?} {b}");
+                }
+            }
+        }
     }
 
     /// A mutable array of `n` ints, `i` holding `i * 7`.

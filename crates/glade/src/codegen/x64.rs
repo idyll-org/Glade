@@ -731,82 +731,108 @@ impl Emit for Asm {
         use thin::Step;
         const RDX: u8 = 2;
         debug_assert!(thin::temporaries(run) <= thin::TEMPORARIES);
+        // The temporary `rax` holds as well as its slot, if one: the step
+        // that made it left it there, and the next step reading it first
+        // needs no load -- a chain of arithmetic on one value, a small
+        // BigInt's, is a store and a load shorter a step.
+        let mut held: Option<u8> = None;
+        let first = |this: &mut Self, held: Option<u8>, a: thin::Src| {
+            if !matches!(a, thin::Src::Tmp(t) if held == Some(t)) {
+                this.thin_operand(RAX, a);
+            }
+        };
+        let tmp = |a: thin::Src| match a {
+            thin::Src::Tmp(t) => Some(t),
+            _ => None,
+        };
         for s in run {
             match *s {
                 Step::Set(t, src) => {
-                    self.thin_operand(RAX, src);
+                    first(self, held, src);
                     self.thin_put(t, RAX);
+                    held = Some(t);
                 }
                 Step::Add(t, a, b) => {
-                    self.thin_operand(RAX, a);
+                    first(self, held, a);
                     self.thin_operand(RCX, b);
                     self.bytes(&[0x48, 0x01, 0xC8]); // add rax, rcx
                     self.thin_put(t, RAX);
+                    held = Some(t);
                 }
                 Step::And(t, a, mask) => {
-                    self.thin_operand(RAX, a);
+                    first(self, held, a);
                     self.imm(RCX, mask);
                     self.bytes(&[0x48, 0x21, 0xC8]); // and rax, rcx
                     self.thin_put(t, RAX);
+                    held = Some(t);
                 }
                 Step::Shr(t, a, n) => {
-                    self.thin_operand(RAX, a);
+                    first(self, held, a);
                     self.thin_shr_rax(n);
                     self.thin_put(t, RAX);
+                    held = Some(t);
                 }
                 Step::ShrBy(t, a, b) => {
-                    self.thin_operand(RAX, a);
+                    first(self, held, a);
                     self.thin_operand(RCX, b);
                     self.bytes(&[0x48, 0xD3, 0xE8]); // shr rax, cl
                     self.thin_put(t, RAX);
+                    held = Some(t);
                 }
                 Step::ShlBy(t, a, b) => {
-                    self.thin_operand(RAX, a);
+                    first(self, held, a);
                     self.thin_operand(RCX, b);
                     self.bytes(&[0x48, 0xD3, 0xE0]); // shl rax, cl
                     self.thin_put(t, RAX);
+                    held = Some(t);
                 }
                 Step::Xor(t, a, b) => {
-                    self.thin_operand(RAX, a);
+                    first(self, held, a);
                     self.thin_operand(RCX, b);
                     self.bytes(&[0x48, 0x31, 0xC8]); // xor rax, rcx
                     self.thin_put(t, RAX);
+                    held = Some(t);
                 }
                 Step::Load(t, at) => {
                     self.thin_operand(RAX, at);
                     self.thin_where();
                     self.bytes(&[0x48, 0x8B, 0x02]); // mov rax, [rdx]
                     self.thin_put(t, RAX);
+                    held = Some(t);
                 }
                 Step::Store(at, v) => {
                     self.thin_operand(RAX, at);
                     self.thin_where();
                     self.thin_operand(RCX, v);
                     self.bytes(&[0x48, 0x89, 0x0A]); // mov [rdx], rcx
+                    held = None;
                 }
                 Step::Locate(t, at) => {
                     self.thin_operand(RAX, at);
                     self.thin_where();
                     self.thin_put(t, RDX);
+                    held = None;
                 }
                 Step::LoadAt(t, base, off) => {
                     self.thin_operand(RDX, base);
                     self.thin_operand(RCX, off);
                     self.bytes(&[0x48, 0x8B, 0x04, 0xCA]); // mov rax, [rdx + rcx*8]
                     self.thin_put(t, RAX);
+                    held = Some(t);
                 }
                 Step::StoreAt(base, off, v) => {
                     self.thin_operand(RDX, base);
                     self.thin_operand(RCX, off);
                     self.thin_operand(RAX, v);
                     self.bytes(&[0x48, 0x89, 0x04, 0xCA]); // mov [rdx + rcx*8], rax
+                    held = None;
                 }
                 // Branch away on the *negation*: the guard holding is the
                 // ordinary case and falls through. Unsigned throughout, which
                 // is what makes one `u <` reject a negative index as well as
                 // one past the end.
                 Step::Guard(c, a, b) => {
-                    self.thin_operand(RAX, a);
+                    first(self, held, a);
                     self.thin_operand(RCX, b);
                     self.bytes(&[0x48, 0x39, 0xC8]); // cmp rax, rcx
                     let fails = match c {
@@ -818,10 +844,13 @@ impl Emit for Asm {
                         Cond::Ge => CC_B,
                     };
                     self.jcc(fails, slow);
+                    held = tmp(a);
                 }
+                // `store` raises `live` in `rcx` and `rdi`, and leaves `rax`.
                 Step::Put(r, src) => {
-                    self.thin_operand(RAX, src);
+                    first(self, held, src);
                     self.store(r);
+                    held = tmp(src);
                 }
             }
         }

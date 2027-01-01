@@ -64,7 +64,6 @@ use crate::object::Head;
 use crate::old::{self, Block, OLD_BASE};
 use crate::region::{self, REGION_BASE};
 use crate::value::Addr;
-use cut_rt::desc;
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|p| p.into_inner())
@@ -303,12 +302,13 @@ impl Job {
         let end = len.min(from + chunk.max(1));
         let header = h.header();
         for i in from..end {
-            if h.desc(i, word) != desc::REF {
+            let w = word(header + i);
+            if !crate::object::points(h.desc(i, word), w) {
                 continue;
             }
             let s = a + (header + i) as Addr;
             {
-                let x = word(header + i) as Addr;
+                let x = w as Addr;
                 if x >= REGION_BASE {
                     if let Some(id) = self.region_of(x)
                         && found.last() != Some(&id)
