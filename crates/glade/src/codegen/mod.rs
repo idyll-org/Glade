@@ -1250,7 +1250,7 @@ fn block<E: Emit>(
                 asm.mov(i.a, i.b);
                 book.wrote(i.a);
             }
-            Op::Const => match immediate(program, i.imm) {
+            Op::Const => match loadable(program, i.imm) {
                 Some(w) => {
                     book.step(asm);
                     asm.word(i.a, w);
@@ -1667,11 +1667,21 @@ fn small_cond(p: cut_rt::Prim) -> Option<Cond> {
 }
 
 /// A constant as the word a register holds, if it is the same word in every
-/// process: not an interned string, and not a `BigInt` too big to be held
-/// small, which is made.
+/// process: [`immediate`], or a `BigInt` small enough to be held in its word
+/// -- one bigger is made, by the interpreter.
+fn loadable(program: &Program, k: u32) -> Option<u64> {
+    match program.consts.get(k as usize)? {
+        Const::BigInt(n) => Value::small_big(*n).map(Value::bits),
+        _ => immediate(program, k),
+    }
+}
+
+/// A number or other immediate constant as the word a register holds, if it
+/// is the same word in every process: not an interned string, and not a
+/// `BigInt`, which is a reference's word -- what a vector loop, which takes
+/// every constant here for an `Int` or a `Float`, must not be given.
 fn immediate(program: &Program, k: u32) -> Option<u64> {
     let v = match program.consts.get(k as usize)? {
-        Const::BigInt(n) => Value::small_big(*n)?,
         Const::Unit => Value::Unit,
         Const::Bool(b) => Value::Bool(*b),
         Const::Int(n) => Value::Int(*n),
@@ -1680,7 +1690,7 @@ fn immediate(program: &Program, k: u32) -> Option<u64> {
         Const::Float32(x) => Value::Float32(*x),
         Const::Char(c) => Value::Char(*c),
         // Interned, and a key only in this process; or made on the heap.
-        Const::Str(_) | Const::Text(_) => return None,
+        Const::Str(_) | Const::BigInt(_) | Const::Text(_) => return None,
     };
     Some(v.bits())
 }
