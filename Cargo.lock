@@ -97,7 +97,7 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "axcut"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cut-intern",
  "cut-rt",
@@ -220,7 +220,7 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 
 [[package]]
 name = "cut"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axcut",
  "cut-intern",
@@ -234,7 +234,7 @@ dependencies = [
 
 [[package]]
 name = "cut-intern"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "lasso",
  "once_cell",
@@ -243,7 +243,7 @@ dependencies = [
 
 [[package]]
 name = "cut-rt"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cut-intern",
  "cut-span",
@@ -261,7 +261,7 @@ dependencies = [
 
 [[package]]
 name = "cut-span"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "chumsky",
  "serde",
@@ -337,7 +337,7 @@ dependencies = [
 
 [[package]]
 name = "glade"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cut-intern",
  "cut-rt",
@@ -348,7 +348,7 @@ dependencies = [
 
 [[package]]
 name = "glade-bytecode"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cut-intern",
  "cut-rt",
@@ -356,7 +356,7 @@ dependencies = [
 
 [[package]]
 name = "glade-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axcut",
  "clap",
@@ -376,7 +376,7 @@ dependencies = [
 
 [[package]]
 name = "glade-codegen"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axcut",
  "cut-intern",
@@ -386,7 +386,7 @@ dependencies = [
 
 [[package]]
 name = "glade-dap"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axcut",
  "cut",
@@ -719,7 +719,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
 name = "scratch"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "serde"
